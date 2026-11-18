@@ -222,3 +222,40 @@ sheet `real_sheet_v2.png`.
 **Reading after six attempts.** The handwriting model is informative where letters are visible and uninformative or wrong where
 they are not; label AP on blob maps rewards blob placement, which a letter prior cannot see. Idea 5 (running) keeps the
 letter model frozen and trains only its output layer on a graded scale from clean handwriting down to blobs and speckle.
+
+**Held-out checks added (2026-11-18).** `holdout.py`, table `outputs/scoring_eval/HW/holdout.md`. Two real map sets not used
+while iterating on the benchmark:
+- A2 checkpoints: 61 distinct maps of a weak ink model being adapted on Scroll 1 (label AP on the held-out half 0.28-0.84).
+  Statistic: Spearman of score with label AP; and the AP change from taking the step the score picks in each of 13 runs
+  (best possible is +0.035 on average).
+- T2: official 2.4 um-scan map vs 1.129 um-scan map on 64 labelled frames. Per-frame labels are nearly tied here (mean AP
+  0.912 vs 0.915, the 1.129 um map ahead in 41 frames); the blind judge preferred the 1.129 um map in 47 of 48.
+
+**Idea 5, frozen handwriting model + graded scale (2026-11-18): first clear improvement.** `idea5/idea5_fzladder.py`.
+The letter classifier's backbone stays frozen (5 checkpoints, 8 views). Only an output layer on its pooled features is
+trained, on (a) the 678 real text / no-text windows and (b) an ordering from generated papyrus pages: the same page frame at a
+lower degradation level must score higher than at a higher level, and any page frame higher than a speckle/noise field.
+No real other-scroll maps in training. Two heads were pre-declared and both are reported.
+
+| Scorer | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled (labels 43) | E6 sweep, knobs | Ladder (L3) | Half-scale (labels 17) |
+|---|---|---|---|---|---|---|
+| Current scorer | 0.927 | 0.888, 4/5 | 16 | 0.779, 1/5 | 0.909 | 47 |
+| Frozen letter features, windows only (no ordering) | 0.941 | 0.916, 4/5 | 26 | 0.737, 2/5 | 0.318 | 46 |
+| Idea 5, linear head | 0.958 | 0.968, 5/5 | 36 | 0.751, 2/5 | 0.977 | 9 |
+| Idea 5, small-network head | 0.970 | 0.968, 5/5 | 37 | 0.654, 2/5 | 0.977 | 12 |
+
+| Held-out check | A2: Spearman with label AP | A2: AP change at picked step (best +0.035) | A2: runs where the pick loses > 0.01 AP (of 13) | T2: prefers the 1.129 um map (of 64) |
+|---|---|---|---|---|
+| Current scorer | +0.531 | -0.069 | 5 | 50 |
+| V, hardened scorer from the loss experiments | +0.653 | +0.023 | 0 | - |
+| Frozen letter features, windows only | +0.415 | -0.090 | 6 | 56 |
+| Idea 5, linear head | +0.825 | +0.019 | 1 | 57 |
+| Idea 5, small-network head | +0.663 | -0.027 | 3 | 61 |
+
+- Scroll 1 sweep: passes all five knobs for the first time, including scale; the preference for the scale-0.84 and half-scale
+  maps is mostly gone.
+- Ladder: the inversion of the frozen features is fixed (0.318 -> 0.977).
+- Held-out A2: the linear head ranks adaptation checkpoints better than both earlier scorers (0.825 vs 0.531 / 0.653).
+- Not fixed: the other-scroll settings sweep (E6) stays at 0.65-0.75 and fails its gate.
+- One training run per head; controls (generic or untrained backbone, unfrozen backbone) are running to see which ingredient
+  is responsible.

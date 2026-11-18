@@ -1,0 +1,1 @@
+idea5_linear_imagenet head 0 (A_plain) step 0 window loss 0.684 ladder loss 1.697 1s

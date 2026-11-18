@@ -4,21 +4,29 @@ features is trained, on two things at once:
   (b) an ordering learned from generated papyrus-page frames: the same frame at a lower degradation level must score higher than at a
       higher level, and any page frame must score higher than a speckle/noise field.
 (b) is meant to give the head a sense of 'closer to handwriting' among maps without letters, where H192fz was inverted.
-No real other-scroll maps are used. Five heads on five letter checkpoints, 8 views. usage: idea5_fzladder.py HEAD(linear|mlp) [steps=1500] [w_rank=1.0]"""
-import sys, json, time, math, numpy as np, torch, torch.nn as nn, torch.nn.functional as F, torchvision
+No real other-scroll maps are used. Five heads on five letter checkpoints, 8 views. usage: idea5_fzladder.py HEAD(linear|mlp) [steps=1500] [w_rank=1.0] [backbone=letter|imagenet|random] [freeze=1|0]
+Controls: backbone=imagenet (generic pretrained features, never saw letters), backbone=random (untrained features),
+freeze=0 (backbone trained too; with backbone=random this is the current scorer's recipe plus the ordering loss), w_rank=0 (no ordering loss)."""
+import sys, os, json, time, math, numpy as np, torch, torch.nn as nn, torch.nn.functional as F, torchvision
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw")
 import pages, bench, hw_model as H
-head = sys.argv[1]; STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 1500; WR = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
-R = pages.R; O = f"{R}/outputs/scoring_eval/HW/idea5"; tag = f"idea5_{head}" + ("" if WR == 1.0 else f"_w{WR:g}"); dev = torch.device("cuda")
+head = sys.argv[1]; STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 1500; WR = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; BB = sys.argv[4] if len(sys.argv) > 4 else "letter"; FRZ = (sys.argv[5] if len(sys.argv) > 5 else "1") == "1"
+R = pages.R; O = f"{R}/outputs/scoring_eval/HW/idea5"; tag = f"idea5_{head}" + ("" if WR == 1.0 else f"_w{WR:g}") + ("" if BB == "letter" else f"_{BB}") + ("" if FRZ else "_ft"); dev = torch.device("cuda")
 Sw, yw = bench.windows(); rows = json.load(open(f"{R}/outputs/hs_v2/limegs_key/all_windows.json")); ww = torch.tensor([r["weight"] for r in rows], device=dev); SW = torch.from_numpy(Sw).to(dev); YW = torch.from_numpy(yw).float().to(dev)
 pg = pages.Pages(dev, "tr", realbg=False)
 class Net(nn.Module):
     def __init__(self, ck):
-        super().__init__(); m = torchvision.models.resnet18(weights=None); c = torch.load(H.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"]); m.fc = nn.Identity()
-        self.m = m.eval(); [p.requires_grad_(False) for p in m.parameters()]
+        super().__init__(); m = torchvision.models.resnet18(weights=None)
+        if BB == "letter": c = torch.load(H.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"])
+        elif BB == "imagenet": m.load_state_dict(torch.load(os.path.expanduser("~/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth"), map_location="cpu"))
+        m.fc = nn.Identity(); self.m = m.eval(); [p.requires_grad_(not FRZ) for p in m.parameters()]
         self.h = nn.Linear(512, 1) if head == "linear" else nn.Sequential(nn.Linear(512, 128), nn.ReLU(True), nn.Linear(128, 1))
+    def train(self, mode=True):
+        super().train(mode)
+        if FRZ: self.m.eval()
+        return self
     def feat(self, x):
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16): return self.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25).float()
+        with torch.set_grad_enabled(not FRZ and self.training), torch.autocast("cuda", dtype=torch.bfloat16): return self.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25).float()
     def forward(self, x): return self.h(self.feat(x))[:, 0]
 def geo(x):
     B = x.shape[0]; th = torch.rand(B, device=dev) * 2 * math.pi; sc = 0.8 + 0.2 * torch.rand(B, device=dev); fl = (torch.rand(B, device=dev) < 0.5).float() * 2 - 1; c, s = torch.cos(th) * sc, torch.sin(th) * sc
@@ -27,8 +35,8 @@ def geo(x):
 def noise_fields(B):
     cell = int(np.random.choice([3, 5, 8, 16, 32])); n = pages.smooth_noise(B, 192, cell, dev) + torch.randn(B, 1, 192, 192, device=dev) * torch.rand(B, 1, 1, 1, device=dev); return pages.soft_rank(torch.sigmoid(n * 1.5))
 nets = []; t0 = time.time()
-for f, ck in enumerate(H.LETTER):
-    torch.manual_seed(f); np.random.seed(f); m = Net(ck).to(dev); opt = torch.optim.AdamW(m.h.parameters(), 1e-3, weight_decay=1e-4); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS)
+for f, ck in enumerate(H.LETTER[:int(os.environ.get('NHEADS', 5))]):
+    torch.manual_seed(f); np.random.seed(f); m = Net(ck).to(dev); m.train(); opt = torch.optim.AdamW([dict(params=m.h.parameters(), lr=1e-3)] + ([] if FRZ else [dict(params=m.m.parameters(), lr=1e-3 if BB == "random" else 1e-4)]), weight_decay=1e-4); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS)
     for step in range(STEPS):
         i = torch.randint(0, len(SW), (32,), device=dev); lw = (F.binary_cross_entropy_with_logits(m(geo(SW[i][:, None])), YW[i], reduction="none") * ww[i]).mean()
         b = pg.sample(16, out=192, L=0.0, rot=180, mirror=True, realbg_p=0.0); L1 = torch.rand(16, device=dev) * 1.7; L2 = (L1 + 0.3 + torch.rand(16, device=dev) * 1.0).clamp(max=2.0)
@@ -36,7 +44,7 @@ for f, ck in enumerate(H.LETTER):
         lr_ = F.softplus(-(s1 - s2)).mean() + F.softplus(-(torch.cat([s1, s2])[torch.randint(0, 32, (8,), device=dev)] - sn)).mean()
         loss = lw + WR * lr_; opt.zero_grad(); loss.backward(); opt.step(); sch.step()
         if step % 500 == 0 or step == STEPS - 1: print(f"{tag} head {f} ({ck}) step {step} window loss {lw.item():.3f} ladder loss {lr_.item():.3f} {time.time()-t0:.0f}s", flush=True)
-    nets.append(m.eval()); torch.save(m.h.state_dict(), f"{O}/{tag}_head{f}.pt")
+    nets.append(m.eval()); torch.save(m.h.state_dict() if FRZ else m.state_dict(), f"{O}/{tag}_head{f}.pt")
 @torch.no_grad()
 def score(S):
     sh = S.shape[:-2]; X = S.reshape(-1, 192, 192); out = np.zeros(len(X))

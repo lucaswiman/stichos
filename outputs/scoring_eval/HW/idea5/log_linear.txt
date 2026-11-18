@@ -1,1 +1,25 @@
 idea5_linear head 0 (A_plain) step 0 window loss 0.741 ladder loss 1.182 1s
+idea5_linear head 0 (A_plain) step 500 window loss 0.418 ladder loss 0.631 44s
+idea5_linear head 0 (A_plain) step 1000 window loss 0.418 ladder loss 0.574 87s
+idea5_linear head 0 (A_plain) step 1499 window loss 0.237 ladder loss 1.302 149s
+idea5_linear head 1 (B_curriculum) step 0 window loss 0.620 ladder loss 1.333 149s
+idea5_linear head 1 (B_curriculum) step 500 window loss 0.505 ladder loss 0.688 192s
+idea5_linear head 1 (B_curriculum) step 1000 window loss 0.294 ladder loss 0.624 235s
+idea5_linear head 1 (B_curriculum) step 1499 window loss 0.344 ladder loss 0.564 279s
+idea5_linear head 2 (C_realbg) step 0 window loss 0.589 ladder loss 1.389 279s
+idea5_linear head 2 (C_realbg) step 500 window loss 0.454 ladder loss 0.663 322s
+idea5_linear head 2 (C_realbg) step 1000 window loss 0.352 ladder loss 1.055 365s
+idea5_linear head 2 (C_realbg) step 1499 window loss 0.268 ladder loss 0.790 409s
+idea5_linear head 3 (I_realbg_hn) step 0 window loss 0.746 ladder loss 1.410 409s
+idea5_linear head 3 (I_realbg_hn) step 500 window loss 0.401 ladder loss 0.827 452s
+idea5_linear head 3 (I_realbg_hn) step 1000 window loss 0.488 ladder loss 0.471 495s
+idea5_linear head 3 (I_realbg_hn) step 1499 window loss 0.421 ladder loss 0.481 538s
+idea5_linear head 4 (FC_realbg) step 0 window loss 0.685 ladder loss 1.360 538s
+idea5_linear head 4 (FC_realbg) step 500 window loss 0.497 ladder loss 0.668 582s
+idea5_linear head 4 (FC_realbg) step 1000 window loss 0.440 ladder loss 0.896 625s
+idea5_linear head 4 (FC_realbg) step 1499 window loss 0.323 ladder loss 0.481 668s
+idea5_linear mean score by generated level {0.0: 1.97, 0.5: 1.9, 1.0: 1.29, 1.5: 1.16, 2.0: 0.94} noise fields -0.86
+idea5_linear mean score: Scroll 1 standard 2.28 noisy input 1.7 other scrolls public 0.77 half scale 0.3 weak checkpoint -1.96 final checkpoint 0.56
+| scorer | Scroll 1 all maps: map / frame | E4 sweep: map, knobs | E5: frames preferring unscaled (labels 43/48) | other scrolls sweep (E6): map / frame, knobs | checkpoint ladder (L3): map / frame | half-scale preferred, of 48 (labels 17) |
+|---|---|---|---|---|---|---|
+| idea5_linear | 0.958 / 0.885 | 0.968, 5/5 | 36 | 0.751 / 0.557, 2/5 | 0.977 / 0.905 | 9 |
