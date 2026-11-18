@@ -5,3 +5,13 @@ idea5_linear_ft head 0 (A_plain) step 1499 window loss 0.066 ladder loss 0.004 8
 idea5_linear_ft head 1 (B_curriculum) step 0 window loss 0.563 ladder loss 1.344 801s
 idea5_linear_ft head 1 (B_curriculum) step 500 window loss 0.077 ladder loss 0.014 1027s
 idea5_linear_ft head 1 (B_curriculum) step 1000 window loss 0.008 ladder loss 0.007 1116s
+idea5_linear_ft head 1 (B_curriculum) step 1499 window loss 0.016 ladder loss 0.005 1331s
+idea5_linear_ft head 2 (C_realbg) step 0 window loss 0.544 ladder loss 1.422 1332s
+idea5_linear_ft head 2 (C_realbg) step 500 window loss 0.032 ladder loss 0.013 1549s
+idea5_linear_ft head 2 (C_realbg) step 1000 window loss 0.016 ladder loss 0.014 1766s
+idea5_linear_ft head 2 (C_realbg) step 1499 window loss 0.020 ladder loss 0.002 1983s
+idea5_linear_ft mean score by generated level {0.0: -2.22, 0.5: -2.28, 1.0: -2.47, 1.5: -2.03, 2.0: -1.89} noise fields -2.88
+idea5_linear_ft mean score: Scroll 1 standard -1.38 noisy input -1.62 other scrolls public -2.79 half scale -2.54 weak checkpoint -3.46 final checkpoint -3.07
+| scorer | Scroll 1 all maps: map / frame | E4 sweep: map, knobs | E5: frames preferring unscaled (labels 43/48) | other scrolls sweep (E6): map / frame, knobs | checkpoint ladder (L3): map / frame | half-scale preferred, of 48 (labels 17) |
+|---|---|---|---|---|---|---|
+| idea5_linear_ft | 0.956 / 0.854 | 0.928, 4/5 | 31 | 0.779 / 0.644, 1/5 | 0.795 / 0.730 | 36 |

@@ -309,3 +309,47 @@ Label AP on the right half (HOLD), which the adaptation never saw:
 - Cautions: label AP on the adapted half fell (0.726 -> 0.542 and 0.693) and horizontal streaks appear there; labels in
   this region are a handful of letter patches per half, so label AP is coarse; the older independent scorer (V) would not
   have selected these checkpoints. More seeds and the control scorers as losses are running.
+
+**Idea 5 controls, completed (2026-11-18).** Backbone trained instead of frozen (`idea5_fzladder.py linear 1500 1.0 random|letter 0`, 3 models each):
+
+| Version | Scroll 1 all maps | E4 sweep | E6 sweep | Ladder (L3) | A2 held out (Spearman) | A2 runs where the pick loses > 0.01 AP (of 13) |
+|---|---|---|---|---|---|---|
+| Random start, backbone trained (the current scorer's recipe plus the ordering) | 0.956 | 0.928 | 0.760 | 0.295 | -0.489 | 11 |
+| Letter start, backbone trained | 0.956 | 0.928 | 0.779 | 0.795 | +0.373 | 7 |
+| Letter backbone frozen (Idea 5) | 0.958 | 0.968 | 0.751 | 0.977 | +0.825 | 1 |
+
+- Freezing the backbone is essential. With the backbone trainable the ordering loss goes to zero on generated pages (it finds
+  generator-specific cues) and the scorer fails on held-out real maps.
+
+**Idea 5 as a training signal, more seeds and controls (2026-11-18).** `a2_i5_more.sh`; table `outputs/scorer_loss/A2/i5_summary.md`.
+Label AP after 100 steps; start is 0.652 on the untouched half (HOLD) and 0.726 on the adapted half.
+
+| Version | HOLD, per seed | Adapted half, per seed |
+|---|---|---|
+| Idea 5 gradient (letter backbone), seeds 0-3 | 0.781, 0.826, 0.772, 0.282 | 0.542, 0.693, 0.688, 0.281 |
+| Same on block-shuffled input (control), seed 0 | 0.339 | 0.472 |
+| Untrained frozen backbone, seeds 0-1 | 0.671, 0.695 | 0.690, 0.702 |
+| Generic ImageNet frozen backbone, seeds 0-1 | 0.783, 0.623 | 0.719, 0.691 |
+| Idea 5 gradient + coarse agreement (below), seeds 0-3 | 0.679, 0.735, 0.680, 0.777 | 0.757, 0.744, 0.726, 0.756 |
+
+- Unregularised: three of four seeds gain +0.12 to +0.17 on HOLD, one collapses; the adapted half gets worse in every seed.
+- The letter backbone gives the largest gains (3 of 4 seeds >= +0.12; untrained backbone +0.02 / +0.04; ImageNet +0.13 / -0.03).
+
+**Regularising the gradient (2026-11-18), after the user asked for agreement between patches and gestalt and a "Greek
+document" prior.**
+- **Coarse agreement** (`a2_adapt.py --cons 3`, `a2_i5_cons.sh`): the adapted map, low-passed to about 1 mm, must stay close to
+  the starting map low-passed the same way; detail inside that envelope is free. Strength fixed in advance, not tuned.
+  Result (table above): no collapse, the adapted half no longer gets worse (+0.00 to +0.03), HOLD gains +0.03 to +0.13
+  (mean +0.066; unregularised good seeds +0.14). For reference, pseudo-labels with scorer-chosen stopping gave +0.021.
+- **Greek letter mix** (`wholemap/letterhist.py`): distance (KL) between the letters the frozen classifier sees over a map and
+  Greek letter frequencies from the Perseus texts. Standard map 0.16-0.26, weak map 0.21-0.34, after Idea 5 gradient 0.28-0.33,
+  after real labels 0.22-0.24, collapsed maps 1.3-2.4. Catches collapse; barely flags streaks (iota share rises to ~20%).
+  Not used as a penalty yet.
+- **Greek versus Latin-only letters** (`wholemap/latin.py`, table `outputs/scoring_eval/HW/wholemap/latin.md`): a head on the
+  frozen letter features, trained on font-rendered Greek capitals vs capitals that exist only in Latin and are not turned or
+  flipped Greek letters (D F G J Q R S), 45 fonts, same degradation. The head is weak: AUROC 0.865 on held-out fonts, and it
+  calls 29% of real handwritten Greek letters Latin-only. On maps, the Latin-only share of letter evidence does not rise with
+  adaptation (0.24 before, 0.16-0.22 after) but is highest for the best maps (standard model 0.24, real labels 0.27) and
+  lowest for collapsed ones (0.09-0.18). As built it would penalise the wrong maps. Not usable without a much better
+  Greek/Latin discriminator (real Latin handwriting, and the classes trained into the letter model itself).
+- **Period**: per the user, Greek writing spanning several centuries is preferred to a narrow slice; no date weighting.

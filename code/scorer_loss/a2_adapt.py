@@ -10,7 +10,7 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); a = ap.parse_args()
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -53,6 +53,12 @@ if a.loss == "oracle":
     cand = np.array([(y, x) for y in range(0, 3072 - 127, 64) for x in range(0, HALF - 127, 64) if (sup[y:y + 128, x:x + 128] > 0).sum() >= 600]); print("oracle cands", len(cand))
 opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0
 def penalty(P, Pmean_src): return 10 * F.relu((P.mean() - Pmean_src).abs() - 0.05) ** 2
+def cons_term(P, Ps, sig=20.0):
+    """Coarse agreement (--cons): at a scale of about a third of a letter the adapted map must keep its ink where the starting map had it.
+    Both frames are reduced to 192 px, their difference is low-passed (sigma 20 px, about 1 mm) and its mean square is divided by the
+    variance of the low-passed starting map. Detail inside that envelope (stroke shape) is free; new ink in empty areas is not."""
+    d = F.adaptive_avg_pool2d(P[None, None], 192) - F.adaptive_avg_pool2d(Ps[None, None], 192); b = F.adaptive_avg_pool2d(Ps[None, None], 192)
+    return lowpass(d, sig).pow(2).mean() / lowpass(b - b.mean(), sig).pow(2).mean().clamp(min=1e-6)
 for step in range(1, a.steps + 1):
     fy, fx, ph = frame_plan(rng)                      # same frame sequence in every arm (same seed)
     if a.loss == "oracle":
@@ -73,7 +79,7 @@ for step in range(1, a.steps + 1):
             ens = L if a.loss == "d3" else (I5E if a.loss == "i5" else D2)
             bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss in ("d3", "i5") else torch.zeros((), dtype=torch.bool)
             if bool(bad): skipped += 1; loss = (P.mean() * 0)
-            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0)
+            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0) + (a.cons * cons_term(P, Ps) if a.cons > 0 else 0)
         elif a.loss == "ent": loss = -(P * torch.log(P + 1e-6) + (1 - P) * torch.log(1 - P + 1e-6)).mean() + 10 * (P.mean() - Ps.mean()) ** 2
         elif a.loss == "pl":
             q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[Ps <= q[0]] = 1; yl[Ps >= q[1]] = 2
