@@ -1,4 +1,6 @@
 """A2 adaptation arms. usage: a2_adapt.py --loss d3|d2raw|pl|ent|oracle|pplf|pplp [--null] [--seed 0] [--steps 100] [--tag X] [--smoke] [--cleaner v2]
+i5 (added 2026-11-18): gradient ascent on the Idea 5 score (frozen letter-classifier backbones + linear heads trained on real windows and a
+generated degradation ordering; code/scoring_eval/hw/idea5), same recipe as the d3 arm (random affine, mean-probability penalty).
 pplf / pplp (added 2026-11-18): pseudo-labels passed through the handwriting cleaner (code/scoring_eval/hw/idea4). pplf = the plain
 pseudo-labels, but confident ink the cleaner rejects becomes background and only ink it accepts stays ink; pplp = labels taken from the
 cleaned map alone.
@@ -8,7 +10,7 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); a = ap.parse_args()
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -20,6 +22,19 @@ v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("t
 Psrc, Zsrc = full_map(model, v, True); Psrc_t = torch.from_numpy(Psrc).cuda()
 L = load_ens("L", [f"{D3}/L{i}.pt" for i in range(3)]) if a.loss in ("d3",) else None
 D2 = load_d2("a", (0, 1, 2)) if a.loss == "d2raw" else None
+if a.loss == "i5":
+    # --i5tag picks the scorer: idea5_linear (letter-classifier backbone), idea5_linear_imagenet, idea5_linear_random (controls)
+    import torchvision, torch.nn as nn, os
+    sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); import hw_model as HW
+    bb = "imagenet" if "_imagenet" in a.i5tag else ("random" if "_random" in a.i5tag else "letter")
+    class I5(nn.Module):
+        def __init__(s_, f, ck):
+            super().__init__(); torch.manual_seed(f); m = torchvision.models.resnet18(weights=None)
+            if bb == "letter": c = torch.load(HW.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"])
+            elif bb == "imagenet": m.load_state_dict(torch.load(os.path.expanduser("~/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth"), map_location="cpu"))
+            m.fc = nn.Identity(); s_.m = m; s_.h = nn.Linear(512, 1); s_.h.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/idea5/{a.i5tag}_head{f}.pt"))
+        def forward(s_, x): return s_.h(s_.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25))
+    I5E = Ens("D2", [I5(f, ck).to(dev) for f, ck in enumerate(HW.LETTER)]); torch.manual_seed(a.seed)
 if a.loss in ("pplf", "pplp"):
     sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw/idea4")
     import pages; from cleaner import Cleaner
@@ -53,12 +68,12 @@ for step in range(1, a.steps + 1):
     else:
         rot, flip = (int(rng.integers(0, 4)), bool(rng.integers(0, 2))) if a.loss in ("pl", "pplf", "pplp") else (0, False)
         z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]
-        if a.loss in ("d3", "d2raw"):
+        if a.loss in ("d3", "d2raw", "i5"):
             g = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); Pa = affine(P[None, None], **g)[:, 0]
-            ens = L if a.loss == "d3" else D2
-            bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss == "d3" else torch.zeros((), dtype=torch.bool)
+            ens = L if a.loss == "d3" else (I5E if a.loss == "i5" else D2)
+            bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss in ("d3", "i5") else torch.zeros((), dtype=torch.bool)
             if bool(bad): skipped += 1; loss = (P.mean() * 0)
-            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss == "d3" else 0)
+            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0)
         elif a.loss == "ent": loss = -(P * torch.log(P + 1e-6) + (1 - P) * torch.log(1 - P + 1e-6)).mean() + 10 * (P.mean() - Ps.mean()) ** 2
         elif a.loss == "pl":
             q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[Ps <= q[0]] = 1; yl[Ps >= q[1]] = 2

@@ -1,5 +1,6 @@
 """Held-out checks for scorer candidates: two real map sets that were NOT used while iterating on the benchmark.
-A2  = 66 checkpoint maps of a weak ink model being adapted on Scroll 1 (14 arms x steps 0/10/25/50/100; label AP on the HOLD half
+A2  = 53 distinct checkpoint maps of a weak ink model being adapted on Scroll 1 (13 runs x steps 10/25/50/100 plus the shared start;
+      runs made later with a candidate scorer's own gradient, 'i5*', are excluded; label AP on the HOLD half
       ranges 0.28-0.84). Statistic: Spearman of the score (mean over the 10 HOLD frames) with HOLD label AP; and, per arm, the AP
       change from picking the step with the highest score ('selected gain') next to the best possible ('oracle gain').
 T2  = official 2.4 um-scan Scroll 1 map vs the 1.129 um-scan map on aligned 1 cm frames; labels favour the 1.129 um map.
@@ -17,7 +18,7 @@ def a2_data():
         a = os.path.basename(os.path.dirname(d)); e = json.load(open(d))
         for k in sorted((k for k in e if k.isdigit()), key=int):
             f = f"{A2}/{a}/map{int(k):03d}.npy"
-            if not os.path.exists(f) or (k == "0" and a != "none"): continue
+            if not os.path.exists(f) or (k == "0" and a != "none") or a.startswith("i5"): continue
             P = torch.from_numpy(np.load(f).astype(np.float32)).to(dev); fr = torch.stack([P[y:y + 1024, x:x + 1024] for y, x in FR])[:, None]
             S.append(pages.soft_rank(F.interpolate(fr, size=192, mode="area"))[:, 0].cpu().numpy()); ap.append(e[k]["HOLD"]["AP"]); key.append((a, int(k))); ref.append((e[k]["HOLD"]["V"], e[k]["HOLD"]["D2"]))
     return np.stack(S), np.array(ap), key, np.array(ref)
@@ -34,11 +35,11 @@ def a2_stats(sc, ap, key):
     for a in sorted({k[0] for k in key} - {"none"}):
         ii = [i for i, k in enumerate(key) if k[0] == a]; cs = np.array([s0] + [sc[i] for i in ii]); ca = np.array([base] + [ap[i] for i in ii]); sel.append(ca[int(np.argmax(cs))] - base); orc.append(ca.max() - base)
     return rho, float(np.mean(sel)), float(np.mean(orc)), int(np.sum(np.array(sel) < -0.01))
-HDR = "| scorer | A2: Spearman with label AP (61 checkpoints) | A2: mean AP change at score-picked step (best possible) | A2: arms where the pick loses > 0.01 AP (of 13) | T2: frames agreeing with labels |\n|---|---|---|---|---|"
+HDR = "| scorer | A2: Spearman with label AP (53 checkpoints) | A2: mean AP change at score-picked step (best possible) | A2: runs where the pick loses > 0.01 AP (of 13) | T2: frames preferring the 1.129 um map (judge 47/48, labels 41/64) |\n|---|---|---|---|---|"
 def evaluate(name, fn):
     """fn: numpy [N,192,192] soft rank maps -> [N] scores (higher = better)."""
     D = data(); Sa, ap, key, ref = D["a2"]; sc = fn(Sa.reshape(-1, 192, 192)).reshape(Sa.shape[:2]).mean(1); rho, sel, orc, bad = a2_stats(sc, ap, key)
-    So, Sp, ao, a1 = D["t2"]; d = fn(Sp) - fn(So); agree = int((np.sign(d) == np.sign(a1 - ao)).sum()); row = f"| {name} | {rho:+.3f} | {sel:+.3f} ({orc:+.3f}) | {bad} | {agree}/{len(d)} |"; print(row, flush=True); return row
+    So, Sp, ao, a1 = D["t2"]; d = fn(Sp) - fn(So); row = f"| {name} | {rho:+.3f} | {sel:+.3f} ({orc:+.3f}) | {bad} | {int((d > 0).sum())}/{len(d)} |"; print(row, flush=True); return row
 def ref_rows():
     D = data(); Sa, ap, key, ref = D["a2"]; out = []
     for j, n in ((0, "V, the never-differentiated scorer of the loss experiments (stored values)"), (1, "current scorer (stored values)")):
@@ -47,10 +48,18 @@ def ref_rows():
 def arm_fn(arm):
     ms = H.load_arm(arm, dev); return lambda S: score_S(ms, S[None])[0]
 def idea5_fn(tag):
-    hd = "linear" if "linear" in tag else "mlp"; nets = []
+    """Idea 5 scorer or one of its controls, rebuilt from the saved heads. Tag suffixes: _imagenet / _random (backbone), _ft (backbone trained too)."""
+    hd = "mlp" if "_mlp" in tag else "linear"; bb = "imagenet" if "_imagenet" in tag else ("random" if "_random" in tag else "letter"); ft = tag.endswith("_ft"); nets = []
     for f, ck in enumerate(H.LETTER):
-        m = torchvision.models.resnet18(weights=None); c = torch.load(H.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"]); m.fc = nn.Identity()
-        h = nn.Linear(512, 1) if hd == "linear" else nn.Sequential(nn.Linear(512, 128), nn.ReLU(True), nn.Linear(128, 1)); h.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/idea5/{tag}_head{f}.pt")); nets.append((m.to(dev).eval(), h.to(dev).eval()))
+        pth = f"{R}/outputs/scoring_eval/HW/idea5/{tag}_head{f}.pt"
+        if not os.path.exists(pth): break
+        torch.manual_seed(f); m = torchvision.models.resnet18(weights=None)          # same construction order as training, so a frozen random backbone is reproduced
+        if bb == "letter": c = torch.load(H.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"])
+        elif bb == "imagenet": m.load_state_dict(torch.load(os.path.expanduser("~/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth"), map_location="cpu"))
+        m.fc = nn.Identity(); h = nn.Linear(512, 1) if hd == "linear" else nn.Sequential(nn.Linear(512, 128), nn.ReLU(True), nn.Linear(128, 1)); sd = torch.load(pth, map_location="cpu")
+        if ft: m.load_state_dict({k[2:]: v for k, v in sd.items() if k.startswith("m.")}); h.load_state_dict({k[2:]: v for k, v in sd.items() if k.startswith("h.")})
+        else: h.load_state_dict(sd)
+        nets.append((m.to(dev).eval(), h.to(dev).eval()))
     @torch.no_grad()
     def fn(S):
         out = np.zeros(len(S))
@@ -60,8 +69,8 @@ def idea5_fn(tag):
                 for k in range(4):
                     for fl in (False, True):
                         v = torch.rot90(x, k, (2, 3)); v = v.flip(3) if fl else v
-                        with torch.autocast("cuda", dtype=torch.bfloat16): ft = m((v.repeat(1, 3, 1, 1) - 0.45) / 0.25).float()
-                        l = l + h(ft)[:, 0]
+                        with torch.autocast("cuda", dtype=torch.bfloat16): ft_ = m((v.repeat(1, 3, 1, 1) - 0.45) / 0.25).float()
+                        l = l + h(ft_)[:, 0]
             out[i:i + 256] = (l / (8 * len(nets))).cpu().numpy()
         return out
     return fn

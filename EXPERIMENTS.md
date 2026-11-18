@@ -225,7 +225,7 @@ letter model frozen and trains only its output layer on a graded scale from clea
 
 **Held-out checks added (2026-11-18).** `holdout.py`, table `outputs/scoring_eval/HW/holdout.md`. Two real map sets not used
 while iterating on the benchmark:
-- A2 checkpoints: 61 distinct maps of a weak ink model being adapted on Scroll 1 (label AP on the held-out half 0.28-0.84).
+- A2 checkpoints: 53 distinct maps of a weak ink model being adapted on Scroll 1 (label AP on the held-out half 0.28-0.84).
   Statistic: Spearman of score with label AP; and the AP change from taking the step the score picks in each of 13 runs
   (best possible is +0.035 on average).
 - T2: official 2.4 um-scan map vs 1.129 um-scan map on 64 labelled frames. Per-frame labels are nearly tied here (mean AP
@@ -259,3 +259,53 @@ No real other-scroll maps in training. Two heads were pre-declared and both are 
 - Not fixed: the other-scroll settings sweep (E6) stays at 0.65-0.75 and fails its gate.
 - One training run per head; controls (generic or untrained backbone, unfrozen backbone) are running to see which ingredient
   is responsible.
+
+**Idea 5 controls, so far (2026-11-18).** Same recipe, different frozen backbone (`idea5_fzladder.py linear 1500 1.0 imagenet|random 1`).
+
+| Frozen backbone | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled | E6 sweep, knobs | Ladder (L3) | Half-scale | A2 held out (Spearman) | T2 prefers 1.129 um map (of 64) |
+|---|---|---|---|---|---|---|---|---|
+| Letter classifier (Idea 5) | 0.958 | 0.968, 5/5 | 36 | 0.751, 2/5 | 0.977 | 9 | +0.825 | 57 |
+| Generic ImageNet features | 0.931 | 0.912, 4/5 | 30 | 0.664, 2/5 | 0.841 | 44 | +0.804 | 49 |
+| Untrained random features | 0.920 | 0.896, 4/5 | 25 | 0.825, 1/5 | 0.955 | 31 | +0.784 | 39 |
+
+- Much of the gain over the current scorer comes from the recipe (frozen features, one linear layer, real windows plus the
+  generated ordering): even untrained features reach 0.78 on the held-out checkpoints, where the current scorer has 0.53.
+- The letter classifier is ahead where letters are visible (E4 0.968 vs 0.90-0.91, 5/5 knobs vs 4/5; T2 57 vs 39-49) and on
+  the downscaling bias; it is not ahead on the other-scroll sweep. One run each.
+- Unfrozen-backbone controls still running.
+
+**Whole-map measures (2026-11-18), after the user asked whether the handwriting model can look at a whole scroll at once.**
+`wholemap/wm.py` (differentiable), `wholemap/diag.py`, `wholemap/eval.py`, `wholemap/evidence_bench.py`;
+tables `outputs/scoring_eval/HW/wholemap/results.md`. The frozen letter classifier is run convolutionally over an entire map
+in each of the 8 orientations; a whole Scroll 1 segment is 2313 x 1664 px at the working scale.
+- Orientation preference exists on real maps: on the standard Scroll 1 map the "is a letter" share is 0.80 along the writing
+  axis (0 and 180 degrees) and 0.70 across it; shuffling 16 px blocks removes both the level (0.35) and the preference.
+  It does not separate upright from upside-down or mirrored.
+- As a map score, orientation dominance alone is weak (Scroll 1 concordance 0.682) and is fooled by streak artefacts,
+  which also have a direction (held-out A2 Spearman -0.28).
+- Idea 5 run over the whole 3 cm map gives the same ranking as averaging 1 cm frames (0.958 both; A2 0.80 vs 0.83).
+- The letter classifier's raw "is a letter" share with no training at all: Scroll 1 concordance 0.922 over whole maps;
+  per frame E4 0.920 (5/5), ladder 0.864, A2 +0.66; but it does not separate text from no-text windows (AUROC 0.48),
+  is inverted on the other-scroll sweep (0.43) and prefers the official map over the 1.129 um map (48 of 64).
+- Not yet tested: whole-segment context on other scrolls (maps there are isolated 1 cm tiles).
+
+**Idea 5 as a training signal (2026-11-18): first scorer gradient that improves a model.** A2 adaptation experiment
+(`code/scorer_loss/a2_adapt.py --loss i5`, `a2_i5.sh`): the weak ink model (trained on other scrolls) is adapted on the left
+half of a 3 cm Scroll 1 region by ascending the Idea 5 score, no labels, 100 steps, 35,073 trainable parameters.
+Label AP on the right half (HOLD), which the adaptation never saw:
+
+| Run | HOLD label AP at step 0 / 10 / 25 / 50 / 100 | Label AP on the adapted half, 0 / 100 | Correlation with the standard model's map, HOLD 0 / 100 |
+|---|---|---|---|
+| Idea 5 gradient, seed 0 | 0.652 / 0.737 / 0.723 / 0.771 / 0.781 | 0.726 / 0.542 | 0.369 / 0.407 |
+| Idea 5 gradient, seed 1 | 0.652 / 0.724 / 0.789 / 0.758 / 0.826 | 0.726 / 0.693 | 0.369 / 0.495 |
+| Idea 5 gradient on block-shuffled input (control) | 0.652 / 0.380 / 0.414 / 0.479 / 0.339 | | |
+| Pseudo-labels, 4 seeds (earlier) | best single step +0.03 to +0.04 | | |
+| Earlier scorer gradients (D3, D2) | 0.33-0.53 at step 100 | | |
+| Real labels (ceiling) | 0.652 / 0.794 / 0.841 / 0.840 / 0.842 | 0.726 / 0.856 | 0.369 / 0.499 |
+
+- Letters visibly emerge, including unlabelled ones that match the standard model
+  (`outputs/scoring_eval/HW/wholemap/i5_adapt_sheet.png`, `i5_adapt_sheet2.png`).
+- The scrambled-input control gets worse, so the gain is not manufactured by the scorer regardless of input.
+- Cautions: label AP on the adapted half fell (0.726 -> 0.542 and 0.693) and horizontal streaks appear there; labels in
+  this region are a handful of letter patches per half, so label AP is coarse; the older independent scorer (V) would not
+  have selected these checkpoints. More seeds and the control scorers as losses are running.

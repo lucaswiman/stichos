@@ -1,0 +1,7 @@
+idea5_linear_ft head 0 (A_plain) step 0 window loss 0.715 ladder loss 1.375 1s
+idea5_linear_ft head 0 (A_plain) step 500 window loss 0.048 ladder loss 0.136 225s
+idea5_linear_ft head 0 (A_plain) step 1000 window loss 0.042 ladder loss 0.008 555s
+idea5_linear_ft head 0 (A_plain) step 1499 window loss 0.066 ladder loss 0.004 800s
+idea5_linear_ft head 1 (B_curriculum) step 0 window loss 0.563 ladder loss 1.344 801s
+idea5_linear_ft head 1 (B_curriculum) step 500 window loss 0.077 ladder loss 0.014 1027s
+idea5_linear_ft head 1 (B_curriculum) step 1000 window loss 0.008 ladder loss 0.007 1116s
