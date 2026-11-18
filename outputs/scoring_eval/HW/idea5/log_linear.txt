@@ -1,0 +1,1 @@
+idea5_linear head 0 (A_plain) step 0 window loss 0.741 ladder loss 1.182 1s

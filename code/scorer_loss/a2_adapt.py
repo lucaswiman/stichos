@@ -1,11 +1,14 @@
-"""A2 adaptation arms. usage: a2_adapt.py --loss d3|d2raw|pl|ent|oracle [--null] [--seed 0] [--steps 100] [--tag X] [--smoke]
+"""A2 adaptation arms. usage: a2_adapt.py --loss d3|d2raw|pl|ent|oracle|pplf|pplp [--null] [--seed 0] [--steps 100] [--tag X] [--smoke] [--cleaner v2]
+pplf / pplp (added 2026-11-18): pseudo-labels passed through the handwriting cleaner (code/scoring_eval/hw/idea4). pplf = the plain
+pseudo-labels, but confident ink the cleaner rejects becomes background and only ink it accepts stays ink; pplp = labels taken from the
+cleaned map alone.
 Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
 import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -17,6 +20,19 @@ v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("t
 Psrc, Zsrc = full_map(model, v, True); Psrc_t = torch.from_numpy(Psrc).cuda()
 L = load_ens("L", [f"{D3}/L{i}.pt" for i in range(3)]) if a.loss in ("d3",) else None
 D2 = load_d2("a", (0, 1, 2)) if a.loss == "d2raw" else None
+if a.loss in ("pplf", "pplp"):
+    sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw/idea4")
+    import pages; from cleaner import Cleaner
+    CL = Cleaner(load=False).cuda().eval(); CL.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/idea4/cleaner_{a.cleaner}.pt"))
+    @torch.no_grad()
+    def clean_map(Ps):   # 1024 px source-probability frame -> cleaned frame (8 dihedral views averaged), 1024 px
+        S = pages.soft_rank(F.interpolate(Ps[None, None].float(), size=192, mode="area")); acc = 0
+        for k in range(4):
+            for fl in (False, True):
+                v = torch.rot90(S, k, (2, 3)); v = v.flip(3) if fl else v
+                with torch.autocast("cuda", dtype=torch.bfloat16): c = torch.sigmoid(CL(v).float())
+                c = c.flip(3) if fl else c; acc = acc + torch.rot90(c, -k, (2, 3))
+        return F.interpolate(acc / 8, size=1024, mode="bilinear", align_corners=False)[0, 0]
 y_lab = torch.from_numpy(np.where(sup > 0, np.where(ink > 0, 2, 1), 0).astype(np.uint8)).cuda()
 if a.loss == "oracle":
     cand = np.array([(y, x) for y in range(0, 3072 - 127, 64) for x in range(0, HALF - 127, 64) if (sup[y:y + 128, x:x + 128] > 0).sum() >= 600]); print("oracle cands", len(cand))
@@ -35,7 +51,7 @@ for step in range(1, a.steps + 1):
         with torch.autocast("cuda", dtype=torch.bfloat16): z = model(x)
         loss = l3_train.loss_fn(z, torch.stack(ys))
     else:
-        rot, flip = (int(rng.integers(0, 4)), bool(rng.integers(0, 2))) if a.loss == "pl" else (0, False)
+        rot, flip = (int(rng.integers(0, 4)), bool(rng.integers(0, 2))) if a.loss in ("pl", "pplf", "pplp") else (0, False)
         z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]
         if a.loss in ("d3", "d2raw"):
             g = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); Pa = affine(P[None, None], **g)[:, 0]
@@ -47,6 +63,11 @@ for step in range(1, a.steps + 1):
         elif a.loss == "pl":
             q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[Ps <= q[0]] = 1; yl[Ps >= q[1]] = 2
             loss = l3_train.loss_fn(z[None, None], yl[None])
+        elif a.loss in ("pplf", "pplp"):
+            c = clean_map(Ps); q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda")
+            if a.loss == "pplf": yl[Ps <= q[0]] = 1; yl[(Ps >= q[1]) & (c >= 0.5)] = 2; yl[(Ps >= q[1]) & (c < 0.15)] = 1
+            else: yl[c <= 0.1] = 1; yl[c >= 0.6] = 2
+            loss = l3_train.loss_fn(z[None, None], yl[None]); log_extra = dict(ink_frac=float((yl == 2).float().mean()), bg_frac=float((yl == 1).float().mean()))
     opt.zero_grad(); loss.backward(); gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
     log.append(dict(step=step, loss=float(loss.detach()), gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
     if step % 5 == 0 or step < 3: print(step, f"loss {float(loss.detach()):+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)

@@ -193,3 +193,32 @@ labelled "no letters / worst / empty". Real ink-map texture therefore became the
 - Fix: `pages.py` now has `degrade()` and `realbg_p=0`; real other-scroll maps are no longer used as negatives.
   Idea 4 is being rerun (v2) with real recovered Scroll 1 handwriting (human-labelled text windows) as a second source of
   handwriting next to the HomerComp pages.
+
+**Idea 4 v2, corrected cleaner (2026-11-18): works as a handwriting prior, not better as a scorer, does not improve blob maps.**
+Trained on HomerComp pages plus real Scroll 1 text windows as two sources of handwriting; negatives are real no-text windows and
+synthetic noise only. Code `idea4/v2_train.py`, `idea4/v2_eval.py`; tables `outputs/scoring_eval/HW/idea4/RESULTS_v2.md`;
+sheet `real_sheet_v2.png`.
+- It restores degraded held-out real handwriting (Dice 0.86 vs 0.79 for the degraded input at level 0.4) and held-out pages.
+- On real maps it keeps Scroll 1 letters and returns an almost empty map for most other-scroll blob frames, keeping only
+  letter-shaped pieces. That is a strong prior doing what it was built to do.
+- As a scorer (share of the map that survives cleaning): Scroll 1 0.863, E4 0.787 (4/5), E6 0.742 (0/5), ladder 0.432,
+  half-scale preferred in 48/48. Below the current scorer everywhere.
+- **Idea 4b: does cleaning raise label AP of blob maps?** No. Public model on other scrolls: 0.592 raw, 0.607 after a plain
+  3 px blur, 0.503 cleaned. The cleaner only beats the raw map for the weakest checkpoints, and a blur beats it there too.
+  The blobs it deletes do sit on labelled ink; they just are not letter-shaped.
+- **Idea 6 (pseudo-labels passed through the cleaner, in the A2 adaptation experiment) was staged
+  (`code/scorer_loss/a2_adapt.py --loss pplf|pplp`, `a2_ppl.sh`) but not run**: its gate was that cleaning beats both the raw
+  and the blurred map against labels, and that failed.
+
+**Combining the current scorer with the frozen letter features (2026-11-18).** `ensemble.py`; sum of standardised frame scores.
+
+| Scorer | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled | E6 sweep, knobs | Ladder (L3) | Half-scale |
+|---|---|---|---|---|---|---|
+| Current scorer + frozen letter features | 0.953 | 0.916, 4/5 | 20 | 0.760, 2/5 | 0.409 | 48 |
+| Current scorer + letter start fine-tuned | 0.939 | 0.896, 4/5 | 17 | 0.774, 1/5 | 0.886 | 47 |
+
+- Best Scroll 1 result so far (0.953), but the frozen features' failure on maps without letters carries over (ladder 0.409).
+
+**Reading after six attempts.** The handwriting model is informative where letters are visible and uninformative or wrong where
+they are not; label AP on blob maps rewards blob placement, which a letter prior cannot see. Idea 5 (running) keeps the
+letter model frozen and trains only its output layer on a graded scale from clean handwriting down to blobs and speckle.
