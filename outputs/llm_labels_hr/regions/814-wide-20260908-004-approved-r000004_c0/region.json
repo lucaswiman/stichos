@@ -1,0 +1,31 @@
+{
+ "name": "814-wide-20260908-004-approved-r000004_c0",
+ "dataset": "814-wide-20260908-004-approved-r000004",
+ "scroll": "PHerc0814",
+ "category": "original-labels",
+ "split": "train",
+ "box": [
+  8624,
+  5224,
+  9736,
+  6352
+ ],
+ "lr_px": 1254336,
+ "hr_shape": [
+  4402,
+  4339
+ ],
+ "ink": 64995,
+ "bg": 214195,
+ "canonical_sign": 1,
+ "ratio": 3.9016256773655686,
+ "lr_pitch": 9.36,
+ "hr_pitch": 2.399,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 43.65567708015442,
+ "infer_s": 132.42183017730713,
+ "tiles": 1122
+}

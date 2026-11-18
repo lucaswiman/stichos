@@ -1,0 +1,39 @@
+tile,rating,n_letters,letters,synthetic,note
+38,2,2,O?,unsure,ring-like blob at center-left plus angular strokes right; blobby upscale texture
+39,3,2,T;?,unsure,clear T-shaped glyph left of center on a text line; second glyph less clear
+40,3,2,Pi;C-sigma?,unsure,bottom line shows Pi-like top bar with legs and a C-shaped lunate sigma; upper strokes fragmentary
+41,1,0,,unsure,scattered blobs; partial arc at right-middle but no identifiable letters
+42,3,4,E-like;e-like;U-like,unsure,two text lines with clear E/epsilon-like bowl shapes; lowercase-looking forms, not clearly majuscule
+43,0,0,,unsure,heavily saturated blotchy white regions; no stroke or letter structure discernible
+44,0,0,,unsure,scattered speckle blobs with no connected strokes or letter shapes
+45,2,1,Y-or-N-like?,unsure,one central letter-like stroke cluster (Y/N-like) with surrounding fragments; not clearly identifiable
+46,2,2,O?;O?,unsure,two ring-like shapes (upper-left-center and bottom, cut off) suggest O-like letters amid blobs
+47,2,2,?;?,unsure,two blobby text bands; top band has pi/eta-like shapes, bottom band strokes but not clearly legible
+48,1,0,,unsure,sparse blobs; a wavy central stroke and a short arc below but no letter shapes
+49,2,2,?;?,unsure,letter-like strokes (X/K-like at lower right, vertical stroke lower middle) but black vertical masking bars cut through them
+50,0,0,,unsure,dense high-coverage blotchy texture with no discernible strokes or letters
+51,3,2,O;I?,unsure,clear O-shaped ring at top right plus vertical stroke at top middle; rest is blobby
+52,3,3,O;O;?,unsure,bottom line with clear O-ring center-right and letter-like strokes left; top-left partial ring
+53,3,4,O;P-like;I-like;?,unsure,clear O ring bottom-left and P/rho-like bowls top; black vertical masking bars present
+54,1,0,,unsure,scattered blobs and short fragments in upper half; no identifiable letters
+55,3,2,T;?,unsure,clear T glyph at top right (bar with stem); other strokes lower-left less legible
+56,0,0,,unsure,mostly dark with sparse small speckle blobs; no strokes or letters
+57,2,2,?;?,unsure,vertical stroke blobs at top and a cluster mid-center with letter-like (K/Psi-like) form; ambiguous
+58,2,2,Pi-like;I-like,unsure,one text line of vertical stroke blobs with Pi-like shape at right; lacks clear definition
+59,3,3,T;C-like;T,unsure,bottom line has clear T-shaped glyphs (bar with stems) and a C-like curve between them
+60,2,1,O-like?,unsure,one ring-like letter-like shape at lower left (partly O/Omega-like); rest sparse blobs
+61,0,0,,unsure,dense high-coverage blotchy texture; no discernible strokes or letters
+62,1,0,,unsure,horizontal stroke segment upper-middle and diagonal stroke right, scattered specks; no letter shapes
+63,3,3,Pi;C-like;arc,unsure,bottom line shows Pi-like glyph with top bar and legs plus C-like curve left; top line of arcs
+64,0,0,,unsure,dense irregular blotches with no coherent strokes or letter shapes
+65,0,0,,unsure,scattered blobs and clusters with no stroke continuity or letter shapes
+66,3,3,T;O-like;?,unsure,clear T glyph at right (bar with stem) and a rounded O/rho-like shape center-left
+67,1,0,,unsure,scattered blobs with a few short stroke segments; no identifiable letters
+68,3,2,O;?,unsure,clear O ring center-right on a text line; blobby surroundings
+69,2,1,O?,unsure,dense blotchy field with one ring-like shape at right-middle; otherwise no legible strokes
+70,0,0,,unsure,sparse isolated blobs on dark ground; no strokes or letters
+71,1,0,,unsure,stroke-like blobs and curved fragments split by black masking bars; no clearly identifiable letters
+72,3,3,O;C-sigma-like;C-like,unsure,top line shows ring-like O at left and C/lunate-sigma-like curves at center and right
+73,1,0,,unsure,scattered blobs with a few arc-like clusters at top; no clear letters
+74,2,1,T-or-Y-like?,unsure,central horizontal bar with upward stem and a second blob; ambiguous glyph, otherwise sparse
+75,2,1,?,unsure,letter-like angular stroke at center-right (N/lambda-like) plus blobs at left; not clearly identifiable

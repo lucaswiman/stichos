@@ -1,0 +1,39 @@
+tile,rating,note
+38,2,same letter shapes; left has dot-grid texture and grey ghost spots; coin flip
+39,1,no letters; left clean discrete blobs vs right stippled merged mess
+40,1,TOT in both; left keeps O counter and gaps more open; right bloated
+41,2,no letters; right has one curved stroke-like arc; coin flip
+42,2,same stroke shapes; left dot-grid texture adds ghost marks; coin flip
+43,1,no letters both cloud noise; left blobs marginally more bar-like; coin flip
+44,2,same stroke shapes; left dot-grid texture adds ghost marks; coin flip
+45,1,no letters; left discrete blobs vs right stippled smear
+46,1,no letters both cloud noise; left has faint vertical bar structure; coin flip
+47,1,no letters both cloud noise; left blob columns slightly stroke-like; coin flip
+48,1,same letters; left keeps counters more open; right bloated fills holes
+49,0,left blurry but shows ring and diagonal strokes; right blurred to formless glow
+50,1,no letters; same blob layout; right stippled with dark holes; coin flip
+51,1,EH in both; left keeps E counters and H crossbar more open; right bloated
+52,2,no letters; left flat blobs and grey patches; right heavy blur with zigzag band; coin flip
+53,2,no letters; right discrete blobs vs left stippled blobs; coin flip
+54,2,no letters; right merged blobs form Y-like connected strokes; coin flip
+55,2,same strokes; right thinner less bloated; left dilated with louder specks
+56,1,same letters; left keeps counters more open; right bloated fills holes
+57,1,no letters both cloud noise; left has more elongated bar structures; coin flip
+58,2,T T C visible in both; right resolves separate strokes that left blur merges
+59,2,no letters; left woven grid texture; right has one paired vertical stroke fragment; coin flip
+60,1,no letters both cloud noise; left has hook and arch shapes; coin flip
+61,2,same letter; right thinner strokes show ring shape better; left dilated
+62,1,same strokes; left fills in a mottled letter that right leaves fragmentary; coin flip
+63,2,KIC-like letters same in both; left dot-grid texture adds ghost marks; coin flip
+64,1,no letters; right woven grid texture; left has a diagonal stroke-like blob; coin flip
+65,1,no letters; right maze-like worm texture; left cloud blobs; coin flip
+66,2,same letter; right thinner strokes show ring shape better; left dilated
+67,1,no letters; left discrete blobs vs right stippled merged smear
+68,1,E visible in both; right dot-grid haloes add clutter; coin flip
+69,1,no letters; right maze-like worm texture; left cloud blobs; coin flip
+70,2,no letters; left flat blobs and grey patches; right heavy blur with zigzag band; coin flip
+71,2,no letters both cloud noise nearly identical; right blobs marginally more coherent; coin flip
+72,2,no letters; same flat horizontal blobs; left stippled with dark holes; coin flip
+73,1,same letters; right dot-grid texture and outlining add nothing; coin flip
+74,1,PO visible in both with same shapes; right dot-grid texture adds ghost spots; coin flip
+75,1,no letters; right is cross-hatched weave texture; left has a chain of blobs closer to ink

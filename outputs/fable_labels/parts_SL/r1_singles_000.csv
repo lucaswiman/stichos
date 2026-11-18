@@ -1,0 +1,41 @@
+tile,rating,note
+0,0,fat oval blobs on dithered checker background; no letters
+1,0,blurry cloud-like blobs; noise
+2,0,smooth blotchy cloud texture; no strokes
+3,2,thick dithered strokes; two diagonals and a loop-with-stem shape; letter-like but not nameable
+4,0,grainy blobs with vertical streaks; noise
+5,0,smooth white ellipses on black; random blobs
+6,2,binarized; two text lines cut at edges; curved letter bottoms above and T-like bar with stem below; maybe tau
+7,0,grainy blobs with small grid artifacts; noise
+8,0,blurry blobs; noise
+9,0,dithered ring and star-shaped blobs; no letters
+10,0,grainy blobs; noise
+11,1,smooth elongated spindle blobs at random angles; stroke-like but no letters
+12,0,blurry blobs; noise
+13,2,binarized fragmentary marks along one band; possible triangular delta or alpha shape at right; not nameable
+14,2,thick flat gray strokes in two rows; verticals and arcs; possible mirrored sigma and N; not confidently nameable
+15,0,grainy blobs; noise
+16,0,blurry blobs; noise
+17,0,grainy blobs; noise
+18,0,grainy blobs; noise
+19,0,grainy blobs; noise
+20,0,dim blurry blobs; noise
+21,2,dithered texture; long horizontal bar with two hanging legs and a diagonal; pi-like form but not clearly a letter
+22,0,bright wormy maze texture; noise
+23,2,dithered fat blobs in a row; ring with tail then vertical oval then ring; letter-like arrangement but not nameable
+24,0,grainy blobs; noise
+25,1,mosaic of shuffled square patches with thick curved stroke fragments; no letters
+26,0,grainy blobs; noise
+27,2,binarized fragmentary marks in one band; triangular delta or alpha-like shape at left; not nameable
+28,0,smooth white ellipses on black; random blobs
+29,0,grainy wormy texture; noise
+30,3,binarized; one text line; omega followed by lunate sigma C then start of a diagonal letter
+31,0,dim blurry blobs; noise
+32,0,bright wormy maze texture; noise
+33,3,dithered texture but clear letters; reads TOY (tau omicron upsilon)
+34,0,bright wormy maze texture; noise
+35,2,smooth thick strokes in a row; hooked vertical and branched diagonal and curved hook; letter-like but not nameable
+36,0,blurry blobs; noise
+37,0,binarized sparse specks; no strokes
+38,0,grainy blobs; noise
+39,2,binarized with horizontal streaks; C-like curve and adjacent arc in one band; maybe sigma or omega; not certain

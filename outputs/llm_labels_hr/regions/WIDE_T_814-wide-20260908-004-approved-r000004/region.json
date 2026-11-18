@@ -1,0 +1,30 @@
+{
+ "name": "WIDE_T_814-wide-20260908-004-approved-r000004",
+ "dataset": "814-wide-20260908-004-approved-r000004",
+ "scroll": "PHerc0814",
+ "category": "original-labels",
+ "split": "probe",
+ "box": [
+  7880,
+  4488,
+  10480,
+  7088
+ ],
+ "hr_shape": [
+  10145,
+  10145
+ ],
+ "ink": 71800,
+ "bg": 255000,
+ "canonical_sign": 1,
+ "ratio": 3.9016256773655686,
+ "lr_pitch": 9.36,
+ "hr_pitch": 2.399,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 363.488032579422,
+ "infer_s": 3053.789888858795,
+ "tiles": 6241
+}

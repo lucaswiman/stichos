@@ -1,0 +1,31 @@
+{
+ "name": "9b-more-20260907-005-approved-r000007_c0",
+ "dataset": "9b-more-20260907-005-approved-r000007",
+ "scroll": "PHerc0009B",
+ "category": "original-labels",
+ "split": "eval",
+ "box": [
+  6176,
+  2400,
+  7656,
+  3888
+ ],
+ "lr_px": 2202240,
+ "hr_shape": [
+  5801,
+  5770
+ ],
+ "ink": 189689,
+ "bg": 381595,
+ "canonical_sign": 1,
+ "ratio": 3.898375676801333,
+ "lr_pitch": 9.36,
+ "hr_pitch": 2.401,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 101.5699405670166,
+ "infer_s": 1069.5992150306702,
+ "tiles": 2025
+}

@@ -1,0 +1,31 @@
+{
+ "name": "grown-9b-native-20260922-30642-gap-s001-legacyuv20-v1-hr-r0001-0259-c0050-0246_c1",
+ "dataset": "grown-9b-native-20260922-30642-gap-s001-legacyuv20-v1-hr-r0001-0259-c0050-0246",
+ "scroll": "PHerc0009B",
+ "category": "hr-rois",
+ "split": "train",
+ "box": [
+  0,
+  3672,
+  688,
+  4624
+ ],
+ "lr_px": 654976,
+ "hr_shape": [
+  3426,
+  2476
+ ],
+ "ink": 56573,
+ "bg": 136587,
+ "canonical_sign": 1,
+ "ratio": 3.5985006247396925,
+ "lr_pitch": 8.64,
+ "hr_pitch": 2.401,
+ "origin_um": [
+  8640.0,
+  172.8
+ ],
+ "render_s": 19.356302738189697,
+ "infer_s": 58.28195333480835,
+ "tiles": 494
+}

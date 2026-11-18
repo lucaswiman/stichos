@@ -1,0 +1,128 @@
+# Experiment log
+
+One short entry per experiment, oldest first. Each entry says what was asked, what happened, and where the details are.
+Raw data, models, arrays and most images are not in the repo (see `.gitignore`); paths below point to where they live on disk.
+
+**Goal.** An automatic legibility score for ink maps of Herculaneum scrolls, used to rate and eventually optimise ink-detection
+models, including on unread scrolls. The score must not depend on text orientation or mirroring. The handwriting (Greek letter)
+model is meant to be its core: a strong prior that what we expect to find is Greek letters.
+
+**Terms.**
+- Ink map: 2-D probability image an ink model produces for a flattened papyrus surface.
+- Frame: a ~1 cm window of a map, resampled so a letter is about 64 px tall.
+- Label AP: average precision of a map against hand-painted ink labels (the truth axis where labels exist).
+- Concordance: share of map pairs that a score and label AP rank the same way (pairs whose AP differs by at least 0.01).
+- Regret: label AP lost by taking the setting a score picks instead of the best one.
+
+## Status (2026-11-18)
+
+| Question | Answer so far |
+|---|---|
+| Score as a training loss | No, in three setups (pixel attack, joint unrolling, model adaptation). |
+| Score for choosing settings of a model that already shows letters (Scroll 1) | Mostly yes: concordance 0.89, but it prefers downscaled, smoother maps. |
+| Score for choosing when to stop training | Yes in one test (+0.021 AP over 4 seeds with pseudo-labels). |
+| Score on weak models / other scrolls (blob maps) | No: concordance 0.77, fails the gate. |
+| Handwriting model as the core of the score | Open. First design failed (2026-11-16/17); a new series of designs started 2026-11-18 (section 9). |
+
+---
+
+## 1. Reproduction (2026-11-16)
+- **Reproduce a published ink map.** Ran the public `ink_canonical_2um` model (ResNet3D-152) on a 12288 x 12288 px crop of
+  Scroll 1 segment 20230702185753. Matches the official map; label AP 0.898. Steps: `REPRODUCE.md`; code `code/fetch_crop.py`,
+  `code/infer_crop.py`.
+
+## 2. Labels from language models (2026-11-16/17)
+- **LLM label correction pilot** and **LLM labels with a 2 um overlay** (`code/llm_labels/`, `code/llm_labels_hr/`).
+  No summary report was written; raw runs are under `outputs/llm_labels/` and `outputs/llm_labels_hr/`. Not pursued further.
+
+## 3. Greek letter classifier ("the handwriting model") (2026-11-16)
+- **Train a single-letter classifier.** ResNet-18, 24 Greek capitals + "not a letter", trained on HomerComp papyrus glyphs
+  degraded to look like ink maps (variants: plain, curriculum, real background, physics, shape, centre-weighted).
+  On 60 hand-labelled Scroll 1 letters, cropped and centred: 72-88% per variant, 90% for the ensemble.
+  Details: `outputs/greek_htr/ablation_table.md`; code `code/greek_htr/`.
+
+## 4. Handwriting score, first design (2026-11-16/17)
+Spec: `outputs/fable_suggestions/handwriting_score_spec.md`. Code: `code/handwriting_score/`, `code/hs_v2/`.
+- **Signals.** A1 = mean confidence of the letter classifier's ten strongest detections in a frame; B1 = line periodicity on a
+  2 cm context; B2 = stroke/component statistics on a 1 cm frame. Each compared with scrambled versions of the same frame.
+- **Test set.** 678 human-labelled 1 cm windows on 16 Scroll 1 panels (541 text, 137 no text; "LimeGS" labels).
+- **Result.** B1+B2 AUROC 0.886. A1 0.60-0.67 in every variant (original ensemble, hard negatives, mirror-trained), and adding
+  it to B1+B2 made them worse (0.82-0.85). A1 scored mirrored windows like upright ones (0.63 vs 0.61): it fired on stroke-like
+  blobs instead of recognising letters. Tables: `outputs/hs_v2/limegs_tables.md`, `outputs/hs_v2/limegs_A1_flip.md`.
+- **Correction from the user (2026-11-17).** Training mirrored letters as negatives was a detour: orientation and mirroring
+  depend on which side a surface is rendered from, so the score must ignore them.
+
+## 5. Human and model raters (2026-11-16/17)
+- **Phone labeler** (`code/labeler/server.py`) for 0-3 legibility ratings and for left/right pair choices.
+- **Blind tile sets.** 104 Scroll 1 tiles (real vs synthetic null) and 150 windows from the labelled set.
+  AUROC against the window labels: Fable 0.960, Haiku 0.936, human 0.927, GPT Terra 0.897, GPT Luna 0.806.
+  Comparison script `code/labeler/compare_raters.py`; ratings under `outputs/labeler*/`, `outputs/fable_labels/`,
+  `outputs/haiku_labels/`, `outputs/api_labels/`.
+- **Blind pair judging.** Later experiments use fresh Fable agents that see only side-by-side tiles (random side, shared mirror,
+  key kept in a separate directory).
+
+## 6. Redesign: a scorer for rating ink models (2026-11-17)
+Spec: `outputs/fable_suggestions/ink_model_scoring_spec.md`. Full report: `outputs/scoring_eval/REPORT.md`. Code: `code/scoring_eval/`.
+The spec dropped the letter classifier from the score (on the A1 evidence above) and listed one optional retry that was never run.
+- **E1 invariance and dose-response battery.** B1+B2 failed the gate (not monotone under blur, sensitive to cosmetic changes).
+  Led to a deterministic rank map (`rank_maps_eq`).
+- **E2 learned scorer "D2".** ResNet-18 from random weights, trained on the 678 windows' soft rank maps, 5 folds x 8 views.
+  Held-out-panel AUROC 0.990. This became "the scorer".
+- **E3 handicap ladder on Scroll 1** (input noise 20 / 40, depth shift 12). D2 prefers the unhandicapped map in 64/64 frames
+  against noise 40; B2 only 38/64.
+- **T1 independent truth.** Ink labels and a 3-D ink model for the same segment confirm the noise ordering; the depth-shifted
+  map is different but not worse (pooled AP 0.897 vs 0.898).
+- **T2 two real models** (2.4 um-scan map vs 1.129 um-scan map). Labels, D2 (38/48) and the blind judge (47/48) agree.
+- **T3 scrambled-input floor.** The ink model still paints ~2/3 of its usual ink from block-shuffled CT; D2 rejects all such
+  maps by more than 10 logits; B2 does not.
+- **T4 sanity checks** against existing ratings and a shuffled-label control.
+- **L3 checkpoint ladder.** Trained a small ink model from scratch on three other scrolls (PHerc 0814, 0841, 0009B); 10 ladder
+  members scored on 48 held-out frames. Report `outputs/scoring_eval/L3/REPORT.md`.
+- **E4 settings sweep on Scroll 1** (24 inference settings). Gate passed narrowly: concordance 0.888, regret under 0.01 AP in
+  4 of 5 knobs. D2 found two real improvements (gain 0.6, stride 128) and was fooled by in-plane scale 0.84.
+- **E5 label-free tuning.** D2-guided tuning found gain 0.5 (+0.016 AP) but also chose scale 0.84, which cancelled most of it.
+  The blind judge also prefers the scale-0.84 map (15/16) while labels prefer the unscaled one (15/16): unresolved without a human.
+- **E6 same sweep on three other scrolls** (public 9 um model; maps are blobs). Gate failed: concordance 0.774, regret within
+  limit in 1 of 5 knobs. D2 prefers downscaled, smoother maps. The blind judge did better (34 vs 26 of 48).
+
+## 7. Using the scorer in training (2026-11-17/18)
+- **Training D2 on Fable's pair preferences.** No reliable transfer to comparison types it was not trained on (under 300
+  labels). `outputs/fable_distill/REPORT.md`; a second negative in `outputs/scorer_loss/D3/keep_or_drop.md`.
+- **Joint unrolling + ink detection** (spec `outputs/fable_suggestions/joint_unroll_ink_spec.md`). Stage 1 negative: gradients
+  through the ink model do not carry usable geometry; letter and D2 losses gain as much on scrambled input as on real.
+  `outputs/joint_unroll/REPORT.md`.
+- **Scorer as a loss** (spec `outputs/fable_suggestions/scorer_as_loss_spec.md`). Pixel-attack pilot, a hardened scorer (D3),
+  and a model-adaptation experiment (A2). Scorer gradients raise the score without improving maps (vertical streaks);
+  pseudo-labels with scorer-chosen stopping gain +0.021 AP on average over 4 seeds. `outputs/scorer_loss/REPORT.md`.
+
+## 8. Does starting the scorer from the handwriting model help? (2026-11-18)
+Prompted by the user pointing out that the scorer was meant to be built on the handwriting model.
+Code `code/scoring_eval/hw/hw_{model,train,score,analyze}.py`; tables `outputs/scoring_eval/HW/results_hw.md`.
+- **Arms.** Current scorer; random start at 2x input; letter-classifier start fine-tuned at two learning rates; letter
+  classifier frozen with a new output layer.
+- **Result.** Fine-tuned arms are indistinguishable from the current scorer (concordance 0.88-0.90 on Scroll 1, 0.68-0.80 on
+  other scrolls; one run each). The frozen letter features alone reach AUROC 0.938 on text/no-text, far above A1's 0.60-0.67,
+  so most of A1's failure was in how the rating was computed. The preference for downscaled maps is the same in every arm.
+- **Caveat found afterwards.** The 2x input upsampling was the wrong scale for the letter classifier (its training letters are
+  about as large as letters in the native 192 px frames). A native-scale rerun is queued.
+
+## 9. Handwriting model as the core prior: iteration series (2026-11-18, in progress)
+User steer: "the handwriting model should encode an extremely strong prior about the kind of information we expect to find.
+Keep iterating on it; I presume the first several ideas will not work well."
+Shared infrastructure, all under `code/scoring_eval/hw/`:
+- **Benchmark** (`bench_build.py`, `bench.py`). Every real map set with label truth in one place: Scroll 1 (E4 sweep, E5 tuning
+  maps, E3 handicaps; 37 maps x 64 frames) and three other scrolls (E6 sweep, L3 ladder; 33 maps x 48 frames). One call scores
+  an idea on map-level and frame-level concordance, knob regret, and the downscaling bias. Results accumulate in
+  `outputs/scoring_eval/HW/bench_results.json`.
+- **Page generator** (`pages_build.py`, `pages.py`). Real papyrus pages from HomerComp (35,000 annotated letters) cut to the
+  frame scale and converted to look like ink maps at a chosen degradation level, keeping letter positions and classes.
+  Held-out manuscripts are the same as for the letter classifier.
+
+Ideas (results are appended below as they finish):
+- **Idea 1: learn "which map has higher label AP" directly from real map pairs**, on one group of scrolls, tested on the
+  other; letter-classifier start vs random start (`idea1_ranker.py`).
+- **Idea 2: letter detector trained on generated pages**; frame score = detected-letter evidence (`idea2/`).
+- **Idea 3: distance from clean handwriting**; a network predicts how degraded a generated page frame is, score = minus the
+  predicted level (`idea3/`).
+- **Idea 4: handwriting cleaner**; a network returns the part of a map that is handwriting, score = agreement of the map with
+  its cleaned version (`idea4/`).

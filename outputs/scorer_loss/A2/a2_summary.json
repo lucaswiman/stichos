@@ -1,0 +1,47 @@
+{
+ "sel": {
+  "none": "0",
+  "d3_s0": "25",
+  "d3_s1": "0",
+  "d3_null_s0": "0",
+  "post_s0": "25",
+  "pl_s0": "25",
+  "ent_s0": "0",
+  "oracle_s0": "25",
+  "d2raw_s0": "0"
+ },
+ "gates": {
+  "P1": [
+   false,
+   "AP(D3)-AP(NONE) = +0.0430 (need >= +0.03); seed 1 +0.0000 (need >= +0.01); Pearson canon 0.344 vs 0.369"
+  ],
+  "P2": [
+   true,
+   "AP(D3) 0.6951 vs max(PL 0.6822, ENT 0.6521); margin +0.0129; win (>= +0.02 above both): False"
+  ],
+  "P3": [
+   true,
+   "V gain null (shuffled ADAPT, null's V-selected step 0) +0.00 vs half of D3 gain on real ADAPT +0.05 (D3 +0.10); AP(D3)-AP(null weights on real HOLD) = +0.0430 (need >= +0.02)"
+  ],
+  "P4": [
+   true,
+   "AP(D3)-AP(POST) = +0.0423 (need >= +0.02)"
+  ],
+  "P6": [
+   true,
+   "ink ratio 0.93, invalid frames 0"
+  ]
+ },
+ "spearman_vadapt": 0.6940140845070424,
+ "spearman_vhold": 0.8,
+ "regret": {
+  "d3_s0": 0.0,
+  "d3_s1": 0.0,
+  "d3_null_s0": 0.029939107518309638,
+  "post_s0": 0.0006572099899520012,
+  "pl_s0": 0.0,
+  "ent_s0": 0.0,
+  "oracle_s0": 0.001609216044827555,
+  "d2raw_s0": 0.03612577108894799
+ }
+}

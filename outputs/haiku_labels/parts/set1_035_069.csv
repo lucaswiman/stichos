@@ -1,0 +1,36 @@
+tile,rating,n_letters,letters,synthetic,note
+35,2,4,unsure,unsure,stroke-like marks in two rows with letter-like shapes (C-like, I-like) but no clear identifiable character
+36,2,5,unsure,unsure,top line has Gamma-like and hook-like strokes; letter-like shapes, no clearly identifiable character
+37,3,8,Pi-like;lunate-sigma-like;Tau-like,unsure,three text-like lines; several letter shapes including a lunate-sigma-like curve and a T-like glyph
+38,0,0,,unsure,scattered random blobs with no line or letter structure
+39,3,8,Upsilon-like;Gamma-like;lunate-sigma-like,unsure,three lines; clear U/Upsilon-like and Gamma-like glyphs visible
+40,3,9,Pi;Omicron/Sigma-like;Omicron;Alpha/Lambda-like,unsure,clearly legible-looking glyphs in three lines, e.g. Pi-like and ring-shaped O-like forms
+41,3,7,Alpha;Theta;Epsilon-like;Iota;Zeta-like,unsure,middle line shows clear Theta-like and Iota-like glyphs; other lines partly legible
+42,3,7,Omicron;Pi-like;Upsilon/Sigma-like,unsure,clear ring-shaped O and Pi-like forms in middle and bottom lines
+43,3,8,lunate-sigma-like;Pi-like;Epsilon-like,unsure,several letter-like shapes in three lines; C-like lunate form fairly clear but noisy
+44,3,7,Tau-like;Iota-like;Nu/Pi-like;lunate-sigma-like,unsure,scroll edge visible at left; clear T-like and I-like glyphs in right half
+45,3,8,Pi-like;Eta-like;Omicron-like;Sigma-like,unsure,bottom line shows clear Pi/Eta-like glyphs; middle line has ring-like O form
+46,3,6,omega-like;Pi-like;Tau-like,unsure,text confined to left half (scroll edge at right); Pi-like and omega-like forms visible but partly faint
+47,3,8,Omicron;Upsilon-like;lunate-sigma-like,unsure,ring-shaped Omicron clear at right of middle line; bottom line has U/C-like forms
+48,3,10,Rho-like;lunate-sigma-like;Upsilon-like;Tau-like;Omicron-like,unsure,two clear text lines of distinct glyphs (Tau-like, Rho-like, Upsilon-like visible)
+49,2,4,unsure,unsure,image appears identical to tile 035 (possible duplicate); same stroke-like marks with letter-like shapes, no clearly identifiable character
+50,0,0,,yes,smooth elliptical random blobs; synthetic-looking, no structure
+51,3,10,Pi;Omega-like;Epsilon-like;Rho-like;Tau-like,unsure,three lines; bottom line has many legible-looking glyphs (Pi, Rho, Tau-like)
+52,3,8,Omicron;Omicron;Upsilon-like;Rho-like,unsure,two clear ring-shaped Omicron-like glyphs in a line; Upsilon-like form above
+53,0,0,,yes,blurry blob texture with horizontal streaking; noise-like, no strokes or letters
+54,3,8,Upsilon-like;Nu-like;Zeta-like;Pi-like,unsure,several distinct glyphs in middle and lower lines; U-like and Pi-like forms clear
+55,3,10,Omicron;Tau;Pi-like;Eta-like;Omicron,unsure,clearly legible-looking glyphs across three lines, including ring-shaped O and Tau
+56,0,0,,yes,smooth random ellipses/blobs on a scroll-edge mask; synthetic-looking, no strokes or letters
+57,3,5,Pi-like;Epsilon-like;Iota-like;lunate-sigma-like,unsure,middle line has several distinct glyphs; left-side scroll region, lower line partly legible
+58,3,8,Tau;lunate-sigma-like;Iota;Epsilon-like,unsure,middle line shows clear Tau-like and Iota-like glyphs in regular spacing; top line partly legible
+59,3,8,Pi;Eta;lunate-sigma-like;Upsilon-like,unsure,top line has clear Pi-like, Eta-like and sigma-like glyphs; lower lines partly legible
+60,3,8,Tau;Epsilon/sigma-like;omega-like;Pi-like,unsure,top line shows clear Tau-like and omega-like glyphs; lower lines legible in part
+61,3,9,Upsilon-like;Tau-like;Pi-like;Zeta-like;Nu-like,unsure,top and middle lines show clear glyphs (Tau-like, Upsilon-like, Zeta-like)
+62,0,0,,unsure,mostly random blobs with a few faint curved fragments at top; no letter structure
+63,3,10,Pi;Rho-like;Tau;lunate-sigma-like;omega-like,unsure,clear legible-looking lines (e.g. Tau, omega-like, Pi/Rho-like glyphs)
+64,3,3,Tau;Iota-like;Gamma-like,unsure,scroll edge at left; one clear Tau-like glyph in upper middle, few other strokes, sparse
+65,3,9,Upsilon-like;Tau-like;Epsilon-like;Pi-like;lunate-sigma-like,unsure,three lines of letter-like forms; bottom line Tau-like and U-like glyphs fairly clear
+66,3,10,Tau;Pi-like;Epsilon-like;Iota-like;Gamma-like;lunate-sigma-like,unsure,three lines with many distinct glyphs; Tau-like and lunate-sigma-like forms clear
+67,1,0,,no,sparse fragmented blobs and short stroke pieces at top and bottom; no identifiable letters, scroll edge at left
+68,0,0,,yes,smooth elliptical random blobs; synthetic-looking, no strokes or letters
+69,3,7,Upsilon-like;Iota-like;Zeta-like;Gamma-like,unsure,middle line has a clear U/Upsilon-like glyph; bottom line has stroke-based letter shapes

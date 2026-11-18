@@ -1,0 +1,97 @@
+tile,rating,note
+0,1,nearly identical; left less speckle
+1,1,same strokes; left cleaner background
+2,1,near identical; left strokes slightly crisper
+3,0,left much cleaner; right heavy speckle
+4,2,right crisper strokes and cleaner background
+5,3,right cleaner; fewer blobs between lines, clearer round letter
+6,1,close; left strokes more connected, fewer interlinear blobs
+7,0,left clean omega+T; right noisy, broken omega
+8,1,similar; left cleaner pi shape, less speckle
+9,1,similar blobby strokes; left slightly less haze
+10,3,right much cleaner, crisp separated strokes
+11,3,right far cleaner background, crisper strokes
+12,0,left clean and continuous; right speckled, fragmented
+13,2,same shapes; right less speckle
+14,1,close; left cleaner top line, fewer interlinear blobs
+15,2,right crisper top-line letters; slightly more mid blobs
+16,1,close; left bolder solid strokes, right fainter/fuzzier
+17,2,right cleaner T and omega, less haze
+18,3,right much cleaner; left smeared blobs and speckle
+19,2,near identical; right slightly cleaner interline
+20,2,close; right letters slightly crisper, less smear at left
+21,1,close; left sharper edges, less haze
+22,3,right much cleaner interline, clearer letter forms
+23,2,near identical; right letters slightly better separated
+24,3,right clearly less haze/speckle, more distinct strokes
+25,2,right fewer interline speckles; strokes similar
+26,3,right crisp epsilon/omega; left hazy with grid artifacts
+27,0,left cleaner strokes; right speckled and smeared
+28,2,right cleaner interline, slightly crisper letters
+29,1,near identical; left slightly less fringe speckle
+30,2,right cleaner background and smoother edges
+31,3,right far cleaner; left hazy smeared blobs
+32,2,right fewer speckles; some smear at right edge
+33,2,right T stem connected, slightly less speckle
+34,0,left clean strokes; right hazy with many spurious blobs
+35,0,left clean crisp letters; right hazy speckled
+36,1,left fewer interline blobs; strokes similar
+37,2,right cleaner interline, rounder letter outlines
+38,0,left clean defined strokes; right hazy heavy speckle
+39,2,right crisper epsilon/omega on bottom line
+40,2,right T connected, slightly smoother strokes
+41,3,right crisp clean strokes; left hazy with speckle
+42,2,right cleaner omega and T, less smear between
+43,3,right crisp distinct letters; left hazy and smeared
+44,2,right smoother strokes, less haze; shapes same
+45,2,very close; right round letter separated from neighbor
+46,2,very close; right strokes more continuous (lambda)
+47,0,left crisp pi and strokes; right hazy speckled
+48,2,right slightly less speckle; both messy
+49,2,very close; right strokes a bit fuller, more letter detail
+50,3,right clean crisp letters; left hazy speckled background
+51,2,right fewer interline artifacts; strokes similar
+52,3,right clearly cleaner; left hazy/speckled
+53,2,right round letter stroke continuous, slightly cleaner
+54,2,right cleaner background; both blobby
+55,2,right cleaner background; strokes equally fragmentary
+56,3,right clean omega etc; left heavy haze and grid speckle
+57,2,near identical; right marginally cleaner
+58,2,close; right slightly cleaner, less haze around strokes
+59,0,left much cleaner; right very hazy with blobs everywhere
+60,1,left sharper ring and less speckle; right softer
+61,0,left clean epsilon/omega; right hazy speckled
+62,2,right cleaner interline; strokes similar
+63,0,left clean; right hazy with more spurious blobs
+64,3,right defined strokes; left smeared mush with haze
+65,1,close; left top letters crisper, right hazier around strokes
+66,3,right clean crisp letters; left heavy haze/grid noise
+67,0,left clean ring letters; right hazy, speckled, extra blobs
+68,0,left crisp round letters; right hazy with extra blobs
+69,2,very close; right slightly smoother curved letter
+70,2,right cleaner edges and background; shapes same
+71,2,right smoother, less haze; same letters
+72,3,right crisp letters; left hazy grid-noise background
+73,2,right cleaner T and N strokes, slightly less speckle
+74,1,very close; left top letters slightly crisper
+75,0,left clean; right hazy, omega at bottom-left smeared
+76,0,left clean defined letters; right more speckle and haze
+77,3,right clean, crisp; left hazy with many speckles
+78,2,right omega/T better separated, cleaner
+79,3,right far cleaner strokes; left hazy grid speckle
+80,2,near identical; right slightly fewer speckles
+81,0,left cleaner; right hazy with extra blobs and smear
+82,3,right crisp clean letters; left heavy haze and grid noise
+83,3,right clean; left covered in grid haze and speckle
+84,2,right smoother edges, less haze; same letterforms
+85,2,very close; right strokes slightly more connected
+86,3,right clearly cleaner strokes; left hazy smeared
+87,3,right crisp round letters; left smeared hazy
+88,2,right cleaner interline, slightly crisper letters
+89,0,left crisp clean letters; right hazy with speckle
+90,0,left clean; right heavy haze and spurious blobs
+91,2,right cleaner separated strokes at bottom; top similar
+92,0,left cleaner; right hazier with extra blobs
+93,1,very close; left bolder, crisper letter strokes
+94,2,near identical; right slightly fewer stray specks
+95,3,right clean distinct letters; left hazy smeared

@@ -1,0 +1,39 @@
+tile,rating,n_letters,letters,synthetic,note
+0,0,0,,no,blobby noise; fat white blobs, no strokes or letters
+1,3,3,Tau-like bottom right; U/Y-like top right; gamma-like bottom left,unsure,thick clear strokes; bottom-right T-shape with stem is fairly clear
+2,0,0,,no,scattered round blobs; no strokes or letters
+3,0,0,,no,noisy blobs; no letter shapes
+4,2,0,,unsure,thick curved strokes; a C/U-like arc top centre and a hook right; letter-like hints but not clearly legible
+5,1,0,,no,scattered short blobs and dashes; some stroke fragments but no letters
+6,1,0,,no,blurry blobs with a few stroke-like segments; no recognisable letters
+7,2,0,,unsure,stroke shapes: angular Lambda-like top left, C-like arc bottom left, corner top right; letter-like but not clearly legible
+8,3,2,O-like ring bottom left; T/Gamma-like bottom right,unsure,clear closed ring is identifiable; black wedge at top right is a mask edge; top shows a line of strokes
+9,0,0,,no,sparse small dots and short blobs on dark background; no letters
+10,3,3,Tau-like top middle; Alpha/Lambda-like top left; Theta/epsilon-like bottom left with counter,unsure,T shape top middle and bottom ring with counter are fairly clear; bottom row cut off
+11,1,0,,no,scattered blobs with a few short strokes; no letters
+12,1,0,,no,blobby short strokes; a faint arc top left and a diagonal stroke; no clear letters
+13,3,3,Gamma/Tau-like top left; Iota-like top middle with hook; upsilon/U-like bottom left,unsure,several clear letter-like strokes with stems and hooks; top-right stroke near edge
+14,3,3,omicron/Theta-like ring top middle; Iota/Gamma-like stroke top right; omicron-like ring bottom,unsure,two clear closed rings and a stem; legible
+15,0,0,,no,mostly blank and masked (black region on right); scattered blobs only
+16,2,0,,unsure,partial O/C-like arc at top edge; rest is blobs; hint of a letter only
+17,3,3,Pi-like left; Pi-like centre; Nu/Upsilon-like diagonal right,unsure,clear Pi-like arch shapes across the line; legible but may be blobs
+18,0,0,,no,over-saturated merged white blobs; no discernible strokes or letters
+19,1,0,,no,dense irregular blobs with some stroke-like runs; no clear letters
+20,0,0,,no,heavy merged blobs; no stroke structure or letters
+21,3,3,O T C (Omicron Tau Sigma-lunate),unsure,clear letters on bottom line: ring, T with bar and stem, C-shaped arc; very legible; upper rows less clear
+22,3,3,Tau-like left; Pi/H-like second; C/Epsilon-like or omega-like right,unsure,one text line with clear T and Pi shapes; legible line
+23,2,0,,unsure,sparse blobs; a Upsilon-like curve centre and a T-like shape right; hint only
+24,0,0,,no,sparse blobs; no stroke structure or letters
+25,3,3,Iota-like left; Nu-like diagonal; Iota/Tau-like vertical; C-like arc right,unsure,bottom line has clear vertical strokes, diagonal and C-arc; legible
+26,0,0,,no,sparse small blobs and dashes; no letters
+27,2,0,,unsure,black vertical gap bars split the tile; stroke shapes including a T-like bottom left and arc top centre; hint of letters
+28,3,3,Iota-like; Iota/Nu-like; Tau-like with bar and stem; C-like arc right,unsure,one text line with clear vertical stems, a bar-topped T and a C arc; legible
+29,0,0,,no,diffuse blobby noise; no stroke structure or letters
+30,0,0,,no,dense blobby texture; no strokes or letters
+31,2,0,,unsure,a C-like arc top left and horizontal strokes top; otherwise blobs; hint of letters only
+32,1,0,,no,short strokes and blobs; a vertical bar top left; no clear letters
+33,3,1,Tau,unsure,clear T-shape with long top bar and stem at top; rest of tile is blobby noise
+34,3,3,Pi-like left; omicron-like ring centre; second ring/Theta-like right,unsure,one text line with two clear closed loops and a bar; legible
+35,2,0,,unsure,fragmented strokes with a T-like bar at bottom right and a curved shape left; hint only; black mask edge at bottom
+36,3,3,Tau-like left; upsilon/U-like centre; diagonal stroke right,unsure,clear T with bar and stem and a U-shaped letter; black gap bars at left edge
+37,1,0,,no,scattered blobs with a few hooked stroke fragments; no clear letters

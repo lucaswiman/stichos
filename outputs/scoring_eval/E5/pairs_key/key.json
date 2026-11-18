@@ -1,0 +1,258 @@
+[
+ {
+  "tile": "000",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 51
+ },
+ {
+  "tile": "001",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 30
+ },
+ {
+  "tile": "002",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 61
+ },
+ {
+  "tile": "003",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "004",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 48
+ },
+ {
+  "tile": "005",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 58
+ },
+ {
+  "tile": "006",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 13
+ },
+ {
+  "tile": "007",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 48
+ },
+ {
+  "tile": "008",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 3
+ },
+ {
+  "tile": "009",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 33
+ },
+ {
+  "tile": "010",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 61
+ },
+ {
+  "tile": "011",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 16
+ },
+ {
+  "tile": "012",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 40
+ },
+ {
+  "tile": "013",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 30
+ },
+ {
+  "tile": "014",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 33
+ },
+ {
+  "tile": "015",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "016",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 26
+ },
+ {
+  "tile": "017",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 13
+ },
+ {
+  "tile": "018",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 6
+ },
+ {
+  "tile": "019",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 16
+ },
+ {
+  "tile": "020",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 23
+ },
+ {
+  "tile": "021",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 19
+ },
+ {
+  "tile": "022",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 26
+ },
+ {
+  "tile": "023",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 23
+ },
+ {
+  "tile": "024",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 51
+ },
+ {
+  "tile": "025",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 19
+ },
+ {
+  "tile": "026",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 58
+ },
+ {
+  "tile": "027",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 6
+ },
+ {
+  "tile": "028",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 40
+ },
+ {
+  "tile": "029",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 3
+ },
+ {
+  "tile": "030",
+  "config_a": "custom:gain=0.5,stride=128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 0
+ },
+ {
+  "tile": "031",
+  "config_a": "base128",
+  "config_b": "custom:gain=0.5,stride=128,scale=0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 0
+ }
+]

@@ -1,0 +1,41 @@
+tile,rating,note
+80,1,dithered thick curved sausage blobs with triangular gap; too large and thick for a letter
+81,1,blurry blobs with a few curved stroke-like arcs; no letters
+82,0,smooth isolated ellipses; random blobs
+83,3,two lines; tau (T) then iota-like vertical in top line
+84,0,crosshatched fiber texture; no ink shapes
+85,0,mostly white with dark wormy mottling; texture only
+86,0,smooth isolated ellipses; random blobs
+87,0,blotchy soft noise
+88,0,smooth ellipse blobs; random
+89,2,two rows of connected strokes; N-like shape cropped at top and H/N-like below
+90,0,crosshatched fiber texture; no ink shapes
+91,3,upsilon (Y) then alpha/lambda then tau (T); second line with tau/pi below
+92,1,dithered thick sausage blobs with a ring and stem; no nameable letter
+93,0,fiber texture; no ink shapes
+94,0,dithered blobs around edges; nothing letter-like
+95,0,wormy mottled texture
+96,3,two lines; mirrored kappa (K) top left plus vertical with side bar
+97,0,blotchy grey noise
+98,3,pi (Π) then omicron (O) then partial letter; one clear line
+99,2,dithered grey; two bands with ring and C-like shapes; blurry not confidently nameable
+100,0,blurry dark blotches; noise
+101,0,blotchy soft noise
+102,0,dithered large blobs; nothing letter-like
+103,0,blotchy grey noise
+104,0,smooth isolated ellipses; random blobs
+105,2,sparse speckle with faint C-shaped arc and blob beside it; sigma/epsilon-like but not sure
+106,0,blurry dark blotches; noise
+107,1,sparse speckle with broken vertical trail and small hook; no letters
+108,0,blotchy grey noise
+109,3,blocky blobs in a line; mirrored epsilon (E) in centre with vertical stroke to left
+110,3,heavily blurred but readable; nu (N) in lower line flanked by epsilon/theta-like and C-like shapes
+111,0,blurry blotches; noise
+112,0,blotchy grey noise
+113,0,blurry blotches; noise
+114,0,fiber texture; no ink shapes
+115,1,dithered; three stacked horizontal lens-shaped bars spanning the tile; too large to be a letter
+116,3,mirrored lunate sigma (C) then omicron (O) then lambda-like diagonal; flat grey ellipse patches overlaid
+117,3,dithered grey; lambda and tau/pi shapes in lower line and curved letter above
+118,3,two lines; theta (round with midbar) lower left and epsilon-like in top line
+119,3,iota then pi/tau (bar with two stems); tops of a second line below

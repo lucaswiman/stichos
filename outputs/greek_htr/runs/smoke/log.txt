@@ -1,0 +1,2 @@
+ep 0 step 50/137 loss 1.815 t 27s
+ep 0 step 100/137 loss 1.538 t 53s

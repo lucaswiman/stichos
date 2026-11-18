@@ -1,0 +1,682 @@
+[
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0001-0131_c0",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0001-0131",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   1368,
+   168,
+   2176,
+   1144
+  ],
+  "lr_px": 788608,
+  "hr_shape": [
+   3513,
+   2908
+  ],
+  "ink": 61010,
+  "bg": 77958
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131_c0",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   1544,
+   368,
+   2392,
+   1256
+  ],
+  "lr_px": 753024,
+  "hr_shape": [
+   3196,
+   3052
+  ],
+  "ink": 41411,
+  "bg": 103429
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131_c1_00",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   424,
+   2328,
+   1188,
+   3416
+  ],
+  "lr_px": 831232,
+  "hr_shape": [
+   3916,
+   2750
+  ],
+  "ink": 73363,
+  "bg": 146916
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131_c1_01",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   1188,
+   2328,
+   1952,
+   3416
+  ],
+  "lr_px": 831232,
+  "hr_shape": [
+   3916,
+   2750
+  ],
+  "ink": 62454,
+  "bg": 153012
+ },
+ {
+  "name": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0001-0118-c0045-0242_c0",
+  "dataset": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0001-0118-c0045-0242",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   2616,
+   808,
+   3520,
+   1800
+  ],
+  "lr_px": 896768,
+  "hr_shape": [
+   3570,
+   3254
+  ],
+  "ink": 57519,
+  "bg": 117832
+ },
+ {
+  "name": "grown-9b-native-20260923-30642-lamina-s003-legacyuv20-v1-hr-r0003-0233-c0003-0265_c0",
+  "dataset": "grown-9b-native-20260923-30642-lamina-s003-legacyuv20-v1-hr-r0003-0233-c0003-0265",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   1512,
+   208,
+   2360,
+   1208
+  ],
+  "lr_px": 848000,
+  "hr_shape": [
+   3599,
+   3052
+  ],
+  "ink": 47654,
+  "bg": 127771
+ },
+ {
+  "name": "grown-9b-native-20260922-30642-gap-s001-legacyuv20-v1-hr-r0001-0259-c0050-0246_c1",
+  "dataset": "grown-9b-native-20260922-30642-gap-s001-legacyuv20-v1-hr-r0001-0259-c0050-0246",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "train",
+  "box": [
+   0,
+   3672,
+   688,
+   4624
+  ],
+  "lr_px": 654976,
+  "hr_shape": [
+   3426,
+   2476
+  ],
+  "ink": 56573,
+  "bg": 136587
+ },
+ {
+  "name": "814-wide-20260908-004-approved-r000004_c0",
+  "dataset": "814-wide-20260908-004-approved-r000004",
+  "scroll": "PHerc0814",
+  "category": "original-labels",
+  "split": "train",
+  "box": [
+   8624,
+   5224,
+   9736,
+   6352
+  ],
+  "lr_px": 1254336,
+  "hr_shape": [
+   4402,
+   4339
+  ],
+  "ink": 64995,
+  "bg": 214195
+ },
+ {
+  "name": "814-wide-20260908-004-approved-r000004_c1",
+  "dataset": "814-wide-20260908-004-approved-r000004",
+  "scroll": "PHerc0814",
+  "category": "original-labels",
+  "split": "train",
+  "box": [
+   7216,
+   6512,
+   8304,
+   7592
+  ],
+  "lr_px": 1175040,
+  "hr_shape": [
+   4214,
+   4245
+  ],
+  "ink": 63112,
+  "bg": 199159
+ },
+ {
+  "name": "full-814-native-acw-20260921-w040_c1",
+  "dataset": "full-814-native-acw-20260921-w040",
+  "scroll": "PHerc0814",
+  "category": "full-canvases",
+  "split": "train",
+  "box": [
+   1352,
+   3800,
+   2192,
+   5024
+  ],
+  "lr_px": 1028160,
+  "hr_shape": [
+   4777,
+   3279
+  ],
+  "ink": 81965,
+  "bg": 170596
+ },
+ {
+  "name": "full-814-native-acw-20260921-w040_c9",
+  "dataset": "full-814-native-acw-20260921-w040",
+  "scroll": "PHerc0814",
+  "category": "full-canvases",
+  "split": "train",
+  "box": [
+   3432,
+   15992,
+   4368,
+   16968
+  ],
+  "lr_px": 913536,
+  "hr_shape": [
+   3809,
+   3653
+  ],
+  "ink": 75850,
+  "bg": 145224
+ },
+ {
+  "name": "full-841-native-acw-20260921-w075_c7",
+  "dataset": "full-841-native-acw-20260921-w075",
+  "scroll": "PHerc0841",
+  "category": "full-canvases",
+  "split": "train",
+  "box": [
+   8736,
+   20096,
+   9880,
+   21080
+  ],
+  "lr_px": 1125696,
+  "hr_shape": [
+   3836,
+   4459
+  ],
+  "ink": 91696,
+  "bg": 204934
+ },
+ {
+  "name": "841-expanded-layer-03-approved-r000001_c0",
+  "dataset": "841-expanded-layer-03-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   1224,
+   392,
+   2224,
+   1360
+  ],
+  "lr_px": 968000,
+  "hr_shape": [
+   3771,
+   3896
+  ],
+  "ink": 67113,
+  "bg": 111310
+ },
+ {
+  "name": "814-wide-20260908-032-approved-r000001_c0",
+  "dataset": "814-wide-20260908-032-approved-r000001",
+  "scroll": "PHerc0814",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   5896,
+   7640,
+   7104,
+   8672
+  ],
+  "lr_px": 1246656,
+  "hr_shape": [
+   4027,
+   4714
+  ],
+  "ink": 83656,
+  "bg": 208628
+ },
+ {
+  "name": "814-wide-20260908-032-approved-r000001_c1",
+  "dataset": "814-wide-20260908-032-approved-r000001",
+  "scroll": "PHerc0814",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   5192,
+   8016,
+   6104,
+   8984
+  ],
+  "lr_px": 882816,
+  "hr_shape": [
+   3777,
+   3559
+  ],
+  "ink": 42048,
+  "bg": 111596
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c0_00",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   400,
+   0,
+   1404,
+   848
+  ],
+  "lr_px": 851392,
+  "hr_shape": [
+   3304,
+   3911
+  ],
+  "ink": 102535,
+  "bg": 217432
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c0_01",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   1404,
+   0,
+   2408,
+   848
+  ],
+  "lr_px": 851392,
+  "hr_shape": [
+   3304,
+   3911
+  ],
+  "ink": 70350,
+  "bg": 163639
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c0_10",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   400,
+   848,
+   1404,
+   1696
+  ],
+  "lr_px": 851392,
+  "hr_shape": [
+   3304,
+   3911
+  ],
+  "ink": 107138,
+  "bg": 186343
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c1_00",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   1208,
+   1408,
+   2704,
+   2196
+  ],
+  "lr_px": 1178848,
+  "hr_shape": [
+   3070,
+   5828
+  ],
+  "ink": 74809,
+  "bg": 240681
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c1_10",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   1208,
+   2196,
+   2704,
+   2984
+  ],
+  "lr_px": 1178848,
+  "hr_shape": [
+   3070,
+   5828
+  ],
+  "ink": 97421,
+  "bg": 261569
+ },
+ {
+  "name": "841-more-20260907-113-approved-r000001_c2",
+  "dataset": "841-more-20260907-113-approved-r000001",
+  "scroll": "PHerc0841",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   2528,
+   2504,
+   3536,
+   3504
+  ],
+  "lr_px": 1008000,
+  "hr_shape": [
+   3896,
+   3927
+  ],
+  "ink": 41252,
+  "bg": 177859
+ },
+ {
+  "name": "9b-more-20260907-005-approved-r000007_c0",
+  "dataset": "9b-more-20260907-005-approved-r000007",
+  "scroll": "PHerc0009B",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   6176,
+   2400,
+   7656,
+   3888
+  ],
+  "lr_px": 2202240,
+  "hr_shape": [
+   5801,
+   5770
+  ],
+  "ink": 189689,
+  "bg": 381595
+ },
+ {
+  "name": "9b-more-20260907-005-approved-r000007_c1",
+  "dataset": "9b-more-20260907-005-approved-r000007",
+  "scroll": "PHerc0009B",
+  "category": "original-labels",
+  "split": "eval",
+  "box": [
+   7608,
+   3296,
+   8576,
+   4248
+  ],
+  "lr_px": 921536,
+  "hr_shape": [
+   3712,
+   3774
+  ],
+  "ink": 100312,
+  "bg": 86707
+ },
+ {
+  "name": "full-814-native-acw-20260921-w019_c0",
+  "dataset": "full-814-native-acw-20260921-w019",
+  "scroll": "PHerc0814",
+  "category": "full-canvases",
+  "split": "eval",
+  "box": [
+   2008,
+   8488,
+   2896,
+   9952
+  ],
+  "lr_px": 1300032,
+  "hr_shape": [
+   5714,
+   3466
+  ],
+  "ink": 83002,
+  "bg": 194173
+ },
+ {
+  "name": "full-814-native-acw-20260921-w030_c4",
+  "dataset": "full-814-native-acw-20260921-w030",
+  "scroll": "PHerc0814",
+  "category": "full-canvases",
+  "split": "eval",
+  "box": [
+   752,
+   4792,
+   1800,
+   6256
+  ],
+  "lr_px": 1534272,
+  "hr_shape": [
+   5714,
+   4090
+  ],
+  "ink": 101557,
+  "bg": 203835
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261_c0",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   696,
+   968,
+   2064,
+   2432
+  ],
+  "lr_px": 2002752,
+  "hr_shape": [
+   5269,
+   4923
+  ],
+  "ink": 224570,
+  "bg": 412874
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261_c1",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   0,
+   2488,
+   1120,
+   3448
+  ],
+  "lr_px": 1075200,
+  "hr_shape": [
+   3455,
+   4031
+  ],
+  "ink": 136547,
+  "bg": 239308
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261_c2",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0006-0179-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   1160,
+   2760,
+   2104,
+   3460
+  ],
+  "lr_px": 660800,
+  "hr_shape": [
+   2519,
+   3397
+  ],
+  "ink": 54660,
+  "bg": 124789
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261_c0",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   0,
+   0,
+   728,
+   624
+  ],
+  "lr_px": 454272,
+  "hr_shape": [
+   2246,
+   2620
+  ],
+  "ink": 46962,
+  "bg": 102161
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261_c1",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   560,
+   0,
+   1432,
+   696
+  ],
+  "lr_px": 606912,
+  "hr_shape": [
+   2505,
+   3138
+  ],
+  "ink": 56734,
+  "bg": 76306
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261_c2_00",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   0,
+   464,
+   832,
+   1504
+  ],
+  "lr_px": 865280,
+  "hr_shape": [
+   3743,
+   2994
+  ],
+  "ink": 137804,
+  "bg": 256508
+ },
+ {
+  "name": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261_c2_01",
+  "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0131-0261",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   832,
+   464,
+   1664,
+   1504
+  ],
+  "lr_px": 865280,
+  "hr_shape": [
+   3743,
+   2994
+  ],
+  "ink": 60880,
+  "bg": 102190
+ },
+ {
+  "name": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242_c0",
+  "dataset": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   2904,
+   0,
+   3864,
+   760
+  ],
+  "lr_px": 729600,
+  "hr_shape": [
+   2735,
+   3455
+  ],
+  "ink": 77452,
+  "bg": 140115
+ },
+ {
+  "name": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242_c1",
+  "dataset": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242",
+  "scroll": "PHerc0009B",
+  "category": "hr-rois",
+  "split": "eval",
+  "box": [
+   2352,
+   1096,
+   3536,
+   2024
+  ],
+  "lr_px": 1098752,
+  "hr_shape": [
+   3340,
+   4261
+  ],
+  "ink": 103626,
+  "bg": 183299
+ }
+]

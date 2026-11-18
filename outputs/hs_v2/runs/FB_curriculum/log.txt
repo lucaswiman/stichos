@@ -1,0 +1,15 @@
+ep 0 step 50/768 loss 2.046 t 16s
+ep 0 step 100/768 loss 1.807 t 32s
+ep 1 step 150/768 loss 1.750 t 49s
+ep 1 step 200/768 loss 1.964 t 66s
+ep 1 step 250/768 loss 1.613 t 82s
+ep 2 step 300/768 loss 1.672 t 99s
+ep 2 step 350/768 loss 1.629 t 116s
+ep 3 step 400/768 loss 1.738 t 133s
+ep 3 step 450/768 loss 1.632 t 150s
+ep 3 step 500/768 loss 2.009 t 167s
+ep 4 step 550/768 loss 2.145 t 185s
+ep 4 step 600/768 loss 1.782 t 203s
+ep 5 step 650/768 loss 2.191 t 220s
+ep 5 step 700/768 loss 2.312 t 238s
+ep 5 step 750/768 loss 1.938 t 253s

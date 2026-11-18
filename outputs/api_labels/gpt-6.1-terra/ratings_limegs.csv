@@ -1,0 +1,151 @@
+tile,rating,n_letters,letters,synthetic,note
+0,1,0,,unsure,"Irregular connected streaks and blobs, with no identifiable letters."
+1,3,1,Λ?Τ,unsure,A lambda-like character is visible; the lower T-like form is cropped and uncertain.
+2,0,0,,unsure,"Scattered blobs and fragments, with no identifiable letters or text line."
+3,1,0,,unsure,"Irregular stroke-like patches, but no identifiable letters or text line."
+4,1,0,,unsure,"Thick, irregular connected marks suggest strokes, but no letter is identifiable."
+5,1,0,,unsure,"Scattered thick, curved marks resemble strokes but form no clear letters or text line."
+6,2,0,?,unsure,"A central mark vaguely resembles chi, but the blobs are too irregular for a confident reading."
+7,3,1,Δ?,unsure,A roughly triangular form suggests delta; surrounding strokes are fragmented.
+8,3,1,C,unsure,One clear lunate sigma near the bottom; other marks are irregular or cropped.
+9,1,0,,unsure,"A few short stroke-like marks appear among blobs, but no letters are identifiable."
+10,3,1,Γ,unsure,A Γ-like form is visible at upper right; other marks are merged or cropped.
+11,0,0,,unsure,Scattered blobs and fragments with no identifiable letters or text line.
+12,2,0,?,unsure,"Blobby, partly curved marks suggest letter shapes, but none is clearly identifiable."
+13,3,1,Ι,unsure,One isolated iota-like vertical stroke; surrounding marks are irregular or truncated.
+14,3,1,Ο?,unsure,A clear upper loop suggests omicron; the adjacent vertical mark is uncertain.
+15,0,0,,unsure,Scattered blobs with no discernible letters or text line.
+16,1,0,,unsure,"Scattered blob-like and curved marks, but no identifiable letters or text line."
+17,2,0,?,unsure,"Broad connected strokes suggest letter forms, but no character is clear."
+18,0,0,,unsure,"Diffuse, irregular blobs with no discernible letters or text line."
+19,1,0,,unsure,"Diffuse, fragmented stroke-like blobs with no clearly identifiable letters."
+20,1,0,,unsure,"Irregular merged patches include a few stroke-like marks, but no identifiable letters."
+21,3,2,?ΤϹ,unsure,A clear tau and likely lunate sigma appear along the bottom; the left rounded mark is incomplete.
+22,3,1,Π?,unsure,A broad Π-like form is visible at left; the fused marks at right are less certain.
+23,2,0,?,unsure,"A few large blobs suggest letter shapes, but none is clearly identifiable."
+24,0,0,,unsure,Scattered irregular blobs with no clearly identifiable letters or text line.
+25,3,2,ΝϹ,unsure,The lower line shows a likely nu followed by a clear lunate sigma; other marks are fragmentary.
+26,0,0,,unsure,Scattered blobs with no identifiable letters or text line.
+27,0,0,,unsure,Irregular blobs and vertical masking bars; no identifiable letters.
+28,2,0,?,unsure,"Several thick, roughly aligned strokes suggest letters, but none is unambiguous."
+29,0,0,,unsure,Scattered amorphous blobs with no convincing letters or text line.
+30,0,0,,unsure,"Diffuse blobs and noise, with no identifiable strokes or letters."
+31,2,0,?,unsure,"A curved upper-left mark suggests a lunate sigma, but is too irregular to identify confidently."
+32,1,0,?,unsure,"Several thick, fragmented strokes, but no clearly identifiable letters."
+33,2,0,?,unsure,"A broad T-like shape appears at the top, but the marks are too merged to identify a letter confidently."
+34,3,1,Ο,unsure,"A central rounded enclosure resembles omicron, though its strokes merge with neighboring blobs."
+35,1,0,,unsure,"Scattered blobs and a few stroke-like marks, but no identifiable letters."
+36,3,2,ΤΗ,unsure,A clear tau and an eta-like form are visible; neighboring strokes merge.
+37,1,0,,unsure,"Irregular stroke-like blobs, but no clearly identifiable letters."
+38,3,1,? ? Ν,unsure,A clear Ν appears at upper right; the rounded shapes to its left are incomplete or uncertain.
+39,3,2,ΤΚ,unsure,"Two prominent letter-like forms, with irregular thick strokes and partial marks at the edges."
+40,2,0,?,unsure,"The lower edge has letter-like connected strokes, but they are cropped and indistinct."
+41,1,0,,unsure,"Scattered blobs and short curved marks, with no identifiable letters."
+42,3,1,Ε,unsure,A probable lunate epsilon is visible near the upper center; other marks are ambiguous.
+43,1,0,,unsure,"Mostly amorphous blobs, with a possible broken vertical stroke but no identifiable letters."
+44,0,0,,unsure,Scattered blobs with no identifiable letters or text line.
+45,3,1,Ν?,unsure,A central nu is identifiable; the adjoining marks are ambiguous.
+46,2,0,?,unsure,"Blobby marks suggest possible letter shapes, but none is clearly identifiable."
+47,2,0,?,unsure,"A few letter-like strokes are visible, but they are too blurred and merged for a confident reading."
+48,2,0,?,unsure,"A fragmented central curve suggests a letter, but no character is clearly identifiable."
+49,3,1,Κ,yes,A K-shaped character is visible at lower right; regular black bands suggest artificial scrambling.
+50,1,0,,unsure,"Diffuse blobs include a few stroke-like marks, but no identifiable letters."
+51,2,0,??,unsure,"A vertical stroke and partial rounded form suggest letters, but neither is clearly identifiable."
+52,2,0,?,unsure,"Large merged blobs suggest possible letter shapes, but none is clearly identifiable."
+53,3,1,Φ,yes,A clear Φ-like character; regularly repeated black bars suggest a synthetic control.
+54,0,0,,unsure,Scattered irregular blobs with no identifiable letters or text line.
+55,3,1,Τ,unsure,A clear tau-shaped character appears at upper right; other marks are fragmentary.
+56,0,0,,unsure,"Scattered blobs and faint noise, with no discernible letters or text line."
+57,2,0,?,unsure,A central K-like shape is heavily smeared and not clearly identifiable.
+58,2,0,?,unsure,"Fragmentary vertical marks suggest a possible text line, but no letter is clear."
+59,2,0,?,unsure,"Broad connected marks suggest letter shapes, but none is clearly identifiable."
+60,2,0,?,unsure,"A cropped, loop-like shape at lower left is suggestive but not clearly identifiable."
+61,1,0,?,unsure,"Dense, fragmented stroke-like marks with no clearly identifiable letters."
+62,1,0,,unsure,"Scattered blobs and a few stroke-like fragments, but no identifiable letters."
+63,3,1,Ι,unsure,A central lower I-shaped character is visible; surrounding marks are merged and indistinct.
+64,1,0,,unsure,"Irregular stroke-like blobs, but no clearly identifiable letters or text line."
+65,0,0,,unsure,Scattered blurred blobs with no discernible letters or text line.
+66,2,0,?,unsure,A central loop and a right-hand angular stroke are letter-like but too distorted to identify confidently.
+67,0,0,,unsure,Scattered irregular blobs with no recognizable letters or text line.
+68,3,1,Ο,unsure,A clear rounded omicron is visible near the center; surrounding marks are fragmented.
+69,0,0,,unsure,Irregular blobs with no clear letter forms or text line.
+70,1,0,,unsure,"Scattered blobs and a few stroke-like marks, but no identifiable letters."
+71,1,0,?,unsure,"Irregular blobs and curved marks, but no clearly identifiable letters."
+72,2,0,?,unsure,"A C-like curve is visible, but the thick, merged marks prevent a confident reading."
+73,0,0,,unsure,Irregular blobs and noise with no identifiable letters or text line.
+74,1,0,,unsure,"Broad, fused stroke-like marks, but no identifiable letters."
+75,1,0,,unsure,"Thick, irregular stroke-like blobs; no identifiable letters."
+76,1,0,,unsure,"Broad, fragmented white marks suggest strokes but no identifiable letters."
+77,2,0,?,unsure,"A central angular mark is letter-like, but the surrounding blobs obscure any secure reading."
+78,3,2,ΤΛ,unsure,A tau and lambda are identifiable in the upper line; other marks are merged or cropped.
+79,0,0,,unsure,Scattered blobs without identifiable letters or text lines.
+80,0,0,,unsure,Irregular blobs with no convincing letters or text line.
+81,3,2,ΙΠ,unsure,A vertical iota and a broad pi-like form are visible in the upper portion.
+82,1,0,,unsure,"Scattered stroke-like blobs, but no clearly identifiable letters."
+83,2,0,?,unsure,"A possible C-shaped mark appears amid irregular, merged blobs, but no character is clear."
+84,0,0,,unsure,Scattered blobs and speckles with no recognizable strokes or letters.
+85,2,0,Λ?,unsure,"A broad branching mark resembles lambda, but its shape is too irregular for a confident reading."
+86,2,0,?,unsure,"Broad connected marks suggest possible letter strokes, but no character is clearly identifiable."
+87,1,0,,unsure,"Broad, merged stroke-like marks, but no clearly identifiable letters."
+88,3,2,ΥΝ,unsure,"A Y-shaped character and a probable Ν are visible, though both are thick and distorted."
+89,1,0,,unsure,"Irregular stroke-like blobs, but no clearly identifiable letters."
+90,0,0,,unsure,"Diffuse, irregular blobs with no recognizable letters or text line."
+91,1,0,,unsure,"Fragmentary horizontal and vertical marks, but no clearly identifiable letters."
+92,2,0,?,unsure,"A partial loop resembles a letter, but the broad, merged blobs prevent a confident reading."
+93,2,0,?,unsure,"A partial crescent and connected central strokes suggest letter forms, but none is unambiguous."
+94,1,0,,unsure,"A few irregular stroke-like marks, but no identifiable letters or text line."
+95,0,0,,unsure,Sparse isolated blobs and edge artifacts; no discernible letters or text line.
+96,1,0,,unsure,"Scattered blobs and a few stroke-like marks, but no identifiable letters."
+97,3,1,Ι,unsure,"A vertical stroke resembles iota; the other thick, merged marks are unclear."
+98,1,0,,yes,Fragmentary strokes and blobs; repeated black bars suggest a scrambled control.
+99,1,0,,unsure,"Blobby, partly stroke-like marks, but no identifiable letters."
+100,0,0,,unsure,Scattered irregular blobs with no clear letters or text line.
+101,3,2,?ΝϹ,unsure,Clear central nu and curved sigma; a possible tau is clipped at the left edge.
+102,3,1,Η,unsure,A clear eta is visible centrally; surrounding marks are fragmentary.
+103,2,0,?,unsure,"Several thick, fragmented marks are letter-like, but none is clearly identifiable."
+104,0,0,,unsure,Irregular blobs without clearly identifiable strokes or letters.
+105,3,2,ΕΝ,unsure,"Clear central Ν; a cropped, thickened Ε appears to its left."
+106,3,1,Ρ?,unsure,A rho-like character at left is identifiable; the central marks may form a lunate epsilon.
+107,2,0,?,unsure,"A curved stroke at upper left is letter-like, but no character is clearly identifiable."
+108,0,0,,unsure,Scattered blobs without a clear letter or text line.
+109,1,0,,unsure,"Scattered blobby, stroke-like marks, but no clearly identifiable letters."
+110,0,0,,unsure,Scattered blobs and fragmented marks without identifiable letters or a clear text line.
+111,1,0,,unsure,"Several thick, irregular stroke-like marks, but no clearly identifiable letters."
+112,3,3,ΡΤΕ,unsure,A rho-like form above and tau and lunate epsilon below; several strokes are cropped or merged.
+113,3,1,Ο,unsure,A central closed loop resembles omicron; neighboring marks are too blurred to identify confidently.
+114,2,0,?,unsure,"Several thick, fragmented strokes suggest letter shapes, but none is clearly identifiable."
+115,0,0,,unsure,Scattered irregular blobs with no clear letters or text line.
+116,3,1,?Υ,unsure,A clear upsilon-like shape appears at the bottom; other marks are fragmented or clipped.
+117,1,0,,unsure,"Fragmentary stroke-like marks and blobs, with no clearly identifiable letters."
+118,3,1,?Ν?,unsure,A central nu is recognizable; surrounding marks are merged or clipped.
+119,2,0,?,unsure,"Several stroke-like blobs suggest letter fragments, but no character is clearly identifiable."
+120,3,2,ΤϹ,unsure,"A T-shaped character and lunate sigma are visible, though their strokes merge."
+121,2,0,?,unsure,"A partial C-like curve and several thick strokes suggest letters, but none is clearly identifiable."
+122,1,0,,unsure,"Broad, irregular stroke-like patches; no clearly identifiable letters."
+123,2,0,?,unsure,"A central mark resembles a fragmented tau, but no character is clearly identifiable."
+124,0,0,,unsure,Irregular blobs without identifiable letters or a clear text line.
+125,3,1,Θ,unsure,"A large, fused central shape resembles theta; surrounding marks are indistinct."
+126,0,0,,unsure,Irregular blobs with no identifiable letters or text line.
+127,1,0,,unsure,"Several thick stroke-like blobs, but no clearly identifiable letters or text line."
+128,0,0,,unsure,"Diffuse, irregular blobs with no recognizable letters or text line."
+129,2,0,?,unsure,"A broad T-like form is visible, but its strokes merge with irregular blobs."
+130,1,0,,unsure,"Blobby, stroke-like marks near the edges, but no identifiable letters."
+131,3,1,Η,unsure,A clear Η appears at upper left; the remaining strokes are fused or cropped.
+132,0,0,,unsure,Irregular blobs with no clear letters or text line.
+133,2,0,?,unsure,"Broad, fragmented marks suggest letter shapes, but none is clearly identifiable."
+134,2,0,?,unsure,"A few angular blobs are vaguely letter-like, but no character is clearly identifiable."
+135,1,0,,unsure,"Scattered stroke-like blobs, but no clearly identifiable letters or text line."
+136,3,1,Π,unsure,A large Π-like form is visible near the top; surrounding marks are fragmentary.
+137,1,0,,unsure,"Fragmentary strokes and blobs, but no clearly identifiable letters; dark vertical bands are conspicuous."
+138,1,0,,unsure,"Irregular, blurred stroke-like blobs without a clearly identifiable letter."
+139,1,0,,unsure,"Scattered blobs and a few stroke-like marks, but no clear letters or text line."
+140,1,0,,unsure,"Merged, stroke-like bright marks do not form identifiable letters."
+141,1,0,,unsure,"Irregular stroke-like blobs, but no clearly identifiable letters or text line."
+142,0,0,,unsure,Scattered blobs and fragments with no identifiable letters or text line.
+143,1,0,,unsure,"A curved stroke and scattered blobs are visible, but no character is clearly identifiable."
+144,2,0,?,unsure,"Some connected strokes suggest letter forms, but none is clearly identifiable."
+145,3,2,ΟΛ,unsure,A rounded omicron and a lambda-like character are visible on the lower line; other marks are cropped or unclear.
+146,0,0,,unsure,"Scattered blobs and edge artifacts, with no identifiable letters or text lines."
+147,3,1,?Α?,unsure,A central alpha is recognizable; the flanking shapes are partial and uncertain.
+148,2,0,?,unsure,"A branching mark resembles upsilon, but its irregular shape makes the reading doubtful."
+149,1,0,,unsure,"Several elongated marks, but no identifiable letters or clear text line."

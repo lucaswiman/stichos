@@ -1,0 +1,38 @@
+tile,rating,n_letters,letters,synthetic,note
+76,2,1,T?,unsure,blurry; possible T-like bar+stem at right; other white blobs ambiguous
+77,2,1,Π?,unsure,blobby; possible Π-like top bar with legs at center; rest noise-like blobs
+78,3,3,"Τ,Λ,Π",unsure,clear Τ with stem in top row; other top-row strokes look like Λ/Α; bottom row Π-like shapes; crisp strokes
+79,0,0,,no,random blobs and speckle; no stroke structure or letters
+80,0,0,,no,scattered blobs; no coherent strokes or letters
+81,3,2,"Ι,Π",unsure,top row has clear vertical stroke (Ι) and a Π-like shape; lower half mostly speckle
+82,1,0,,no,horizontal-ish blob streaks and speckle; no letter shapes
+83,3,4,"Ι,Λ,Ι,?",unsure,bottom line of thick strokes reads as letters (vertical strokes, V/Λ-like); upper area fragmented; black bar along bottom edge
+84,0,0,,no,sparse small blobs on dark background; no strokes or letters
+85,1,0,,no,blobby stroke fragments; a few curved marks but no identifiable letters
+86,3,2,"Τ,Ι",unsure,top-left clear Τ (bar with stem); top-right vertical stroke with curving tail to the right; lower area speckle
+87,1,0,,no,thick blobby diagonal strokes and dense lower blobs; no clear letter shapes
+88,3,3,"Υ,Ρ,Ν?",unsure,one line of 3 thick letter shapes across the upper third: Y/Ψ-like, P/I-like, N/H-like; clean strokes
+89,1,0,,no,blobby vertical and diagonal fragments; no identifiable letters
+90,0,0,,no,scattered blobs; no stroke structure or letters
+91,2,1,Γ?,unsure,image split into three panels by black vertical seams; center has horizontal stroke with hook and a separate vertical stroke below (possible Γ/Τ-like); rest sparse
+92,3,2,"Ο,?",unsure,black band along top edge; bottom-center closed ring (Ο/Θ-like) is clear; left-side curved stroke partly cut off
+93,1,0,,no,fragmented blobs with some stroke-like runs (middle horizontal, right curve); no clear letters
+94,0,0,,no,scattered blobs and short blurry runs; no letter structure
+95,0,0,,no,mostly dark; a few isolated specks and blobs only at right edge
+96,2,1,T?,unsure,one T-like glyph at right (bar with descending stem); rest scattered blobs
+97,3,4,"Ι,Ν,Υ,Ρ?",unsure,clear row of thick letter-like strokes across middle (vertical, V/N-like, Y-like, P-like); crisp edges
+98,2,2,"Ι,?",unsure,three panels with black seams; top-middle and top-right vertical-ish blobs; bottom partly cut; letter-like hints only
+99,0,0,,no,blobby clusters; bottom is dense white mass; no legible strokes
+100,0,0,,no,blobby mottled texture; no coherent strokes or letters
+101,3,3,"Τ,Η,Ϲ",unsure,clearly legible row: T, H-like, lunate C-shape (Ϲ); strokes very uniform and font-like, so synthetic possible; black band at top edge
+102,3,3,"Ι,Η,Ρ?",unsure,clear H-shaped glyph in center; vertical-ish stroke at left and a loop-like shape at right; lower area sparse
+103,3,4,"Τ,Ν,Ι,?",unsure,top horizontal bar with drop (T/Γ-like); middle row has N-like, vertical I-like and a cluster; several identifiable strokes
+104,0,0,,no,blobby clusters; no stroke or letter structure
+105,3,3,"Ε,Ν,Γ",unsure,top row reads as legible letters (C/epsilon-like, N-like, Gamma-like); smooth strokes, possibly font-like; lower row partly legible
+106,3,3,"Ρ,ε,Η",unsure,lower row legible: P-like at left, C/epsilon-like, H-like in middle; top row partial strokes
+107,1,0,,no,blobby strokes at top-left (vertical and horizontal fragments); no clear letters
+108,0,0,,no,scattered blobs and speckle; no strokes or letters
+109,0,0,,no,scattered blobs and short streaks; no letter shapes
+110,0,0,,no,scattered blobs; no coherent strokes or letters
+111,1,0,,no,thick blobby verticals and diagonal blobs; no clear letters
+112,3,5,"Ρ,Ι,Τ,Ε,Ϲ",unsure,clear letters in two rows: top P-like and I-like; bottom T-like, E-like, C-like; partly cut at edges

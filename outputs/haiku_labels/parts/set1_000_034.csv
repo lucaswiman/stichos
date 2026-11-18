@@ -1,0 +1,36 @@
+tile,rating,n_letters,letters,synthetic,note
+0,2,0,,no,stroke fragments; faint hint of letter shapes (bottom row N/C-like) but not clearly legible
+1,3,3,T H C,no,bottom row clearly reads like T H and lunate C/sigma; middle block looks like P or Pi
+2,3,4,"C E I T (uncertain)",no,top line has clearly identifiable T and I-like strokes and an E-like shape; lower lines fragmentary
+3,3,8,"P E T C O (uncertain)",no,three lines of clearly letter-shaped strokes (P/E/T/C-like); identities uncertain
+4,3,9,"O E C T (uncertain)",no,clear letter-like shapes in 2-3 lines (O/C/T/E-like); identities uncertain
+5,3,8,"I E P T O C (uncertain)",no,middle line shows identifiable T, E and P/O-like letters; clearly letter-like
+6,2,2,"C O (uncertain)",no,letter-like shapes only on left third; rest sparse specks; cut off by scroll edge mask on right
+7,3,10,"T H I C (uncertain)",no,several lines with clearly identifiable T/H-like and I-like letter shapes
+8,2,4,"unsure",no,letter-like blobs in 3 lines (top edge cut by scroll mask); no character clearly identifiable
+9,3,5,"T I T P (uncertain)",no,top line has clearly identifiable T-shaped and I-like characters; lower lines fragmentary
+10,3,4,"T H C O (uncertain)",no,middle line reads clearly as T H and lunate C-like letters; bottom line partial
+11,3,5,"H C (uncertain)",no,bottom line has an identifiable H-like character and curved lunate-like shapes; rest fragmentary
+12,1,0,,no,sparse isolated stroke fragments in right half, mostly blank; no letter identifiable; mask edge on left
+13,2,4,"unsure",no,letter-like strokes in top and middle rows (possible Pi/Tau/C shapes) but not clearly legible; noisy
+14,3,6,"O P E I T (uncertain)",no,middle line clearly letter-shaped (omega/rho/epsilon-like); lower line also letter-like; identities uncertain
+15,3,8,"N C I H T Y (uncertain)",no,clearly identifiable N-like and H-like characters across rows; sharp letter shapes
+16,0,0,,yes,shuffled rectangular patch grid (scrambled control); no coherent strokes or letters
+17,2,6,"unsure",no,several text-like lines with I-like and possible T/E shapes; none clearly identifiable
+18,2,0,,unsure,blurred blobby strokes arranged in rows; hint of text lines but letters not separable; could be a blob control
+19,2,3,"unsure",no,letter-like shapes confined to left third (C/O-like, H/N-like); right side sparse specks; mask edge on right
+20,3,5,"P E W P C (uncertain)",no,bottom line letter shapes fairly clear (Pi/epsilon/omega-like); top edge cut by scroll mask
+21,0,0,,yes,shuffled patch grid (scrambled control); no coherent letters
+22,0,0,,yes,random smooth elliptical blobs (synthetic control); no letters or strokes
+23,3,5,"H C I (uncertain)",no,bottom row has H-like and lunate C-like shapes; middle row letter fragments; sparse
+24,3,12,"T H O N C T (uncertain)",no,three rows with clearly identifiable H, O, N, T-like letters; among the cleanest tiles
+25,0,0,,yes,random blobs with speckled fill and small dots (synthetic control); no letters
+26,2,2,"C O (uncertain)",no,appears identical to tile 006 (possible duplicate); letter-like shapes on left third only; scroll edge mask on right
+27,3,8,"T N C I (uncertain)",no,several rows of letter-like strokes including a clear T-like shape and N/U-like shapes
+28,3,14,"I E P O C W (uncertain)",no,three clear rows of letter shapes (I, E, P, C/O, omega-like); cleanly separated letters
+29,3,8,"T N C I (uncertain)",no,appears identical to tile 027 (possible duplicate); letter-like strokes with T-like shape
+30,2,2,"C E (uncertain)",no,a few letter-like shapes on left edge (C/O-like upper-left); rest sparse specks
+31,0,0,,yes,shuffled patch grid (scrambled control); no coherent letters
+32,3,7,"I E T (uncertain)",no,row 3 has identifiable I, E and T-like characters; other rows letter-like fragments
+33,3,3,"H T I (uncertain)",no,a clear H-like glyph in the middle and T/L-like strokes at top; sparse otherwise
+34,2,4,"unsure",no,letter-like shapes on the left half (T/P/O-like) but blurred and not clearly identifiable; right side sparse

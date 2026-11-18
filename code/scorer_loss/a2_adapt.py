@@ -1,0 +1,55 @@
+"""A2 adaptation arms. usage: a2_adapt.py --loss d3|d2raw|pl|ent|oracle [--null] [--seed 0] [--steps 100] [--tag X] [--smoke]
+Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
+import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
+sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
+from a2_common import *
+import l3_train
+ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+if a.smoke: a.steps = 2
+arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
+CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
+torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); trng = torch.Generator(device="cuda"); trng.manual_seed(1000 + a.seed)
+ct, ink, sup, canon, pub = load_data(); ct = ct[:, :HALF].copy(); ink, sup = ink[:, :HALF], sup[:, :HALF]
+if a.null: ct, ink, sup = shuf64(ct), shuf64(ink), shuf64(sup)
+v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("trainable", sum(p.numel() for p in train_p), flush=True)
+# source (step-0) map of ADAPT, computed once with the source weights (same for null arm on its own shuffled input)
+Psrc, Zsrc = full_map(model, v, True); Psrc_t = torch.from_numpy(Psrc).cuda()
+L = load_ens("L", [f"{D3}/L{i}.pt" for i in range(3)]) if a.loss in ("d3",) else None
+D2 = load_d2("a", (0, 1, 2)) if a.loss == "d2raw" else None
+y_lab = torch.from_numpy(np.where(sup > 0, np.where(ink > 0, 2, 1), 0).astype(np.uint8)).cuda()
+if a.loss == "oracle":
+    cand = np.array([(y, x) for y in range(0, 3072 - 127, 64) for x in range(0, HALF - 127, 64) if (sup[y:y + 128, x:x + 128] > 0).sum() >= 600]); print("oracle cands", len(cand))
+opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0
+def penalty(P, Pmean_src): return 10 * F.relu((P.mean() - Pmean_src).abs() - 0.05) ** 2
+for step in range(1, a.steps + 1):
+    fy, fx, ph = frame_plan(rng)                      # same frame sequence in every arm (same seed)
+    if a.loss == "oracle":
+        sel = cand[rng.integers(0, len(cand), 32)]; xs, ys = [], []
+        for y, x in sel:
+            c = v[:, y + 128:y + 256, x + 128:x + 256]; l = y_lab[y:y + 128, x:x + 128]; k = int(rng.integers(0, 4)); fl = bool(rng.integers(0, 2))
+            c = torch.rot90(c, k, (1, 2)); l = torch.rot90(l, k, (0, 1))
+            if fl: c = c.flip(2); l = l.flip(1)
+            xs.append(c); ys.append(l)
+        x = teacher_model.robust_mad(torch.stack(xs).float()[:, None])
+        with torch.autocast("cuda", dtype=torch.bfloat16): z = model(x)
+        loss = l3_train.loss_fn(z, torch.stack(ys))
+    else:
+        rot, flip = (int(rng.integers(0, 4)), bool(rng.integers(0, 2))) if a.loss == "pl" else (0, False)
+        z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]
+        if a.loss in ("d3", "d2raw"):
+            g = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); Pa = affine(P[None, None], **g)[:, 0]
+            ens = L if a.loss == "d3" else D2
+            bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss == "d3" else torch.zeros((), dtype=torch.bool)
+            if bool(bad): skipped += 1; loss = (P.mean() * 0)
+            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss == "d3" else 0)
+        elif a.loss == "ent": loss = -(P * torch.log(P + 1e-6) + (1 - P) * torch.log(1 - P + 1e-6)).mean() + 10 * (P.mean() - Ps.mean()) ** 2
+        elif a.loss == "pl":
+            q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[Ps <= q[0]] = 1; yl[Ps >= q[1]] = 2
+            loss = l3_train.loss_fn(z[None, None], yl[None])
+    opt.zero_grad(); loss.backward(); gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
+    log.append(dict(step=step, loss=float(loss.detach()), gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
+    if step % 5 == 0 or step < 3: print(step, f"loss {float(loss.detach()):+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)
+    if step in CK: torch.save({n_: p.detach().cpu() for n_, p in tp}, f"{od}/step{step:03d}.pt")
+json.dump(dict(arm=arm, args=vars(a), skipped_invalid=skipped, log=log, peak_gb=torch.cuda.max_memory_allocated() / 2**30, secs=time.time() - t0), open(f"{od}/train.json", "w"), indent=1)
+print("peak GB", torch.cuda.max_memory_allocated() / 2**30, "skipped", skipped)

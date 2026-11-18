@@ -1,0 +1,31 @@
+{
+ "name": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242_c0",
+ "dataset": "grown-9b-native-20260922-interior-s001-r01-legacyuv20-v1-hr-r0118-0236-c0045-0242",
+ "scroll": "PHerc0009B",
+ "category": "hr-rois",
+ "split": "eval",
+ "box": [
+  2904,
+  0,
+  3864,
+  760
+ ],
+ "lr_px": 729600,
+ "hr_shape": [
+  2735,
+  3455
+ ],
+ "ink": 77452,
+ "bg": 140115,
+ "canonical_sign": 1,
+ "ratio": 3.5985006247396925,
+ "lr_pitch": 8.64,
+ "hr_pitch": 2.401,
+ "origin_um": [
+  7776.000000000001,
+  20390.4
+ ],
+ "render_s": 18.781195878982544,
+ "infer_s": 54.82032370567322,
+ "tiles": 473
+}

@@ -1,0 +1,31 @@
+{
+ "name": "841-expanded-layer-03-approved-r000001_c0",
+ "dataset": "841-expanded-layer-03-approved-r000001",
+ "scroll": "PHerc0841",
+ "category": "original-labels",
+ "split": "eval",
+ "box": [
+  1224,
+  392,
+  2224,
+  1360
+ ],
+ "lr_px": 968000,
+ "hr_shape": [
+  3771,
+  3896
+ ],
+ "ink": 67113,
+ "bg": 111310,
+ "canonical_sign": 1,
+ "ratio": 3.895131086142322,
+ "lr_pitch": 9.36,
+ "hr_pitch": 2.403,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 36.77575945854187,
+ "infer_s": 106.5471122264862,
+ "tiles": 870
+}

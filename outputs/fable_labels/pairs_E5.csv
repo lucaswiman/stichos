@@ -1,0 +1,33 @@
+tile,rating,note
+000,2,right smoother with more continuous vertical stroke; left blocky grid texture
+001,2,right cleaner with fewer specks and more continuous lower letters
+002,2,right has less mid-zone speckle and smoother bottom line
+003,1,left has fewer background specks; right adds thin line artefact
+004,1,coin flip; left marginally fewer specks below the line
+005,2,right smoother with fewer stray dots; bottom letters more continuous
+006,2,right central vertical stroke continuous; left broken into blobs and dots
+007,2,right strokes bolder and more continuous; left thin and ragged
+008,2,right rho loop and stem better defined despite slight specks
+009,3,right ring complete and clean; left heavily speckled and ragged
+010,2,right less speckle in gap between lines; smoother strokes
+011,3,right far cleaner; left full of dots and fragmented strokes
+012,2,right solid clean strokes; left feathery ragged edges
+013,1,left coherent letters; right fragmented with many specks on right side
+014,0,left clean smooth rings; right speckled ragged with stair-step edges
+015,3,right continuous T bar and clean ground; left broken blobs and dots
+016,1,left cleaner; right adds specks and streaks near left letters
+017,1,left fewer square specks; both blobby
+018,1,left fewer square dot artefacts between strokes
+019,1,left cleaner ground; right scattered specks and streaky ring
+020,3,right clean continuous letters; left noisy mid zone and grid texture
+021,2,right smoother with fewer stray specks and streaks
+022,1,left cleaner; right has specks below line and ragged streaks
+023,3,right continuous strokes; left heavy speckle and fragmentation
+024,2,right smoother and more coherent; left blocky and speckled
+025,1,left smoother cleaner shapes; right ragged with noise patches
+026,2,right thinner better defined strokes; left blobby with stray blobs
+027,2,right fewer dots and less grid texture; strokes smoother
+028,3,right smooth continuous strokes; left ragged noisy fringes
+029,2,coin flip; right slightly smoother edges without thin line artefact
+030,2,right smoother without seam lines; left blocky edges
+031,3,right connected strokes clear letter forms; left fragmented and noisy

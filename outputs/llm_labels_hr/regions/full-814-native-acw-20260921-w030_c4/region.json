@@ -1,0 +1,31 @@
+{
+ "name": "full-814-native-acw-20260921-w030_c4",
+ "dataset": "full-814-native-acw-20260921-w030",
+ "scroll": "PHerc0814",
+ "category": "full-canvases",
+ "split": "eval",
+ "box": [
+  752,
+  4792,
+  1800,
+  6256
+ ],
+ "lr_px": 1534272,
+ "hr_shape": [
+  5714,
+  4090
+ ],
+ "ink": 101557,
+ "bg": 203835,
+ "canonical_sign": -1,
+ "ratio": 3.902459358065861,
+ "lr_pitch": 9.362,
+ "hr_pitch": 2.399,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 57.925665855407715,
+ "infer_s": 159.0049910545349,
+ "tiles": 1364
+}

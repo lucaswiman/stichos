@@ -1,0 +1,35 @@
+tile,rating,n_letters,letters,synthetic,note
+70,2,0,,no,letter-like strokes in 3 lines; no identifiable character
+71,1,0,,unsure,blobby horizontal bands; stroke-like fragments, no clear letters
+72,0,0,,yes,visible shuffled-patch grid with block discontinuities; synthetic scramble
+73,0,0,,yes,random blobs with no line structure
+74,0,0,,yes,shuffled-patch grid with block seams; synthetic scramble
+75,3,6,"O,O,unsure",no,three lines of clear letter forms; round O clearly identifiable at top; others ambiguous
+76,3,14,"O,Y,N,T,E (uncertain reads)",no,three clear lines of majuscule-like letters with several identifiable forms
+77,3,11,"H,A,Theta,I,T (uncertain others)",no,two clear text lines; H, A and Theta-like forms clearly identifiable
+78,3,13,"T,I,E,C,N,W (uncertain)",no,three lines of letter forms; T and E-like shapes clearly identifiable
+79,3,14,"O,T,Ο,Π,Ρ? (uncertain)",no,three lines of clear round and cross-stroke letters; O and T clearly identifiable
+80,1,0,,unsure,sparse stroke fragments near scroll edge (black border on left); no clear letters
+81,0,0,,unsure,scattered blobs with no line structure; scroll edge on left
+82,3,14,"O,Y,N,T,E (uncertain reads)",no,visually identical to tile 76 (possible duplicate); clear letter lines
+83,3,13,"T,O,P,C,N,H (uncertain)",no,three lines of clear letters; T and O clearly identifiable
+84,2,0,,no,blurrier letter-like shapes in 3 lines; no character clearly identifiable
+85,3,8,"T,E,Pi-like (uncertain)",no,three lines; a T-like and E-like form fairly clear in bottom and middle rows
+86,3,12,"Pi,H,C,Tau,Mu-like (uncertain)",no,clear majuscule forms in three lines; Pi and H clearly identifiable
+87,2,2,"O,T? (uncertain)",no,sparse; a few letter-like blobs on right side (round O-like form, T-like form); mostly dark; scroll edge at left
+88,0,0,,yes,random ellipse blobs on dark background; synthetic
+89,0,0,,yes,shuffled-patch grid with block seams; synthetic scramble
+90,3,10,"P,T,I,C (uncertain others)",no,three lines; P-like and T-like forms clearly identifiable; scroll edge at top
+91,0,0,,yes,smooth white ellipses on dark background; synthetic random blobs
+92,3,9,"O,Pi,T,E (uncertain)",no,noisier but several letter forms across lines; O-like and Pi-like forms identifiable
+93,3,6,"T,I,E,T (uncertain)",no,letter forms; T-like and E-like shapes identifiable; resembles tile 78 (possible overlap)
+94,3,8,"A,Theta,O (uncertain)",no,three lines; an A-like and a Theta-like form are fairly identifiable; blurry
+95,2,0,,no,letter-like shapes in three lines but fragmented; no character clearly identifiable
+96,3,5,"T,Pi,O (uncertain)",no,top line has clear T and Pi-like forms; lower lines less legible
+97,3,8,"Theta,O,Omega-like (uncertain)",no,three lines; Theta-like form on top right identifiable; bottom line has rounded letters
+98,0,0,,yes,shuffled-patch grid with block seams; synthetic scramble
+99,3,5,"Theta,O,P,S-like (uncertain)",no,letters confined to left half; theta-like form at top-left clearly identifiable; right half empty
+100,3,14,"O,T,E,P,C (uncertain)",no,four clear lines of letters; O, T, E and P-like forms identifiable
+101,1,0,,unsure,fragmented stroke-like marks in rows; no clear letters
+102,2,2,"T,N? (uncertain)",no,sparse; a few letter-like forms (T-like, N-like) amid scattered marks; scroll edge at left
+103,3,13,"T,I,E,C,N,W (uncertain)",no,visually identical to tile 78 (possible duplicate); T and E-like forms identifiable

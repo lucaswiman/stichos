@@ -1,0 +1,34 @@
+# Environments, raw data, models, third-party code
+.venv/
+data/
+models/
+# clone of ScrollPrize/villa, see REPRODUCE.md
+code/villa/
+__pycache__/
+*.pyc
+
+# Arrays, checkpoints, caches
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.safetensors
+*.zarr/
+*.lock
+
+# Images and media: ignored by default (ink maps, rater tiles); selected small figures are force-added
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.webm
+*.tif
+*.tiff
+*.ply
+
+# Run logs and LLM transcripts
+*.log
+*.out
+*.jsonl

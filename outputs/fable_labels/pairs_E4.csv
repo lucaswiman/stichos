@@ -1,0 +1,65 @@
+tile,rating,note
+000,2,right fewer grey seam squares; top bar more continuous
+001,1,left top stroke more solid; right more grey squares
+002,0,left strokes bold and continuous; right fragmented checker
+003,2,near identical; right fewer grey seam squares
+004,1,near identical; left ring slightly more complete; coin flip
+005,0,left smoother continuous strokes; right fragmented blocks
+006,0,left cleaner solid strokes; right grey squares and broken strokes
+007,3,right smooth without block seams; left heavy checker
+008,1,near identical; left fewer grey squares
+009,2,right bolder more coherent shapes; left fragmented
+010,3,right cleaner; left stray white squares and grey texture
+011,1,near identical; left slightly less grey haze
+012,3,right smooth letter shapes; left blocky checker
+013,1,left strokes more complete; right eroded and fragmented
+014,3,right smooth legible letters; left blocky seams
+015,0,left smooth continuous strokes; right checker fragments
+016,0,left smooth round letters; right blocky checker
+017,2,right finer stroke shapes; left large square blocks
+018,0,left smooth continuous text line; right blocky
+019,1,near identical; left slightly crisper; coin flip
+020,2,right rings better defined; left coarse square blocks
+021,0,left smooth letter strokes; right blocky checker
+022,3,right smooth without seams though blobby; left blocky
+023,2,near identical; right fewer grey squares
+024,1,near identical; left fewer grey squares
+025,2,right finer ring shape visible; left coarse blocks
+026,3,right solid cleaner strokes; left grey texture and fragments
+027,3,right smooth rings and text line; left blocky
+028,3,right smooth clear round letters; left blocky
+029,2,right smoother bolder strokes; left more checker
+030,2,right top bar more solid; left fragmented; coin flip
+031,2,near identical; right fewer textured grey blocks
+032,2,coin flip; near identical; right has slightly fewer grey blocks
+033,1,left cleaner; right has more grey haze blocks
+034,2,right strokes more connected; long horizontal stroke intact
+035,0,left smooth continuous strokes; right has blocky seams
+036,2,right curves more continuous; left has isolated square fragments
+037,1,left cleaner; right has grey noise and holes in blobs
+038,3,right smooth without seams; left chopped into square blocks
+039,1,left bolder coherent letter shapes; right more fragmented
+040,1,near identical; left crisper with less grey haze
+041,1,left strokes more coherent; right more fragmented pieces
+042,3,right smooth with ring letter visible; left blocky seams
+043,3,right continuous letter strokes; left broken by block seams
+044,0,left strokes continuous; right broken with grey noisy blocks
+045,3,right continuous strokes; left checker-like block fragments
+046,2,right strokes more connected; left has grey haze fragments
+047,2,near identical; right slightly fewer grey patches
+048,1,near identical; left slightly fewer grey patches
+049,2,right bolder continuous strokes; left isolated square pieces
+050,3,right smooth with clear rho letter; left blocky seams
+051,1,left strokes bolder and more connected; right fragmentary
+052,2,right cleaner mid area; left has grey smeared clutter
+053,1,left finer more defined loop and stem; right chunkier blocks
+054,0,left coherent strokes; right dense checker-like fragments
+055,2,near identical; right cleaner lower area with fewer grey blocks
+056,2,right cleaner with connected strokes; left grey haze and holes
+057,1,left finer natural curves; right large square chunks
+058,1,near identical; right has extra grey blocks
+059,1,near identical; left crisper; right more grey haze
+060,2,right stem and bottom line more continuous
+061,0,left smooth legible letters; right blocky seams
+062,1,coin flip; near identical; left diagonal stroke slightly clearer
+063,1,left bolder smoother strokes; right more seams and fragments

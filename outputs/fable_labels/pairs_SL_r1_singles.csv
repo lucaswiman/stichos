@@ -1,0 +1,161 @@
+tile,rating,note
+0,0,fat oval blobs on dithered checker background; no letters
+1,0,blurry cloud-like blobs; noise
+2,0,smooth blotchy cloud texture; no strokes
+3,2,thick dithered strokes; two diagonals and a loop-with-stem shape; letter-like but not nameable
+4,0,grainy blobs with vertical streaks; noise
+5,0,smooth white ellipses on black; random blobs
+6,2,binarized; two text lines cut at edges; curved letter bottoms above and T-like bar with stem below; maybe tau
+7,0,grainy blobs with small grid artifacts; noise
+8,0,blurry blobs; noise
+9,0,dithered ring and star-shaped blobs; no letters
+10,0,grainy blobs; noise
+11,1,smooth elongated spindle blobs at random angles; stroke-like but no letters
+12,0,blurry blobs; noise
+13,2,binarized fragmentary marks along one band; possible triangular delta or alpha shape at right; not nameable
+14,2,thick flat gray strokes in two rows; verticals and arcs; possible mirrored sigma and N; not confidently nameable
+15,0,grainy blobs; noise
+16,0,blurry blobs; noise
+17,0,grainy blobs; noise
+18,0,grainy blobs; noise
+19,0,grainy blobs; noise
+20,0,dim blurry blobs; noise
+21,2,dithered texture; long horizontal bar with two hanging legs and a diagonal; pi-like form but not clearly a letter
+22,0,bright wormy maze texture; noise
+23,2,dithered fat blobs in a row; ring with tail then vertical oval then ring; letter-like arrangement but not nameable
+24,0,grainy blobs; noise
+25,1,mosaic of shuffled square patches with thick curved stroke fragments; no letters
+26,0,grainy blobs; noise
+27,2,binarized fragmentary marks in one band; triangular delta or alpha-like shape at left; not nameable
+28,0,smooth white ellipses on black; random blobs
+29,0,grainy wormy texture; noise
+30,3,binarized; one text line; omega followed by lunate sigma C then start of a diagonal letter
+31,0,dim blurry blobs; noise
+32,0,bright wormy maze texture; noise
+33,3,dithered texture but clear letters; reads TOY (tau omicron upsilon)
+34,0,bright wormy maze texture; noise
+35,2,smooth thick strokes in a row; hooked vertical and branched diagonal and curved hook; letter-like but not nameable
+36,0,blurry blobs; noise
+37,0,binarized sparse specks; no strokes
+38,0,grainy blobs; noise
+39,2,binarized with horizontal streaks; C-like curve and adjacent arc in one band; maybe sigma or omega; not certain
+40,2,blurry blobs with a ring shape maybe omicron and arcs along a line
+41,0,cloudy gray blobs no structure
+42,3,clear letters upsilon omicron tau with dotted grid texture
+43,0,few smooth isolated blobs on black
+44,0,smooth elliptical blobs on black
+45,0,cloudy noise
+46,0,gray mottled blobs
+47,0,cloudy blobs
+48,3,mirrored rho and mirrored kappa plus omicron ring; triangle below
+49,0,gray layered smooth patches no strokes
+50,0,cloudy noise
+51,2,blobby marks; bottom bar with descender like tau or pi top
+52,2,dithered donut blobs resembling O I P but blob-like not strokes
+53,1,fat dithered elliptical blobs; one Y-like junction
+54,1,ragged high-contrast streaky patches; a couple of arcs
+55,0,uniform bright wormy texture
+56,0,dithered amorphous blobs
+57,1,blobby strokes behind black vertical bars; no letters
+58,0,smooth elliptical blobs on black
+59,2,gray dotted texture with arc and vertical stroke and zigzag shapes; partial letters at top
+60,0,dithered amorphous blobs
+61,0,bright noisy fibrous texture
+62,3,eta clear with epsilon or sigma before and a vertical after; dotted grid texture
+63,3,tau omicron upsilon readable though gray and dotted
+64,2,connected strokes in two lines; N or lambda-like shape not certain
+65,0,cloudy blobs
+66,3,epsilon clear with tau-like letter next; posterized outlined look
+67,0,uniform mottled texture
+68,3,clean ring omicron in a text line; blobby N-like shape beside it
+69,0,gray mottled noise
+70,0,gray mottled blobs
+71,0,smooth round blobs on black
+72,0,cloudy noise
+73,2,gray layered patches with a ring shape maybe omicron or theta and a diagonal stroke
+74,0,gray mottled noise
+75,2,heavily blurred ring-like and triangle-like shapes
+76,0,gray mottled noise with small blocky right-angle artifacts
+77,3,omicron ring in lower line with strokes either side; black vertical bars overlaid
+78,1,heavily blurred bars in two bands; no letter shapes resolvable
+79,2,blobby marks; bottom bar with descender like tau or pi top
+80,1,dithered thick curved sausage blobs with triangular gap; too large and thick for a letter
+81,1,blurry blobs with a few curved stroke-like arcs; no letters
+82,0,smooth isolated ellipses; random blobs
+83,3,two lines; tau (T) then iota-like vertical in top line
+84,0,crosshatched fiber texture; no ink shapes
+85,0,mostly white with dark wormy mottling; texture only
+86,0,smooth isolated ellipses; random blobs
+87,0,blotchy soft noise
+88,0,smooth ellipse blobs; random
+89,2,two rows of connected strokes; N-like shape cropped at top and H/N-like below
+90,0,crosshatched fiber texture; no ink shapes
+91,3,upsilon (Y) then alpha/lambda then tau (T); second line with tau/pi below
+92,1,dithered thick sausage blobs with a ring and stem; no nameable letter
+93,0,fiber texture; no ink shapes
+94,0,dithered blobs around edges; nothing letter-like
+95,0,wormy mottled texture
+96,3,two lines; mirrored kappa (K) top left plus vertical with side bar
+97,0,blotchy grey noise
+98,3,pi (Π) then omicron (O) then partial letter; one clear line
+99,2,dithered grey; two bands with ring and C-like shapes; blurry not confidently nameable
+100,0,blurry dark blotches; noise
+101,0,blotchy soft noise
+102,0,dithered large blobs; nothing letter-like
+103,0,blotchy grey noise
+104,0,smooth isolated ellipses; random blobs
+105,2,sparse speckle with faint C-shaped arc and blob beside it; sigma/epsilon-like but not sure
+106,0,blurry dark blotches; noise
+107,1,sparse speckle with broken vertical trail and small hook; no letters
+108,0,blotchy grey noise
+109,3,blocky blobs in a line; mirrored epsilon (E) in centre with vertical stroke to left
+110,3,heavily blurred but readable; nu (N) in lower line flanked by epsilon/theta-like and C-like shapes
+111,0,blurry blotches; noise
+112,0,blotchy grey noise
+113,0,blurry blotches; noise
+114,0,fiber texture; no ink shapes
+115,1,dithered; three stacked horizontal lens-shaped bars spanning the tile; too large to be a letter
+116,3,mirrored lunate sigma (C) then omicron (O) then lambda-like diagonal; flat grey ellipse patches overlaid
+117,3,dithered grey; lambda and tau/pi shapes in lower line and curved letter above
+118,3,two lines; theta (round with midbar) lower left and epsilon-like in top line
+119,3,iota then pi/tau (bar with two stems); tops of a second line below
+120,0,noisy mottled texture with blobs no strokes
+121,0,random soft blobs
+122,3,sparse speckled line with pi iota and lunate sigma or omicron
+123,3,clear omicron ring plus lambda or chi like shape
+124,0,noisy mottled texture
+125,1,blurry blobs with a diagonal and a vertical stroke no letters
+126,2,fragmented marks hinting a line with triangular alpha or delta like shape
+127,3,two lines eta epsilon on top omicron below
+128,0,stippled dithered cell like texture with bright spots no letters
+129,0,fibrous crosshatch noise
+130,0,mottled noise
+131,0,smooth isolated elliptical blobs on black no letters
+132,3,tau or pi with long bar and a lambda or alpha at lower right
+133,0,mottled noise
+134,1,grid of shuffled square patches with stroke fragments no letters
+135,1,large merged white masses with thick arcs no letters
+136,3,eta and mirrored epsilon or theta
+137,0,smooth round blobs and small ovals on black
+138,1,halftone dithered pattern with large lobes and curved bands no letters
+139,0,mottled noise
+140,0,dim soft blobs
+141,2,streaky speckle with a diagonal stroke and curved arc letter like but unreadable
+142,0,grid of shuffled square patches with lumpy white masses no strokes
+143,0,mottled noise
+144,3,broken ring with center dot theta or omicron plus stray fragments
+145,2,fragmented marks hinting a line with triangular alpha or delta like shape
+146,3,blobby strokes with eta H shape lower left and wavy nu or mu like shape on top
+147,3,gray background with upsilon Y shape and rounded loop letter
+148,3,merged blobby line with lunate sigma C at right and epsilon like form at left
+149,0,soft diffuse blobs
+150,0,soft diffuse blobs
+151,0,mottled noise
+152,0,mottled noise
+153,3,blocky blobs forming mirrored epsilon with serifed iota like shape at left
+154,3,tau omicron upsilon TOY gray filled letters with white outline
+155,0,halftone dot pattern with large white blobs
+156,3,thick merged strokes with lunate sigma C and alpha or delta like shape
+157,0,smooth isolated elliptical blobs on black
+158,2,speckled fragments forming a line with lambda or alpha like and round letter shapes not clearly readable
+159,0,extremely blurred light and dark bands no detail

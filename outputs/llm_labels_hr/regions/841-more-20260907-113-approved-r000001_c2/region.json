@@ -1,0 +1,31 @@
+{
+ "name": "841-more-20260907-113-approved-r000001_c2",
+ "dataset": "841-more-20260907-113-approved-r000001",
+ "scroll": "PHerc0841",
+ "category": "original-labels",
+ "split": "eval",
+ "box": [
+  2528,
+  2504,
+  3536,
+  3504
+ ],
+ "lr_px": 1008000,
+ "hr_shape": [
+  3896,
+  3927
+ ],
+ "ink": 41252,
+ "bg": 177859,
+ "canonical_sign": 1,
+ "ratio": 3.895131086142322,
+ "lr_pitch": 9.36,
+ "hr_pitch": 2.403,
+ "origin_um": [
+  0.0,
+  0.0
+ ],
+ "render_s": 43.66052269935608,
+ "infer_s": 117.38450169563293,
+ "tiles": 900
+}

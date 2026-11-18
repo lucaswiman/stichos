@@ -1,0 +1,21 @@
+{
+ "stageB": [
+  "custom:gain=0.5,stride=128",
+  "custom:gain=0.5,stride=128,scale=0.84",
+  "custom:gain=0.3,stride=128"
+ ],
+ "d2_0": {
+  "base128": 6.80043311445188,
+  "custom:gain=0.5,stride=128": 8.723104285821318,
+  "custom:gain=0.5,stride=128,scale=0.84": 9.138704430674988,
+  "custom:gain=0.3,stride=128": 7.921489573944564
+ },
+ "d2_5": {
+  "base128": 1.3831451619160362,
+  "custom:gain=0.5,stride=128": 1.8839195659822736,
+  "custom:gain=0.5,stride=128,scale=0.84": 1.7184731906898378,
+  "custom:gain=0.3,stride=128": 1.852072173981651
+ },
+ "pick0": "custom:gain=0.5,stride=128,scale=0.84",
+ "pick5": "custom:gain=0.5,stride=128"
+}

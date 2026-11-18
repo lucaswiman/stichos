@@ -1,0 +1,31 @@
+{
+ "name": "grown-9b-native-20260923-30642-lamina-s003-legacyuv20-v1-hr-r0003-0233-c0003-0265_c0",
+ "dataset": "grown-9b-native-20260923-30642-lamina-s003-legacyuv20-v1-hr-r0003-0233-c0003-0265",
+ "scroll": "PHerc0009B",
+ "category": "hr-rois",
+ "split": "train",
+ "box": [
+  1512,
+  208,
+  2360,
+  1208
+ ],
+ "lr_px": 848000,
+ "hr_shape": [
+  3599,
+  3052
+ ],
+ "ink": 47654,
+ "bg": 127771,
+ "canonical_sign": -1,
+ "ratio": 3.5985006247396925,
+ "lr_pitch": 8.64,
+ "hr_pitch": 2.401,
+ "origin_um": [
+  518.4000000000001,
+  518.4000000000001
+ ],
+ "render_s": 21.765867710113525,
+ "infer_s": 66.22021198272705,
+ "tiles": 561
+}

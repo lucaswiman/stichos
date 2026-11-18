@@ -1,0 +1,30 @@
+{
+ "name": "WIDE_C_published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131",
+ "dataset": "published-20250919130642-legacyuv20-v1-hr-r0179-0353-c0001-0131",
+ "scroll": "PHerc0009B",
+ "category": "hr-rois",
+ "split": "probe",
+ "box": [
+  0,
+  880,
+  2600,
+  3480
+ ],
+ "hr_shape": [
+  9357,
+  9357
+ ],
+ "ink": 153487,
+ "bg": 328373,
+ "canonical_sign": 1,
+ "ratio": 3.5985006247396925,
+ "lr_pitch": 8.64,
+ "hr_pitch": 2.401,
+ "origin_um": [
+  172.8,
+  30931.2
+ ],
+ "render_s": 230.77737855911255,
+ "infer_s": 1769.7279963493347,
+ "tiles": 4548
+}

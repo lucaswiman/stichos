@@ -1,0 +1,81 @@
+{
+ "members": [
+  "J_center_hn"
+ ],
+ "s1_acc": 0.7,
+ "s1_acc_highconf": 0.875,
+ "off_acc": 0.775,
+ "all_s1_acc": 0.75,
+ "all_s1_n": 60,
+ "all_s1_acc_highconf": 0.897,
+ "s1_top3": 0.95,
+ "reg_Τ": "Τ 0.31 (p_true=0.31)",
+ "reg_Σ": "Ϲ 0.72 (p_true=0.72)",
+ "blank_letter_rate": 0.0,
+ "blobblank_letter_rate": 0.0,
+ "mirror_letter_rate": 0.452,
+ "mirror_asym_letter_rate": 0.042,
+ "mirror_asym_same_label": 0.0,
+ "rot180_asym_same_label": 0.108,
+ "rot180_letter_rate": 0.387,
+ "shuffled_letter_rate": 0.0,
+ "real_mean_conf_correct": 0.755,
+ "real_mean_conf_wrong": 0.45,
+ "s1_preds": "Ρ->Ρ Τ->∅ Ρ->Ρ Ο->Ο Ο->Ο Π->Π Ε->∅ Χ->Κ Ο->Ο Ν->Ν Τ->Π Ω->Ω Τ->Π Ϲ->Ϲ Ε->Ε Ρ->Ο Ι->Ι Ι->Ι Η->Η Π->Π",
+ "s1_acc_tta": 0.75,
+ "s1_acc_highconf_tta": 0.875,
+ "off_acc_tta": 0.85,
+ "all_s1_acc_tta": 0.817,
+ "all_s1_acc_highconf_tta": 0.897,
+ "s1_top3_tta": 0.95,
+ "reg_Τ_tta": "Τ 0.19 (p_true=0.19)",
+ "reg_Σ_tta": "Ϲ 0.70 (p_true=0.70)",
+ "blank_letter_rate_tta": 0.0,
+ "blobblank_letter_rate_tta": 0.0,
+ "mirror_letter_rate_tta": 0.419,
+ "mirror_asym_letter_rate_tta": 0.042,
+ "mirror_asym_same_label_tta": 0.0,
+ "rot180_asym_same_label_tta": 0.081,
+ "rot180_letter_rate_tta": 0.306,
+ "shuffled_letter_rate_tta": 0.016,
+ "real_mean_conf_correct_tta": 0.702,
+ "real_mean_conf_wrong_tta": 0.429,
+ "judge": {
+  "auc_real_vs_shuffled": 0.998,
+  "auc_real_vs_mirror_asym": 0.897,
+  "auc_real_vs_blank": 0.992,
+  "auc_real_vs_blobblank": 0.996,
+  "accept@0.3": {
+   "real": 0.817,
+   "shuffled": 0.0,
+   "mirror_asym": 0.25,
+   "blank": 0.0,
+   "blobblank": 0.0
+  },
+  "accept@0.5": {
+   "real": 0.667,
+   "shuffled": 0.0,
+   "mirror_asym": 0.042,
+   "blank": 0.0,
+   "blobblank": 0.0
+  },
+  "auc_real_vs_shuffled_tta": 0.983,
+  "auc_real_vs_mirror_asym_tta": 0.939,
+  "auc_real_vs_blank_tta": 0.998,
+  "auc_real_vs_blobblank_tta": 1.0,
+  "accept@0.3_tta": {
+   "real": 0.917,
+   "shuffled": 0.048,
+   "mirror_asym": 0.208,
+   "blank": 0.0,
+   "blobblank": 0.0
+  },
+  "accept@0.5_tta": {
+   "real": 0.667,
+   "shuffled": 0.016,
+   "mirror_asym": 0.042,
+   "blank": 0.0,
+   "blobblank": 0.0
+  }
+ }
+}

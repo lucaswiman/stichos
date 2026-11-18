@@ -1,0 +1,514 @@
+[
+ {
+  "tile": "000",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 19
+ },
+ {
+  "tile": "001",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "002",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 30
+ },
+ {
+  "tile": "003",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 6
+ },
+ {
+  "tile": "004",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 33
+ },
+ {
+  "tile": "005",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 30
+ },
+ {
+  "tile": "006",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 6
+ },
+ {
+  "tile": "007",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 0
+ },
+ {
+  "tile": "008",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 51
+ },
+ {
+  "tile": "009",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 0
+ },
+ {
+  "tile": "010",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 51
+ },
+ {
+  "tile": "011",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 19
+ },
+ {
+  "tile": "012",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 30
+ },
+ {
+  "tile": "013",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "014",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 58
+ },
+ {
+  "tile": "015",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 61
+ },
+ {
+  "tile": "016",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 26
+ },
+ {
+  "tile": "017",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 51
+ },
+ {
+  "tile": "018",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 48
+ },
+ {
+  "tile": "019",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 61
+ },
+ {
+  "tile": "020",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 33
+ },
+ {
+  "tile": "021",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 61
+ },
+ {
+  "tile": "022",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 13
+ },
+ {
+  "tile": "023",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 13
+ },
+ {
+  "tile": "024",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 33
+ },
+ {
+  "tile": "025",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 26
+ },
+ {
+  "tile": "026",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 23
+ },
+ {
+  "tile": "027",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 40
+ },
+ {
+  "tile": "028",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 33
+ },
+ {
+  "tile": "029",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 58
+ },
+ {
+  "tile": "030",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 16
+ },
+ {
+  "tile": "031",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 48
+ },
+ {
+  "tile": "032",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 30
+ },
+ {
+  "tile": "033",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 58
+ },
+ {
+  "tile": "034",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 13
+ },
+ {
+  "tile": "035",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 19
+ },
+ {
+  "tile": "036",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 26
+ },
+ {
+  "tile": "037",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 58
+ },
+ {
+  "tile": "038",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "039",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 6
+ },
+ {
+  "tile": "040",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 16
+ },
+ {
+  "tile": "041",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 48
+ },
+ {
+  "tile": "042",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 16
+ },
+ {
+  "tile": "043",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 51
+ },
+ {
+  "tile": "044",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 16
+ },
+ {
+  "tile": "045",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 23
+ },
+ {
+  "tile": "046",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 13
+ },
+ {
+  "tile": "047",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 40
+ },
+ {
+  "tile": "048",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 48
+ },
+ {
+  "tile": "049",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 0
+ },
+ {
+  "tile": "050",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 3
+ },
+ {
+  "tile": "051",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 9
+ },
+ {
+  "tile": "052",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 61
+ },
+ {
+  "tile": "053",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 3
+ },
+ {
+  "tile": "054",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 23
+ },
+ {
+  "tile": "055",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 26
+ },
+ {
+  "tile": "056",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 40
+ },
+ {
+  "tile": "057",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "left",
+  "mirrored": true,
+  "frame": 40
+ },
+ {
+  "tile": "058",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 0
+ },
+ {
+  "tile": "059",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "right",
+  "mirrored": true,
+  "frame": 3
+ },
+ {
+  "tile": "060",
+  "config_a": "base256",
+  "config_b": "k2_d0.75",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 3
+ },
+ {
+  "tile": "061",
+  "config_a": "base128",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 6
+ },
+ {
+  "tile": "062",
+  "config_a": "k7_tta",
+  "config_b": "base256",
+  "a_side": "left",
+  "mirrored": false,
+  "frame": 23
+ },
+ {
+  "tile": "063",
+  "config_a": "base256",
+  "config_b": "k1_s0.84",
+  "a_side": "right",
+  "mirrored": false,
+  "frame": 19
+ }
+]
