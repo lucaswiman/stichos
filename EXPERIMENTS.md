@@ -353,3 +353,22 @@ document" prior.**
   lowest for collapsed ones (0.09-0.18). As built it would penalise the wrong maps. Not usable without a much better
   Greek/Latin discriminator (real Latin handwriting, and the classes trained into the letter model itself).
 - **Period**: per the user, Greek writing spanning several centuries is preferred to a narrow slice; no date weighting.
+
+**Label-free stopping for the adaptation runs (2026-11-18).** `code/scorer_loss/a2_stopping.py`; table `outputs/scorer_loss/A2/stopping.md`.
+Each selector is computed on frames of the half the adaptation did not train on (no labels needed), at steps 0/10/25/50/100;
+it picks the step with the highest value if that beats step 0. Outcome: label-AP change on that half at the picked step.
+
+| Runs | Fixed step 100 | Best possible | Picked by Idea 5 | Picked by the ImageNet-backbone control scorer | Picked by the current scorer | Picked by V (older hardened scorer) |
+|---|---|---|---|---|---|---|
+| Idea 5 gradient + coarse agreement (4) | +0.066 | +0.079 | +0.072 | +0.073 | +0.078 | +0.057 |
+| Idea 5 gradient, no regulariser (4) | +0.013 (1 collapse) | +0.121 | +0.106 | +0.096 | -0.005 | +0.091 |
+| Pseudo-labels (4) | -0.004 | +0.027 | +0.023 | 0 | 0 | 0 |
+| All other runs: earlier losses, controls, nulls (14) | -0.150 | +0.046 | +0.027 (1 loses) | +0.025 (2 lose) | -0.066 (7 lose) | +0.015 (2 lose) |
+
+- Idea 5 and its ImageNet-backbone control both reject the collapsed seed and the scrambled-input run (they pick step 0),
+  so unregularised gradient plus stopping gives about +0.10 with no losing run. The control scorer is independent of the
+  loss, so this is not the loss grading itself.
+- The current scorer is fooled by the collapsed seed (-0.37); V is fooled by the scrambled-input run (-0.24).
+- My earlier statement that V would have rejected the Idea 5 checkpoints was based on V on the adapted half; on untouched
+  frames V picks reasonable steps for them.
+- Selection and outcome use the same untouched half (selection without labels, outcome with labels); a third split would be cleaner.

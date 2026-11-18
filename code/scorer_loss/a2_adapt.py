@@ -10,12 +10,13 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); a = ap.parse_args()
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
 torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); trng = torch.Generator(device="cuda"); trng.manual_seed(1000 + a.seed)
-ct, ink, sup, canon, pub = load_data(); ct = ct[:, :HALF].copy(); ink, sup = ink[:, :HALF], sup[:, :HALF]
+ct, ink, sup, canon, pub = load_data(); SL = slice(0, HALF) if a.side == "left" else slice(HALF, 2 * HALF)   # --side right: adapt on the right half instead (swapped-halves check)
+ct = ct[:, SL].copy(); ink, sup = ink[:, SL], sup[:, SL]
 if a.null: ct, ink, sup = shuf64(ct), shuf64(ink), shuf64(sup)
 v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("trainable", sum(p.numel() for p in train_p), flush=True)
 # source (step-0) map of ADAPT, computed once with the source weights (same for null arm on its own shuffled input)
