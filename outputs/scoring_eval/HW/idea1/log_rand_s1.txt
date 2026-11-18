@@ -6,3 +6,6 @@ idea1_rand_train-s1_s0 step 750 loss 0.314 398s
 idea1_rand_train-s1_s0 step 1000 loss 0.218 530s
 idea1_rand_train-s1_s0 step 1250 loss 0.306 692s
 idea1_rand_train-s1_s0 step 1499 loss 0.282 881s
+| scorer | Scroll 1 all maps: map / frame | E4 sweep: map, knobs | E5: frames preferring unscaled (labels 43/48) | other scrolls sweep (E6): map / frame, knobs | checkpoint ladder (L3): map / frame | half-scale preferred, of 48 (labels 17) |
+|---|---|---|---|---|---|---|
+| idea1_rand_train-s1_s0 | - | - | - | 0.843 / 0.623, 2/5 | 0.909 / 0.851 | 17 |

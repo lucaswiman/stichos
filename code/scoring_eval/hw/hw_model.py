@@ -9,7 +9,10 @@ R = "/home/lucaswiman/personal/scrollprize"
 LETTER = ["A_plain", "B_curriculum", "C_realbg", "I_realbg_hn", "FC_realbg"]     # one letter checkpoint per fold
 ARMS = {"R192": dict(up=1, init=None, lr=1e-3, freeze=False), "R384": dict(up=2, init=None, lr=1e-3, freeze=False),
         "H384": dict(up=2, init="letter", lr=1e-3, freeze=False), "H384lo": dict(up=2, init="letter", lr=1e-4, freeze=False),
-        "H384fz": dict(up=2, init="letter", lr=1e-3, freeze=True)}
+        "H384fz": dict(up=2, init="letter", lr=1e-3, freeze=True),
+        # native 192 px input: the letter classifier's training letters (~57 px ink in 128 px crops) match letters in the 192 px frames (~64 px),
+        # so the x2 upsampling above was the wrong scale for it
+        "H192lo": dict(up=1, init="letter", lr=1e-4, freeze=False), "H192fz": dict(up=1, init="letter", lr=1e-3, freeze=True)}
 def run_path(r):
     import os
     p = f"{R}/outputs/greek_htr/runs/{r}/model.pt"; return p if os.path.exists(p) else f"{R}/outputs/hs_v2/runs/{r}/model.pt"

@@ -5,3 +5,7 @@ idea1_hwlo_train-s1_s0 step 500 loss 0.184 282s
 idea1_hwlo_train-s1_s0 step 750 loss 0.254 422s
 idea1_hwlo_train-s1_s0 step 1000 loss 0.096 563s
 idea1_hwlo_train-s1_s0 step 1250 loss 0.147 748s
+idea1_hwlo_train-s1_s0 step 1499 loss 0.256 957s
+| scorer | Scroll 1 all maps: map / frame | E4 sweep: map, knobs | E5: frames preferring unscaled (labels 43/48) | other scrolls sweep (E6): map / frame, knobs | checkpoint ladder (L3): map / frame | half-scale preferred, of 48 (labels 17) |
+|---|---|---|---|---|---|---|
+| idea1_hwlo_train-s1_s0 | - | - | - | 0.714 / 0.592, 1/5 | 1.000 / 0.925 | 43 |

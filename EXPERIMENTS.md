@@ -126,3 +126,35 @@ Ideas (results are appended below as they finish):
   predicted level (`idea3/`).
 - **Idea 4: handwriting cleaner**; a network returns the part of a map that is handwriting, score = agreement of the map with
   its cleaned version (`idea4/`).
+
+### Results
+
+Reference rows on the benchmark (map-level concordance; "knobs" = sweep knobs with regret within 0.01 AP, of 5;
+"half-scale" = other-scroll frames where the half-scale map scores higher than the default, labels say 17 of 48;
+"E5 unscaled" = Scroll 1 frames where the unscaled gain-0.5 map scores higher than the scale-0.84 one, labels say 43 of 48):
+
+| Scorer | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled | Other scrolls sweep (E6), knobs | Ladder (L3) | Half-scale |
+|---|---|---|---|---|---|---|
+| Current scorer (random start, section 6) | 0.927 | 0.888, 4/5 | 16 | 0.779, 1/5 | 0.909 | 47 |
+| Letter start, fine-tuned at low rate, 2x input (section 8) | 0.941 | 0.900, 4/5 | 19 | 0.802, 3/5 | 0.682 | 47 |
+| Letter classifier frozen, 2x input (section 8) | 0.870 | 0.819, 4/5 | 8 | 0.760, 3/5 | 0.705 | 48 |
+| Trivial: std of probability | 0.777 | 0.675, 2/5 | 38 | 0.627, 0/5 | 0.773 | 12 |
+
+**Idea 1, pair ranker (2026-11-18): does not transfer between scroll groups; no benefit from the handwriting start.**
+RankNet loss on pairs of maps of the same frame whose label AP differs by at least 0.02; 1500 steps; one run per cell;
+tested only on the group it was not trained on. Logs `outputs/scoring_eval/HW/idea1/log_*.txt`.
+
+| Start | Trained on | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled | E6 sweep, knobs | Ladder (L3) | Half-scale |
+|---|---|---|---|---|---|---|---|
+| random | other scrolls | 0.861 | 0.811, 4/5 | 1 | | | |
+| letter classifier | other scrolls | 0.868 | 0.823, 4/5 | 3 | | | |
+| letter, fine-tuned on text windows | other scrolls | 0.914 | 0.884, 4/5 | 5 | | | |
+| random | Scroll 1 | | | | 0.843, 2/5 | 0.909 | 17 |
+| letter classifier | Scroll 1 | | | | 0.696, 2/5 | 0.977 | 44 |
+| letter, fine-tuned on text windows | Scroll 1 | | | | 0.714, 1/5 | 1.000 | 43 |
+
+- Training on other-scroll pairs makes the scorer worse on Scroll 1 than not training on pairs at all (0.86-0.91 vs 0.927)
+  and strengthens the preference for the scale-0.84 map.
+- Training on Scroll 1 pairs helps the random start on the other-scroll sweep (0.843 vs 0.779, half-scale preference gone)
+  but hurts the letter starts there; the letter starts do better on the checkpoint ladder. No consistent pattern.
+- Caveat: the letter-start runs used 2x input (wrong scale, see section 8). Native-scale rerun pending.
