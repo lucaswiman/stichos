@@ -92,6 +92,15 @@ class Pages:
         let[..., 4] = torch.where(outside | (fl[:, None] < 0), torch.full_like(let[..., 4], -1), let[..., 4])
         # thick, smooth, rounded strokes, as ink predictions have (blur then re-threshold; no square kernels)
         m = torch.sigmoid((blur(m, U(B, 2.5, 5.5)) - U(B, 0.14, 0.30).view(B, 1, 1, 1)) / 0.04); clean = m.clamp(0, 1)
+        o = self.degrade(clean, L, realbg_p)
+        return dict(P=o, clean=clean, let=let, inside=inside, L=L, idx=idx, mirrored=fl < 0)
+    @torch.no_grad()
+    @torch.autocast("cuda", enabled=False)
+    def degrade(self, clean, L, realbg_p=0.0):
+        """Turn a clean stroke map [B,1,H,H] in [0,1] into an imperfect ink map at level L [B]: stroke holes, added blobs and speckle,
+        blur, contrast loss, noise; above L ~ 0.8 strokes merge into saturated blobs. realbg_p > 0 also overlays crops of real
+        other-scroll ink maps (NOTE: those are real blob maps; do not treat them as 'not handwriting' in a training target)."""
+        dev, U = self.dev, self.U; B = clean.shape[0]; out = clean.shape[-1]
         Lv = L.clamp(max=1.3); Lb = Lv.view(B, 1, 1, 1)
         holes = thresh_frac(smooth_noise(B, out, int(np.random.choice([6, 10, 16])), dev), U(B, 0, 1) * (0.12 + 0.3 * Lv))
         m = clean * (1 - holes * (torch.rand(B, 1, 1, 1, device=dev) < 0.3 + 0.5 * Lb.clamp(max=1)).float())
@@ -106,7 +115,7 @@ class Pages:
         if do.any():
             sg = 2 + 4 * (L[do] - 0.8).clamp(0, 1.2) * U(int(do.sum()), 0.5, 1); x = blur(o[do], sg); q = torch.quantile(x.view(x.shape[0], -1), 0.8, dim=1).view(-1, 1, 1, 1)
             o[do] = torch.sigmoid(U(int(do.sum()), 8, 20).view(-1, 1, 1, 1) * (x - q))
-        if self.pool is not None:
+        if self.pool is not None and realbg_p > 0:
             bg = torch.stack([self.pool_crop(out) for _ in range(B)]).unsqueeze(1); a = (U(B, 0.4, 1.0) * (L / 0.8).clamp(0, 1)).view(B, 1, 1, 1) * (torch.rand(B, 1, 1, 1, device=dev) < realbg_p).float()   # real ink-map background, none at L = 0
             o = 1 - (1 - o) * (1 - a * bg)
-        return dict(P=o, clean=clean, let=let, inside=inside, L=L, idx=idx, mirrored=fl < 0)
+        return o

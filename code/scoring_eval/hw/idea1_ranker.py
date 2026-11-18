@@ -1,6 +1,7 @@
 """Idea 1: train the scorer directly on 'which of two maps of the same frame has higher label AP' (RankNet loss on score differences),
 on one group of scrolls, and test on the other group (never the same frames). Start = letter classifier / H384lo / random.
-usage: idea1_ranker.py TRAIN(s1|o3) INIT(letter|hwlo|rand) [steps=1500] [seed=0]"""
+usage: idea1_ranker.py TRAIN(s1|o3) INIT(letter|hwlo|rand|letter192|rand192) [steps=1500] [seed=0]
+letter192 / rand192 = native 192 px input (the right scale for the letter classifier; the others upsample x2)."""
 import sys, os, time, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hw_model as H, bench
@@ -10,9 +11,9 @@ tag = f"idea1_{init}_train-{g}_s{seed}"; dev = torch.device("cuda"); torch.manua
 b = bench.B(g); AP = b["AP"]; ok = np.where(np.isfinite(AP).all(0))[0]; S = torch.from_numpy(b["S"][:, ok].astype(np.float32)).to(dev); AP = AP[:, ok]
 n, k = AP.shape; ii, jj, ff = np.where((AP[:, None, :] - AP[None, :, :]) >= 0.02)      # map ii beats map jj on frame ff
 print(tag, "pairs", len(ii), "maps", n, "frames", k, flush=True)
-arm = {"letter": "H384lo", "hwlo": "H384lo", "rand": "R384"}[init]; m = H.Net(arm, seed % 5).to(dev)
+arm = {"letter": "H384lo", "hwlo": "H384lo", "rand": "R384", "letter192": "H192lo", "rand192": "R192"}[init]; m = H.Net(arm, seed % 5).to(dev)
 if init == "hwlo": m.load_state_dict(torch.load(f"{H.R}/outputs/scoring_eval/HW/H384lo/fold{seed % 5}.pt"))
-lr = 1e-3 if init == "rand" else 1e-4; opt = torch.optim.AdamW(m.parameters(), lr); sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=STEPS, pct_start=0.1)
+lr = 1e-3 if init.startswith("rand") else 1e-4; opt = torch.optim.AdamW(m.parameters(), lr); sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=STEPS, pct_start=0.1)
 def aug2(x, y):
     B_ = x.shape[0]; th = torch.rand(B_, device=dev) * 2 * np.pi; sc = 0.8 + 0.2 * torch.rand(B_, device=dev); fl = (torch.rand(B_, device=dev) < 0.5).float() * 2 - 1
     c, s = torch.cos(th) * sc, torch.sin(th) * sc

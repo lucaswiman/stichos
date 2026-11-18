@@ -157,4 +157,39 @@ tested only on the group it was not trained on. Logs `outputs/scoring_eval/HW/id
   and strengthens the preference for the scale-0.84 map.
 - Training on Scroll 1 pairs helps the random start on the other-scroll sweep (0.843 vs 0.779, half-scale preference gone)
   but hurts the letter starts there; the letter starts do better on the checkpoint ladder. No consistent pattern.
-- Caveat: the letter-start runs used 2x input (wrong scale, see section 8). Native-scale rerun pending.
+- The letter-start runs above used 2x input (wrong scale, see section 8). Rerun at native scale, two seeds each
+  (`idea1_native.sh`): same picture.
+
+| Start (native scale) | Trained on | Scroll 1 all maps | E4 sweep | E6 sweep | Ladder (L3) | Half-scale |
+|---|---|---|---|---|---|---|
+| random | other scrolls | 0.875, 0.902 | 0.839, 0.859 | | | |
+| letter classifier | other scrolls | 0.909, 0.873 | 0.884, 0.835 | | | |
+| random | Scroll 1 | | | 0.806, 0.783 | 0.909, 0.705 | 18, 14 |
+| letter classifier | Scroll 1 | | | 0.687, 0.700 | 0.977, 0.886 | 37, 36 |
+
+**Section 8 rerun at the letter classifier's native scale (2026-11-18).** `hw_model.py` arms H192fz / H192lo.
+
+| Scorer | Text/no-text AUROC | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled | E6 sweep, knobs | Ladder (L3) | Half-scale |
+|---|---|---|---|---|---|---|---|
+| Letter classifier frozen, new output layer | 0.947 | 0.941 | 0.916, 4/5 | 26 | 0.737, 2/5 | 0.318 | 46 |
+| Letter start, fine-tuned at low rate | 0.992 | 0.934 | 0.884, 4/5 | 22 | 0.779, 1/5 | 0.886 | 46 |
+
+- Where letters are visible (Scroll 1) the untouched letter classifier is the best scorer so far: E4 0.916 vs 0.888 for the
+  current scorer, and a weaker preference for the scale-0.84 map.
+- Where there are no letters it is wrong: on the checkpoint ladder it ranks early, speckled checkpoints above later ones (0.318).
+
+**Ideas 2, 3, 4, first versions (2026-11-18): all failed, for a shared reason in my generator setup.**
+The page generator overlaid crops of real other-scroll ink maps as "background", and 10% of training samples were such crops
+labelled "no letters / worst / empty". Real ink-map texture therefore became the cue for "not handwriting":
+- **Idea 3 (degradation level)**: learned the generated ladder well (held-out correlation 0.94) but rated the real Scroll 1
+  map as the most degraded class (predicted level 2.3 of 2.5) and weak-checkpoint speckle as better (1.2). Scroll 1
+  concordance 0.157 (inverted). `outputs/scoring_eval/HW/idea3/log_letter.txt`. Random-start arm stopped.
+- **Idea 4 (cleaner)**: improved generated frames (Dice +0.04 to +0.15 over doing nothing) but returned an empty map for
+  the clearest real Scroll 1 letters (`outputs/scoring_eval/HW/idea4/real_sheet.png`). Scores built on it are inverted on
+  Scroll 1 (0.14-0.18). Agent report: `outputs/scoring_eval/HW/idea4/RESULTS.md`.
+- **Idea 2 (letter detector)**: under-trained (3000 steps on a shared GPU) and weak even on clean generated frames
+  (recall 0.24, precision 0.52); every score variant is below the trivial baseline and inverted on Scroll 1 (0.17-0.30).
+  Probably also hurt by the same background flaw. Agent report: `outputs/scoring_eval/HW/idea2/RESULTS.md`. Retrain stopped.
+- Fix: `pages.py` now has `degrade()` and `realbg_p=0`; real other-scroll maps are no longer used as negatives.
+  Idea 4 is being rerun (v2) with real recovered Scroll 1 handwriting (human-labelled text windows) as a second source of
+  handwriting next to the HomerComp pages.

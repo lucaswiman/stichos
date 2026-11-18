@@ -1,0 +1,31 @@
+H192lo fold 0 ep 0 loss 0.5029 6s
+H192lo fold 0 ep 10 loss 0.1011 39s
+H192lo fold 0 ep 20 loss 0.0747 71s
+H192lo fold 0 ep 30 loss 0.0451 104s
+H192lo fold 0 ep 39 loss 0.0536 134s
+H192lo fold 0 AUROC 0.994
+H192lo fold 1 ep 0 loss 0.3925 141s
+H192lo fold 1 ep 10 loss 0.0870 173s
+H192lo fold 1 ep 20 loss 0.0754 199s
+H192lo fold 1 ep 30 loss 0.0406 232s
+H192lo fold 1 ep 39 loss 0.0463 262s
+H192lo fold 1 AUROC 0.992
+H192lo fold 2 ep 0 loss 0.3883 268s
+H192lo fold 2 ep 10 loss 0.0822 301s
+H192lo fold 2 ep 20 loss 0.0647 333s
+H192lo fold 2 ep 30 loss 0.0561 366s
+H192lo fold 2 ep 39 loss 0.0519 396s
+H192lo fold 2 AUROC 0.998
+H192lo fold 3 ep 0 loss 0.5305 402s
+H192lo fold 3 ep 10 loss 0.0772 435s
+H192lo fold 3 ep 20 loss 0.0567 468s
+H192lo fold 3 ep 30 loss 0.0510 501s
+H192lo fold 3 ep 39 loss 0.0436 529s
+H192lo fold 3 AUROC 0.989
+H192lo fold 4 ep 0 loss 0.4746 534s
+H192lo fold 4 ep 10 loss 0.0850 564s
+H192lo fold 4 ep 20 loss 0.0620 597s
+H192lo fold 4 ep 30 loss 0.0504 630s
+H192lo fold 4 ep 39 loss 0.0490 661s
+H192lo fold 4 AUROC 0.981
+H192lo OOF AUROC 0.9923 n=678 663s

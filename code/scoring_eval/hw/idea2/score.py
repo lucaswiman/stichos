@@ -24,5 +24,5 @@ if __name__ == "__main__":
         Sg = bench.B(g)["S"]; n, fr = Sg.shape[:2]; f = feats(Sg.reshape(-1, 192, 192).astype(np.float32)); v = variants(f)
         for k in v: sc[k][g] = v[k].reshape(n, fr)
     import json
-    for k in sc: bench.report("idea2_" + k, sc[k], note=f"window AUROC {res[k]:.4f}")
-    json.dump(res, open(f"{OUT}/window_auroc.json", "w"))
+    for k in sc: bench.report("idea2_" + k + ("" if name == "det1" else "_" + name), sc[k], note=f"window AUROC {res[k]:.4f}")
+    json.dump(res, open(f"{OUT}/window_auroc_{name}.json", "w"))
