@@ -410,3 +410,28 @@ Mean label AP of the 24 held-out frames (start 0.606):
   (it picks steps that lose 0.05-0.12). On blob maps the scorer is not a reliable judge of its own gradient.
 - Reading: on other scrolls the usable label-free recipe is pseudo-labels with scorer-chosen stopping, the same conclusion
   as the earlier A2 experiment, not the scorer's gradient.
+
+**Second Scroll 1 region (2026-11-18): the gradient result does not replicate.** `r2_make.py`, `r2_run.sh` (A2_REGION=r2);
+tables `outputs/scorer_loss/A2_r2/i5_summary.md`, `stopping.md`. Region y0=18432, x0=12288 of the same segment, no overlap
+with the first; labelled share 6% of the left half, 21% of the right. Start: left half AP 0.744, right half (untouched) 0.612.
+
+| Run (adapted on the left half) | Untouched half at step 10 / 25 / 50 / 100 | Adapted half at 100 |
+|---|---|---|
+| Idea 5 gradient, seeds 0-3 | all four collapse: 0.317, 0.258, 0.368, 0.346 at step 100 | 0.335, 0.333, 0.405, 0.486 |
+| Idea 5 gradient + coarse agreement, seeds 0-3 | at step 100: 0.581, 0.608, 0.627, 0.617 | 0.708, 0.752, 0.766, 0.769 |
+| Pseudo-labels, seeds 0-1 | at step 100: 0.589, 0.581 | 0.746, 0.709 |
+| Real labels (left half) | 0.633 / 0.714 / 0.628 / 0.593 | 0.922 |
+| Idea 5 gradient on scrambled input | 0.613 / 0.383 / 0.334 / 0.318 | 0.423 |
+
+- Unregularised: collapse in 4 of 4 seeds (first region: 1 of 4). Regularised: no change (mean -0.004 untouched, +0.005 adapted).
+- Even real labels from the left half barely help the right half here (+0.10 at the best step, -0.02 at step 100), so this
+  region had little transferable headroom; pseudo-labels lose 0.02-0.03.
+- Stopping: Idea 5 computed on the untouched half accepts two of the four collapsed runs (picks steps that lose 0.24 and
+  0.27), and its ImageNet control accepts three. Only V, the older scorer from a different family, rejects all four.
+  So a scorer cannot be trusted to police its own gradient; on the first region it happened to.
+- Picture page of every condition next to the labels: `code/scoring_eval/hw/viz/inkmap_page.py` (published as a private artifact).
+
+**Summary of the gradient question after two Scroll 1 regions and three other scrolls.** The Idea 5 gradient improved one
+region (right half of region 1, +0.06 with the regulariser), did nothing on region 2, gave about +0.02 on other scrolls
+where pseudo-labels gave +0.03 to +0.07, and without the regulariser it collapsed in 5 of 8 Scroll 1 seeds and degraded
+both other-scroll seeds. The scorer remains useful as a judge: ranking maps, and choosing when to stop pseudo-label training.
