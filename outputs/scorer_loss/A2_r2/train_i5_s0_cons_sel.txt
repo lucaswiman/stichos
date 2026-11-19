@@ -1,0 +1,18 @@
+trainable 35073
+frame selection: starting-map Idea 5 over 85 frames: min -0.65 median 0.33 max 2.28; training on frames above 0.53
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/a2_adapt.py:180: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(step=step, loss=tot, gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
+1 loss +3.138 gnorm 181.691 6s
+2 loss +17.372 gnorm 795.212 11s
+5 loss +0.707 gnorm 83.496 31s
+10 loss +5.465 gnorm 272.331 64s
+15 loss +0.431 gnorm 96.474 97s
+20 loss +2.613 gnorm 61.402 129s
+25 loss +0.812 gnorm 69.340 159s
+30 loss +2.703 gnorm 262.258 190s
+35 loss +0.262 gnorm 39.146 225s
+40 loss +2.096 gnorm 49.250 263s
+45 loss +2.145 gnorm 116.105 300s
+50 loss +1.878 gnorm 48.871 337s
+55 loss +1.108 gnorm 32.699 382s

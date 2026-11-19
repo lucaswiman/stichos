@@ -690,3 +690,46 @@ missing).** `code/scorer_loss/why_r1.py`, `why_r1b.py`, `why_r1c.py`, `why_cross
   real-label change: +0.06 to +0.12 on region 1, -0.08 to -0.16 on region 2 (pseudo-labels: +0.4 on both, without any gain).
 - **Where the region 1 gain sits.** Tile by tile, the gain of the anchored Idea 5 gradient goes with a poor starting map
   (Spearman -0.54) and with fibre-following banding in the starting map (+0.51): it removes false ink along the fibre grid.
+- **Cross-application** (`why_cross.py`, tables `outputs/scorer_loss/why_cross_r{1,2}.md`): weights adapted on region 1, run on
+  region 2, change its agreement with the standard map by +0.21 / +0.17 (real labels; 34 of 36 tiles better), +0.05 / +0.05
+  (Idea 5 + coarse agreement; 30 better), +0.08 / +0.08 (Idea 5 without anchor, three good seeds). Weights adapted on region 2
+  with the Idea 5 gradient do nothing or collapse on both regions. So the fix is generic and region 2 is as improvable as
+  region 1; what fails is the gradient computed from region 2's training half.
+- **The training half.** Starting-map frames (`why_frames.py`): region 1 left, Idea 5 mean +1.26, 11% of frames below 0.5,
+  agreement with the standard map 0.49; region 2 left, +0.66, 52% below 0.5, agreement 0.26 (a block of frames at 0.03-0.26).
+  Half of what the gradient sees on region 2 is noise.
+
+**The collapse is the papyrus weave drawn as strokes, and the scorers rate it as handwriting (2026-11-18).**
+Picture `docs/figures/a2_maze_collapse.jpg`; `code/scoring_eval/hw/dense_holdout.py` -> `outputs/scoring_eval/HW/dense_holdout.md`;
+`code/scorer_loss/weave_copy.py` -> `outputs/scorer_loss/weave_copy.md`.
+- **What a collapsed map looks like:** a brickwork maze of short horizontal and vertical dashes on the fibre grid, over the
+  whole region, with no gaps between lines of text. Good runs instead sharpen letters and fade the clutter.
+- **It is the CT weave.** Correlation of the map with band-passed CT brightness (12 "weave images": four depth groups x three
+  bands between 0.04 and 0.58 mm): starting maps 0.08-0.09, the standard model's maps 0.02-0.05, a good run 0.11, collapsed
+  runs 0.29 to 0.62 (sign and depth group vary by seed).
+- **Scorers against the dense yardstick** (rank correlation with the change in agreement, over all checkpoints of all runs;
+  mean of 25 frames per map):
+
+| Scorer | Region 1 (180 checkpoints, 45 runs) | Region 2 (120 checkpoints, 30 runs) | Region 2, picks that lose > 0.01 |
+|---|---|---|---|
+| Current scorer | +0.68 | +0.08 | 9 / 30 |
+| Idea 5 | +0.84 | +0.05 | 18 / 30 |
+| Idea 5 + stroke-band share | +0.76 | -0.32 | 13 / 30 |
+| Idea 5 control, ImageNet backbone | +0.86 | +0.03 | 13 / 30 |
+| Idea 5 control, untrained backbone | +0.53 | -0.52 | 25 / 30 |
+
+  On region 2 every scorer rates maze maps at or above the starting map. (Many of these checkpoints were produced by
+  ascending Idea 5, so they are adversarial for it by construction; the other scorers were not optimised and fail too.)
+  This replaces the earlier "held-out A2" check (53 checkpoints, label AP of 5 letters) as the scorer test on adapted maps.
+  "Idea 5 + stroke-band share", which passed both sweep gates, is the worst of the Idea 5 family here.
+- **Weave-copy index** = largest absolute correlation between a map and the weave images of its CT. Needs no labels, only
+  the CT the map was made from. Collapsed checkpoints: median 0.24-0.25; not collapsed: 0.10-0.12. Rank correlation with the
+  truth of "Idea 5 - 5 x (index above the starting map's)": region 1 +0.82 (Idea 5 alone +0.84), region 2 +0.68 (alone +0.05);
+  weights 5 to 20 all give 0.67-0.69 on region 2. A gate at 0.20 flags 28/34 and 29/39 collapsed checkpoints and 13/146 and
+  7/81 others. The weight and gate were read off these same checkpoints; out-of-sample check on the other scrolls: below.
+- **Why one region and not the other, in one sentence:** the gradient has two ways to raise the score, sharpening letters or
+  drawing the weave as strokes; where the starting map already shows writing in most frames (region 1's training half) it
+  takes the first, where half the frames are noise (region 2's) it takes the second, and the scorer cannot tell them apart.
+- Running: adapting on region 2's better half (`r2_right.sh`); training only on the third of frames the scorer rates highest
+  (`a2_adapt.py --sel 0.33`, `sel_run.sh`); a penalty on growth of weave-copying during adaptation (`--weave 1`,
+  `weave_run.sh`); the online-heads batch (`--adv`, `reg_matrix4.sh`).

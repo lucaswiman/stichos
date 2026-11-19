@@ -1,5 +1,7 @@
-Traceback (most recent call last):
-  File "/home/lucaswiman/personal/scrollprize/code/scorer_loss/a3_adapt.py", line 68, in <module>
-    if step % 5 == 0 or step < 3: print(step, f"loss {float(loss.detach()):+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)
-                                                                                                             ^^
-NameError: name 't0' is not defined. Did you mean: 'tp'?
+1 loss +6.157 gnorm 45.400 9s
+2 loss +6.226 gnorm 59.067 16s
+5 loss +8.017 gnorm 116.967 35s
+10 loss +13.993 gnorm 334.792 67s
+/home/lucaswiman/personal/scrollprize/code/scoring_eval/e6_infer.py:36: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  dev = "cuda"; v = torch.from_numpy(reg).to(dev).permute(2, 0, 1).float()  # (16,H,W)
+15 loss +5.886 gnorm 140.077 376s

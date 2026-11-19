@@ -16,6 +16,13 @@ same frame through the same tiling (zero at step 0) instead of the blended start
 after every model step they take one step on (a) their original real-window loss (text / no text), (b) real text windows -> handwriting,
 (c) the adapting model's own recent frames (last 16) -> not handwriting. The backbones stay frozen. Whatever the model invents to raise the
 score is then marked down. The final heads are saved as adv_heads.pt; evaluation and stopping use the original, unchanged scorers.
+--sel Q (with an Idea 5 loss): train only on frames whose STARTING map is in the top fraction Q of the half by Idea 5 value ("adapt where
+the scorer already sees writing"). Reason: weights adapted on region 1 improve region 2 as much as region 1, but the gradient computed on
+region 2's left half, where half the frames of the starting map are noise, leads nowhere or to collapse (why_cross.py, why_frames.py).
+--weave W: penalty on copying the CT's fibre weave into the map (weave_copy.py). The collapse of the Idea 5 gradient is a model that draws
+the weave as strokes; such maps correlate 0.3-0.6 with band-passed CT, starting maps and the standard model's map under 0.1. Per frame the
+map (4x4 pooled) is correlated with the 12 weave images of that frame; penalty = W x 30 x sum of relu(|corr| - allowed)^2, where allowed
+is the starting map's own |corr| on that frame (at least 0.10): only growth of weave-copying is charged.
 Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
 import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
@@ -23,7 +30,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); a = ap.parse_args()
+ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -93,6 +100,17 @@ y_lab = torch.from_numpy(np.where(sup > 0, np.where(ink > 0, 2, 1), 0).astype(np
 if a.loss == "oracle":
     cand = np.array([(y, x) for y in range(0, 3072 - 127, 64) for x in range(0, HALF - 127, 64) if (sup[y:y + 128, x:x + 128] > 0).sum() >= 600]); print("oracle cands", len(cand))
 model0 = load_model(train=False)[0] if (a.same or a.gest > 0) else None
+if a.weave > 0:
+    import weave_copy as WC
+    WVt = torch.from_numpy(WC.weave_images(ct, sub=1).astype(np.float16)).cuda()      # [12, H, W] of the (possibly shuffled) half the adaptation trains on
+    def weave_term(P, Ps, fy, fx):
+        n = P.shape[-1]; f = F.avg_pool2d(WVt[:, fy:fy + n, fx:fx + n][None].float(), 4)[0]; f = (f - f.mean((1, 2), keepdim=True)) / (f.std((1, 2), keepdim=True) + 1e-6)
+        def corr(x): x = F.avg_pool2d(x[None, None], 4)[0, 0]; x = (x - x.mean()) / (x.std() + 1e-6); return (f * x[None]).mean((1, 2))
+        c = corr(P); c0 = corr(Ps).abs().clamp(min=0.10).detach()        # allowed: what the starting map already had on this frame, at least 0.10
+        return 30 * F.relu(c.abs() - c0).pow(2).sum(), float(c.abs().max().detach())
+if a.sel > 0:
+    with torch.no_grad(): _g = torch.cat([I5E.value(torch.stack([Psrc_t[y:y + 1024, x:x + 1024] for x in range(0, HALF - 1023, 128)])) for y in range(0, 2049, 128)])
+    SEL_T = float(torch.quantile(_g, 1 - a.sel)); print("frame selection: starting-map Idea 5 over %d frames: min %.2f median %.2f max %.2f; training on frames above %.2f" % (len(_g), float(_g.min()), float(_g.median()), float(_g.max()), SEL_T), flush=True)
 opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0; rng2 = np.random.default_rng(5000 + a.seed)
 ema = {n_: p.detach().clone() for n_, p in tp} if a.ema > 0 else None
 if ema is not None: os.makedirs(od.replace(arm, arm + "_ema"), exist_ok=True)
@@ -107,6 +125,9 @@ for step in range(1, a.steps + 1):
   opt.zero_grad(); tot = 0.0
   for _f in range(a.nfr):
     fy, fx, ph = frame_plan(rng)                      # same frame sequence in every arm (same seed)
+    if a.sel > 0:
+        with torch.no_grad():
+            while float(I5E.value(Psrc_t[None, fy:fy + 1024, fx:fx + 1024])[0]) < SEL_T: fy, fx, ph = frame_plan(rng)
     if a.loss == "oracle":
         sel = cand[rng.integers(0, len(cand), 32)]; xs, ys = [], []
         for y, x in sel:
@@ -156,6 +177,9 @@ for step in range(1, a.steps + 1):
                 r2, f2 = int(rng2.integers(0, 4)), bool(rng2.integers(0, 2))
                 if (r2, f2) != (rot, flip): break
             P2 = frame_logits(model, v, fy, fx, ph, r2, f2).sigmoid(); loss = loss + a.eqv * (P - P2).pow(2).mean() / Ps.var().clamp(min=1e-4)
+        if a.weave > 0:
+            wt_, wmax_ = weave_term(P, Ps, fy, fx); loss = loss + a.weave * wt_
+            if step <= 3 or step % 10 == 0: print('  weave: largest |corr| %.3f, penalty %.3f' % (wmax_, float(wt_.detach())), flush=True)
         if a.tv > 0: loss = loss + a.tv * RT.tv_term(P, Ps)
         if a.fib > 0: loss = loss + a.fib * RT.fib_term(P, Ps)
         if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P, Pc)
