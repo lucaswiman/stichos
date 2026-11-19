@@ -34,6 +34,7 @@ def cmd_train(tag, steps=3000, seed=0, exclude=""):
     torch.manual_seed(seed); rng = np.random.default_rng(seed); meta = json.load(open(f"{C}/meta.json")); keep = [i for i in range(len(meta)) if key(meta[i][0]) != exclude]
     P = torch.from_numpy(np.load(f"{X}/P_loo.npy")[keep]).to(dev); L = torch.from_numpy(np.load(f"{C}/lab.npy")[keep]).to(dev); n = len(keep); val = rng.permutation(n)[:n // 10]; tr = np.setdiff1d(np.arange(n), val)
     net = Cleaner(load=True).to(dev); opt = torch.optim.AdamW(net.parameters(), lr=3e-4, weight_decay=1e-2); sched = torch.optim.lr_scheduler.OneCycleLR(opt, 3e-4, total_steps=steps, pct_start=0.1)
+    best = 0.0
     def batch(ids, aug=True):
         p = P[ids].float() / 255; l = L[ids]
         if aug: k, fl = int(rng.integers(4)), bool(rng.integers(2)); p, l = dih(p, k, fl), dih(l, k, fl)
@@ -42,11 +43,11 @@ def cmd_train(tag, steps=3000, seed=0, exclude=""):
     for it in range(steps):
         net.train(); Sx, T, w = batch(torch.from_numpy(rng.choice(tr, 64)).to(dev)); z = net(Sx); loss = (F.binary_cross_entropy_with_logits(z, T, reduction="none") * w).sum() / w.sum().clamp(min=1) + dice_loss(torch.sigmoid(z) * w, T * w)
         opt.zero_grad(); loss.backward(); opt.step(); sched.step()
-        if it % 500 == 0 or it == steps - 1:
+        if it % 100 == 0 or it == steps - 1:
             net.eval(); from sklearn.metrics import average_precision_score
             with torch.no_grad(): Sx, T, w = batch(torch.from_numpy(val).to(dev), aug=False); zv = torch.cat([net(Sx[i:i + 64]) for i in range(0, len(val), 64)]); m = w > 0; ap1 = average_precision_score(T[m].cpu().numpy(), torch.sigmoid(zv)[m].cpu().numpy()); ap0 = average_precision_score(T[m].cpu().numpy(), F.interpolate(P[torch.from_numpy(val).to(dev)].float()[:, None] / 255, size=96, mode="area")[m].cpu().numpy())
             print(it, round(float(loss.detach()), 4), "held-out tiles of the other scrolls: label AP of the weak map %.3f -> refined %.3f" % (ap0, ap1), flush=True)
-    torch.save(net.state_dict(), f"{X}/{tag}.pt")
+            if it > 0 and ap1 > best: best = ap1; torch.save(net.state_dict(), f"{X}/{tag}.pt"); print("   saved (best so far)", flush=True)   # it overfits within a few hundred steps: keep the best held-out point
 @torch.no_grad()
 def refine(net, P):
     """P [3072,3072] numpy -> refined map, 512 px tiles (96 px inputs, ranked per tile) at stride 128, 8 orientations"""

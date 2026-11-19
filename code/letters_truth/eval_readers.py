@@ -12,7 +12,7 @@ sys.path.insert(0, f"{R}/code/letters_truth"); sys.path.insert(0, f"{R}/code/gre
 import convnextv2 as CN, evaluate as E, dense_lib as DL
 LET = list("ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡϹΤΥΦΧΨΩ"); dev = "cuda"
 import os; TR = os.environ.get("TRUTH", "truth"); T = [t for t in json.load(open(f"{O}/{TR}.json")) if t["ed"] and t["ed_status"] in ("r", "u")]; regs = sorted(set(t["reg"] for t in T))
-RUNS = ["A_plain", "B_curriculum", "C_realbg", "F_curriculum_center"]; M = []
+RUNS = os.environ.get("READERS", "A_plain,B_curriculum,C_realbg,F_curriculum_center").split(","); RT = ("_" + os.environ["READERS_TAG"]) if os.environ.get("READERS_TAG") else ""; M = []   # READERS: comma list of runs under outputs/greek_htr/runs (ensemble); READERS_TAG names the output files
 for r in RUNS: ck = E.load(f"{R}/outputs/greek_htr/runs/{r}"); M.append((E.m, E.a, E.variant, E.unet))
 def ours(x, which=None):
     ps = []
@@ -62,9 +62,9 @@ for reg in regs:
                     break
         r["scan_kept"] = len(keep); r["scan_found"] = len(found); r["scan_identified"] = len(ident); res[f"{reg}|{name}"] = r
         print(reg, name, r, flush=True)
-json.dump(res, open(f"{O}/readers_{TR}.json", "w"), indent=1)
+json.dump(res, open(f"{O}/readers_{TR}{RT}.json", "w"), indent=1)
 names = list(dict.fromkeys(k.split("|")[1] for k in res)); tot = lambda name, key: sum(res[f"{r}|{name}"][key] for r in regs)
 L = [f"Truth letters: {tot(names[0], 'n')} in {len(regs)} regions ({tot(names[0], 'n_clear')} read without doubt in the edition).", "", "| Map | told where: our ensemble | told where: papyrologists' model | not told: letters found | not told: found and identified | 'not a letter' verdicts when told where |", "|---|---|---|---|---|---|"]
 for n in names: N = tot(n, "n"); L.append(f"| {n} | {tot(n, 'told_ours')} of {N} | {tot(n, 'told_hell')} of {N} | {tot(n, 'scan_found')} of {N} | {tot(n, 'scan_identified')} of {N} | {tot(n, 'told_ours_notletter')} |")
 L += ["", "Single variants of our classifier, told where (standard map): " + ", ".join(f"{rn} {tot(names[0], 'told_' + rn)}" for rn in RUNS), "", "Per region, standard map: " + "; ".join(f"{r} told {res[r + '|' + names[0]]['told_ours']}/{res[r + '|' + names[0]]['n']}, scan {res[r + '|' + names[0]]['scan_identified']}" for r in regs)]
-open(f"{O}/readers_{TR}.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
+open(f"{O}/readers_{TR}{RT}.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))

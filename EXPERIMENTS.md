@@ -1167,3 +1167,19 @@ having some. Scroll 1 as the unseen scroll: removing any one other scroll lowers
 - **AL-PUB v2 obtained** (user's Kaggle token in `~/.secrets/kaggle`, `kagglehub`): 205,797 letter crops, 70 x 70 px, 1,783 papyrus ids,
   vote counts in the file names; 157,383 have at least 70% agreement. `code/greek_htr/prep_alpub.py` -> `data/greek_htr/alpub_crops128.npz`;
   `train.py --extra`. First run: the curriculum + centre recipe (run F) with AL-PUB added, 190,333 training crops (`K_cc_alpub`).
+
+**A tracer learned from the other scrolls: transfers as a detector, does not help as a labeller (2026-11-19).** `code/scorer_loss/xscroll_refiner.py`,
+`xs_labels.py`, `lab_run.sh xs3 ...`; nothing from Scroll 1 is used.
+- Training pairs: for each of PHerc 0814 / 0841 / 0009B, the weak map of its 600 training tiles (4.9 mm) from the ink model trained without
+  that scroll (label AP 0.445 / 0.463 / 0.525, so about as poor as the weak map of Scroll 1), against the hand labels (about 10% of pixels).
+  U-Net as in Idea 4, 96 px inputs ranked per tile, 8 orientations.
+- It overfits within a few hundred steps: label AP on held-out tiles of the same scrolls 0.511 (weak map) -> 0.595 at step 400, back to
+  0.485 by step 3,000. The step-400 weights are kept (`xs3`).
+- On Scroll 1: stroke AUROC 0.73 / 0.71 / 0.65 / 0.67 / 0.70 / 0.71 (regions 1, 2, 3, 4, 6, 7; a blur gets 0.55-0.71, LetterSeg 0.65-0.74).
+  Ink labels (>= 0.6) are 67% / 61% / 34% / 35% / 46% / 57% real at recall 0.14-0.29; where it and LetterSeg both trace ink, 82% / 84% / 53%
+  is real (regions 1, 2, 7) at recall 0.04-0.09.
+- Ink model adapted on its labels (ink >= 0.6, background = lowest 40%), whole-region change: +0.011, +0.000, -0.047, -0.007, +0.042, +0.006.
+  On the agreement labels (both tracers): +0.023, -0.000, -0.053 (regions 1, 2, 7). LetterSeg's own labels, of the same measured
+  precision and lower recall, gave +0.06 to +0.15 on regions 1, 2, 7.
+- So pixel precision of the labels does not predict the gain. A guess, not tested: this tracer mostly sharpens what the weak map
+  already shows, like plain pseudo-labels, whereas LetterSeg's choice of which blobs to keep carries outside knowledge of letter shapes.
