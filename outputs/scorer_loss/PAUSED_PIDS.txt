@@ -2,3 +2,5 @@ paused 587100 (r1 lr3 seed 0), 580658 (r2 n4 seed 1), 584974 (a3 consfib seed 1)
 paused weave-penalty runs: 591228
 591293
 stopped frame-selection queue (584811); paused weave-penalty queues at shell level: 586528 586529 (resume with kill -CONT)
+00:30 paused queue shells (children finish, no new launches): hp_run 595829 595830, i7_run 597373 597374, idea7/run.sh 593368
+00:33 cancelled (bitter-lesson pivot, GPU memory): batch 3 remainder (reg_matrix3.sh r1/r2 from lr3 onward, reg_matrix3_a3.sh, reg_matrix2.sh a3 consfib s1), batch 4 (reg_matrix4.sh, online heads: never started), weave_run.sh seeds 2-3 + anchored. Scripts are resumable; rerun to finish.

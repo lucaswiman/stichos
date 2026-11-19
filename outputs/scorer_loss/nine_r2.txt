@@ -1,0 +1,5 @@
+r2 start agreement 0.345 (valid tiles 36)
+r2 labels3_from_r1 change +0.191 per run +0.191
+r2 i5cons_from_r1 change +0.052 per run +0.018 +0.066 +0.047 +0.079
+r2 i5_from_r1 change +0.077 per run +0.037 +0.121 +0.074
+r2 pl_from_r1 change +0.010 per run +0.022 -0.003

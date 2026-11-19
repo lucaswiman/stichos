@@ -1,11 +1,13 @@
 #!/bin/bash
+# Nine-region study, region list as arguments (usage: nine_run.sh r2 r3 ...; WAITPID=<pid> waits for a run already in flight)
 # Nine-region study (regions r1..r9 of Scroll 1 segment 20230702185753; r3-r9 downloaded by more_regions.sh). Resumable; waits for each region.
 #  A. how far do region 1's fixes carry: its hand-label weights (3 letters), handwriting-gradient weights and pseudo-label weights applied to every region
 #  B. how many confirmed letters does a region need: simulated labels from the standard map, K = 1, 3, 10 letter boxes and the whole half
 #  C. label-free recipes on every region (one seed each): handwriting gradient with and without the coarse-agreement anchor, pseudo-labels
 # All scored against the dense reference by apply_weights.py -> outputs/scorer_loss/apply/<region>.json
 cd /home/lucaswiman/personal/scrollprize; P=".venv/bin/python -I"; S=outputs/scorer_loss; A1=$S/A2
-for reg in r1 r2 r3 r4 r5 r6 r7 r8 r9; do
+[ -n "$WAITPID" ] && while kill -0 $WAITPID 2>/dev/null; do sleep 5; done
+for reg in "$@"; do
   pd=$S/pilot_$reg; [ $reg = r1 ] && pd=$S/pilot; while [ ! -f $pd/s1_ds4_lab.npz ] || { [ $reg != r1 ] && [ ! -f $pd/canon.npy ]; }; do sleep 30; done
   if [ $reg = r1 ]; then unset A2_REGION; A=$S/A2; else export A2_REGION=$reg; A=$S/A2_$reg; fi; mkdir -p $A
   $P code/scorer_loss/apply_weights.py labels3_from_r1=$A1/oracle_s0/step100.pt i5cons_from_r1=$A1/i5_s0_cons/step100.pt+$A1/i5_s1_cons/step100.pt+$A1/i5_s2_cons/step100.pt+$A1/i5_s3_cons/step100.pt i5_from_r1=$A1/i5_s0/step100.pt+$A1/i5_s1/step100.pt+$A1/i5_s2/step100.pt pl_from_r1=$A1/pl_s0/step100.pt+$A1/pl_s1/step100.pt >> $S/nine_$reg.txt 2>&1

@@ -816,3 +816,21 @@ Queued on them:
 - `bl_run.sh`, `bl_eval.py`, `s1_tiles.py`, `l3_train.py` options `L3_EXCLUDE` / `L3_EXTRA` / `L3_ONLY_EXTRA`: the weak model
   retrained with Scroll 1 text (labelled by the standard map) added, including leave-one-scroll-out among the three other
   scrolls: does read text from another scroll help a scroll that was never trained on, with no adaptation?
+
+**Loose ends of the hand-built fixes, closed (2026-11-19).** All by the dense measure (change in agreement, whole region).
+- **Adapting on high-passed CT** (`hp_run.sh`, `A2_CTF=high8`, table `outputs/scorer_loss/dense_summary_high8.md`), Idea 5
+  gradient, no anchor, four seeds: region 1 +0.03, -0.07, +0.01, -0.03; region 2 -0.22, -0.28, -0.29, -0.17 (unfiltered CT:
+  region 1 +0.02, +0.14, +0.06, -0.41; region 2 -0.29, -0.32, -0.23, -0.22). With anchor, one seed: +0.04 / -0.02. Removing
+  the coarse lattice from the input does not stop the collapse.
+- **Idea 7a, scorer trained on uninked weave** (`idea7/idea7_weave.py`; `outputs/scoring_eval/HW/dense_holdout_idea7.txt`).
+  Ranking checkpoints against the dense measure (Spearman, all checkpoints): region 1 (196 checkpoints) 0.88 (Idea 5 0.84,
+  ImageNet-backbone control 0.88); region 2 (160 checkpoints) 0.18 (Idea 5 0.16, control 0.18, current scorer 0.25). Its picks
+  lose more than 0.01 in 19 of 40 region-2 runs (Idea 5: 21). Teaching the scorer what bare weave looks like does not teach
+  it to reject region 2's collapse.
+- **Idea 7a as a gradient**, no anchor, seed 0: region 1 +0.12, region 2 -0.12 (Idea 5, same seed: +0.02, -0.29). Still a
+  collapse on region 2. Further seeds were running when the queue was cut.
+- **Cancelled to free the GPU for the data experiments** (one training run had died with a CUDA out-of-memory error): the rest
+  of regulariser batch 3 (lower learning rate, gestalt frames, turned-copy agreement, same-tiling anchor, pseudo-labels with
+  per-frame selection), batch 4 (online discriminator heads; never started), weave-penalty seeds 2-3. Finished from batch 3:
+  moving average of weights (`_e_ema`) and four frames per step (`_n4`). Scripts are resumable (`reg_matrix3.sh`,
+  `reg_matrix4.sh`, `weave_run.sh`); record in `outputs/scorer_loss/PAUSED_PIDS.txt`.

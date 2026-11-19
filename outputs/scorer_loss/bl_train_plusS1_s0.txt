@@ -1,0 +1,14 @@
+extra tiles 182 base tiles 1800
+Traceback (most recent call last):
+  File "/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py", line 78, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py", line 42, in main
+    ctg = torch.from_numpy(np.ascontiguousarray(ct[tiles][..., :])).cuda()  # [T,512,512,16] uint8
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+The CUDA driver logged these messages, which may provide useful details:
+Returning 2 (CUDA_ERROR_OUT_OF_MEMORY) from cuDevicePrimaryCtxRetain
+
+

@@ -1,0 +1,2 @@
+extra tiles 182 base tiles 0
+arm main tiles 182 cands 8700
