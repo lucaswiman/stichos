@@ -23,7 +23,7 @@ class LetterSeg(Cleaner):
     def forward(s, Sx):
         x = (Sx.repeat(1, 3, 1, 1) - 0.45) / 0.25; st = s.stem(x); e1 = s.l1(s.pool(st)); e2 = s.l2(e1); e3 = s.l3(e2); e4 = s.l4(e3)
         up = lambda a, b: torch.cat([F.interpolate(a, size=b.shape[-2:], mode="bilinear", align_corners=False), b], 1)
-        d = s.d4(up(e4, e3)); d = s.d3(up(d, e2)); d2 = s.d2(up(d, e1)); d = s.d1(up(d2, st)); d = s.d0(up(d, Sx)); return s.out(d), s.cls(d2), s.ctr(d2)
+        d = s.d4(up(e4, e3)); d = s.d3(up(d, e2)); d2 = s.d2(up(d, e1)); d = s.d1(up(d2, st)); d = s.d0(up(d, Sx)); s.last_d2 = d2; return s.out(d), s.cls(d2), s.ctr(d2)   # last_d2 [B,64,H/4,W/4]: features the letter and centre outputs are read from
 def load(tag): m = LetterSeg(load=False).to(dev); m.load_state_dict(torch.load(f"{O}/{tag}.pt", map_location=dev)); return m.eval()
 def targets(clean, let, q=4):
     """clean [B,1,H,W], let [B,L,5] (cx, cy, w, h, class; class -1 = not usable). -> ink target, class map [B,H/q,W/q] (24 none, 255 ignore), centre heat [B,1,H/q,W/q]."""

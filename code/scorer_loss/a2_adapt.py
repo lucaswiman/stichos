@@ -8,6 +8,8 @@ ink map goes through the frozen LetterSeg model (code/letters_truth/letterseg.py
   --lsctr  minus the mean of its 40 strongest letter-centre responses in the frame (more, clearer letters)
   --lscert entropy of the letter it names at each place it takes for a letter (definite letters, not smears)
   --lsdiv  KL from the running mix of letters it reads to Greek letter frequencies (a weave pattern read as H, Pi, T over and over is penalised)
+  --lsfdiv mean cosine similarity between LetterSeg's internal features at the letter centres it finds in the frame (up to 16 peaks): low when
+           the letters have different shapes, high (0.86-0.89) on mesh and on the weak map, 0.66 on the standard map (diversity of shapes, not names)
   --lslab  ordinary ink loss on the pixels LetterSeg traces (ink >= 0.6, background <= 0.1) on the current map (--lssrc: on the starting map)
 plus the usual limit on the map's mean ink. Arm name ls_s<seed><tag>.
 pplf / pplp (added 2026-11-18): pseudo-labels passed through the handwriting cleaner (code/scoring_eval/hw/idea4). pplf = the plain
@@ -40,7 +42,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--labfile", default=""); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
+ap.add_argument("--labfile", default=""); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--lsfdiv", type=float, default=0.0); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_p{a.place}" if a.place != "oracle" else "") + (f"_l{a.lab}" if a.lab != "trace" else "") + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -151,11 +153,14 @@ if a.loss == "ls":
     sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/letters_truth"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/greek_htr")
     import letterseg as LSM, pages as PG, pickle
     LSN = LSM.load(a.lstag); [p_.requires_grad_(False) for p_ in LSN.parameters()]; torch.manual_seed(a.seed)
-    from greek_lm import LM; _lm = pickle.load(open(f"{R}/data/greek_htr/greek_lm5.pkl", "rb")); LS_PRIOR = torch.tensor([_lm.prob("", c_) for c_ in LSM.LET], device="cuda"); LS_PRIOR = LS_PRIOR / LS_PRIOR.sum(); LS_MIX = [LS_PRIOR.clone()]
+    from greek_lm import LM; _lm = pickle.load(open(f"{R}/data/greek_htr/greek_lm5.pkl", "rb")); LS_PRIOR = torch.tensor([_lm.prob("", c_) for c_ in LSM.LET], device="cuda"); LS_PRIOR = LS_PRIOR / LS_PRIOR.sum(); LS_MIX = [LS_PRIOR.clone()]; LS_FS = [None]
     def ls_terms(P):
         """P [1024,1024] with grad -> (centre strength, naming entropy, letter mix [24], traced ink [1024,1024] detached)"""
         zi, zc, zh = LSN(PG.soft_rank(F.adaptive_avg_pool2d(P[None, None], 192)).view(1, 1, 192, 192)); pc = F.softmax(zc.float(), 1)[0]; ln_ = 1 - pc[24]; q = pc[:24] / ln_.clamp(min=1e-4)
-        ctr = torch.sigmoid(zh.float()).flatten().topk(40).values.mean(); ent = (-(q * torch.log(q + 1e-6)).sum(0) * ln_.detach()).sum() / ln_.detach().sum().clamp(min=1e-4)
+        h_ = torch.sigmoid(zh.float())[0, 0]; ctr = h_.flatten().topk(40).values.mean(); ent = (-(q * torch.log(q + 1e-6)).sum(0) * ln_.detach()).sum() / ln_.detach().sum().clamp(min=1e-4)
+        pk_ = (h_ == F.max_pool2d(h_[None, None], 5, 1, 2)[0, 0]) & (h_ > 0.15); ys_, xs_ = torch.nonzero(pk_, as_tuple=True); o_ = torch.argsort(h_[ys_, xs_], descending=True)[:16]; fs_ = h_.sum() * 0
+        if len(o_) >= 3: f_ = F.normalize(F.avg_pool2d(LSN.last_d2.float(), 5, 1, 2)[0][:, ys_[o_], xs_[o_]].t(), dim=1); sm_ = f_ @ f_.t(); fs_ = (sm_.sum() - sm_.diag().sum()) / (len(o_) * (len(o_) - 1))
+        LS_FS[0] = fs_
         return ctr, ent, pc[:24].sum((1, 2)) / ln_.sum().clamp(min=1e-4), F.interpolate(torch.sigmoid(zi.float()).detach(), size=1024, mode="bilinear", align_corners=False)[0, 0]
 opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0; rng2 = np.random.default_rng(5000 + a.seed)
 ema = {n_: p.detach().clone() for n_, p in tp} if a.ema > 0 else None
@@ -218,12 +223,12 @@ for step in range(1, a.steps + 1):
             loss = l3_train.loss_fn(z[None, None], yl[None]); log_extra = dict(ink_frac=float((yl == 2).float().mean()), bg_frac=float((yl == 1).float().mean()))
         elif a.loss == "ls":
             ctr_, ent_, mix_, tr_ = ls_terms(P); mm_ = 0.8 * LS_MIX[0] + 0.2 * mix_; kl_ = (mm_ * (torch.log(mm_ + 1e-6) - torch.log(LS_PRIOR))).sum(); LS_MIX[0] = mm_.detach()
-            loss = -a.lsctr * ctr_ + a.lscert * ent_ + a.lsdiv * kl_ + penalty(P, Ps.mean())
+            loss = -a.lsctr * ctr_ + a.lscert * ent_ + a.lsdiv * kl_ + a.lsfdiv * LS_FS[0] + penalty(P, Ps.mean())
             if a.lslab > 0:
                 if a.lssrc:
                     with torch.no_grad(): tr_ = ls_terms(Ps)[3]
                 yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[tr_ <= 0.1] = 1; yl[tr_ >= 0.6] = 2; loss = loss + a.lslab * l3_train.loss_fn(z[None, None], yl[None])
-            if step <= 3 or step % 10 == 0: top_ = torch.topk(LS_MIX[0], 5); print('  letters: centre strength %.3f, naming entropy %.2f, mix vs Greek KL %.3f, most read %s' % (float(ctr_.detach()), float(ent_.detach()), float(kl_.detach()), ' '.join(f"{LSM.LET[i]}{float(v_):.2f}" for v_, i in zip(top_.values, top_.indices))), flush=True)
+            if step <= 3 or step % 10 == 0: top_ = torch.topk(LS_MIX[0], 5); print('  letters: centre strength %.3f, naming entropy %.2f, mix vs Greek KL %.3f, shape similarity %.3f, most read %s' % (float(ctr_.detach()), float(ent_.detach()), float(kl_.detach()), float(LS_FS[0].detach()), ' '.join(f"{LSM.LET[i]}{float(v_):.2f}" for v_, i in zip(top_.values, top_.indices))), flush=True)
         elif a.loss == "spec": loss = penalty(P, Ps.mean())
         if a.spec > 0: loss = loss + a.spec * RT.spec_term(P)
         if a.eqv > 0:

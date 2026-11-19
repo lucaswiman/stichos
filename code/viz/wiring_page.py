@@ -118,8 +118,10 @@ def fig(name, cap, shape): return f'<figure class="pn"><div class="imgw"><img sr
 def strip(tag, title, note):
     return f'<div class="strip"><div class="st"><h3>{title}</h3><p class="note">{note}</p></div><div class="panels">' + fig("ct", "CT, one of 16 planes", "[1024, 1024]") + fig(f"{tag}_map", "Ink map frame", "[1024, 1024]") + fig(f"{tag}_rank", "Shrunk and ranked", "[1, 192, 192]") + fig(f"{tag}_ink", "Letter model: ink pixels", "[1, 192, 192]") + fig(f"{tag}_ctr", "Letter model: centres, named", "[1, 48, 48]") + "</div></div>"
 
+def cfig(name, cap): return f'<figure class="pn"><div class="imgw"><img src="data:image/jpeg;base64,{IM[name]}" alt="{esc(cap)}" width="384" height="384"></div><figcaption><span class="pt">{cap}</span></figcaption></figure>'
+COLLAPSE = '<div class="panels four">' + cfig("col_start", "Weak model's map (start)") + cfig("col_grad", "After route 2") + cfig("col_graddiv", "After route 2 with the letter-mix term") + cfig("col_std", "Standard model's map") + "</div>"
 PAGE = open(f"{R}/code/viz/wiring_page.tmpl.html").read()
-for k, v in dict(LOOP=loop_diagram(), INKDIAG=ink_diagram(), LSDIAG=letter_diagram(), SCALES=SCALES, INK_ROWS=INK_ROWS, LS_ROWS=LS_ROWS, CLF_ROWS=CLF_ROWS, LOSS_ROWS=LOSS_ROWS, RES_ROWS=RES_ROWS, RES_NOTE=RESULTS["note"],
+for k, v in dict(LOOP=loop_diagram(), INKDIAG=ink_diagram(), LSDIAG=letter_diagram(), SCALES=SCALES, INK_ROWS=INK_ROWS, LS_ROWS=LS_ROWS, CLF_ROWS=CLF_ROWS, LOSS_ROWS=LOSS_ROWS, RES_ROWS=RES_ROWS, RES_NOTE=RESULTS["note"], COLLAPSE=COLLAPSE,
                  STRIP_GOOD=strip("good", "On a good map", "The standard model's map of the same place. The published text here is ΧΟΝ, from ἐχόντων."), STRIP_WEAK=strip("weak", "On the weak model's map", "The ink model trained only on other scrolls. The letter model places a band where the line is, and names the letters wrongly.")).items():
     PAGE = PAGE.replace("{{" + k + "}}", v)
 assert "{{" not in PAGE, PAGE[PAGE.index("{{"):][:60]

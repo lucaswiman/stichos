@@ -1089,3 +1089,33 @@ handwriting model? I think you're giving up on the idea of using it to train ink
     background where the trace <= 0.05. Ink labels 78% / 77% / 52% real at recall 0.09 / 0.11 / 0.05 (regions 1 / 2 / 7). Raising
     LetterSeg's own threshold alone hardly helps (0.60 -> 0.63 at 0.8 in region 1). Adaptation on these labels: running.
   - `timm` installed in the venv with the user's approval.
+
+**Letter model wired into ink training: results (2026-11-19).** `ls_run.sh foldA r1 r2 r7`, `seed_run.sh`, `lab_run.sh`; one seed unless stated;
+change in agreement on the untouched half (whole-region figures in `outputs/scorer_loss/apply/*.json`).
+
+| Variant | Region 1 | Region 2 | Region 7 |
+|---|---|---|---|
+| Route 1: LetterSeg's traces as labels, one round, seeds 0 / 1 / 2 | +0.03 / +0.06 / +0.08 | +0.06 / +0.11 / +0.12 | +0.08 / +0.09 / +0.10 |
+| Route 1, traces refreshed at every step (`--loss ls --lslab 1`, no gradient terms) | +0.19 | +0.07 | +0.09 |
+| Route 1, stricter labels (trace and blurred weak map agree) | -0.00 | +0.09 | +0.04 |
+| Route 2: gradient through LetterSeg (centre strength + naming entropy) | -0.36 | -0.26 | -0.32 |
+| Route 2 + diversity of letters named (KL to Greek frequencies, weight 1) | -0.38 | -0.33 | -0.28 |
+| Route 2 + diversity + refreshed traces | -0.05 | -0.13 | -0.23 |
+
+- Route 1 improves in all nine seed x region runs; the refreshed-trace version reaches in one run what three rounds of the loop did.
+- Route 2 collapses everywhere. The adapted maps are the papyrus weave amplified into a regular grid (`outputs/letterseg/collapse_r1.jpg`),
+  as the user expected. The letter-diversity term does not prevent it: on a grid LetterSeg's naming stays close to its prior
+  (entropy 2.8 of a possible 3.2), so the mix of letters looks Greek anyway. Only in region 7 does the reading drift to H and Pi
+  (0.14 and 0.12 of letters read; with the term 0.11 and 0.08), and the map still collapses.
+- The training objective itself hardly moved (centre strength 0.36-0.54 from frame to frame, no trend), so the damage looks like drift under
+  a noisy gradient as much as exploitation of the letter model.
+- Editing `ls_run.sh` while it was running garbled the tail of the first batch (results were already written); do not edit running scripts.
+
+**Diversity of letter shapes: a label-free rating that works (2026-11-19).** `code/letters_truth/ls_rate.py`. Statistic: the mean cosine
+similarity between LetterSeg's decoder features (64 channels, quarter scale) at up to 16 letter-centre peaks per frame, averaged over frames;
+low = the letters found look different from each other. Standard map 0.66-0.67; weak map 0.84-0.86; collapsed gradient maps 0.86-0.89.
+Rank correlation with agreement over all maps of a region (weak, after 3 / 10 letters, whole half, region 1's letters, loop rounds,
+collapsed, version-2 loop): region 1 +0.97 (11 maps), region 2 +0.97 (9), region 7 +0.60 (11); peak strength +0.92 / +0.80 / +0.67.
+As a stopping rule for the loop it picks rounds 3 / 2 / 0 (true best 3 / 2 / 1): right in regions 1 and 2, and in region 7 it rejects every
+round, giving up the +0.07 of round 1 but avoiding the later collapse. Benchmark scores (`ls_bench.py`) and its use as a training term
+(`--lsfdiv`) are running.

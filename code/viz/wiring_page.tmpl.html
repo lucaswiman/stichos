@@ -60,11 +60,12 @@ table.wide { min-width: 860px; } table.wide td:nth-child(2) { min-width: 300px; 
 .imgw { background: var(--frame); border-radius: 4px; overflow: hidden; aspect-ratio: 1; max-width: 100%; }
 .imgw img { display: block; width: 100%; height: 100%; image-rendering: auto; }
 .pn figcaption { display: flex; flex-direction: column; gap: 1px; } .pt { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.panels.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; }
 .route { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 2px solid var(--lab); }
 .route.g { border-top: 2px dashed var(--accent); }
 .files { font-size: 13.5px; color: var(--muted); }
-@media (max-width: 760px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 26px; } }
+@media (max-width: 760px) { .panels, .panels.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 26px; } }
 </style>
 
 <div class="page">
@@ -165,6 +166,9 @@ table.wide { min-width: 860px; } table.wide td:nth-child(2) { min-width: 300px; 
     <p class="prose">Agreement is the correlation, in 4.9 mm tiles, between a map and the standard model's map of the same place; it runs from 0 to 1. The untouched half is the half of a region the ink model never trained on.</p>
     {{RES_ROWS}}
     <p class="prose note">{{RES_NOTE}}</p>
+    <h3>What route 2 does to the map</h3>
+    <p class="prose">Region 1, top-left quarter (1.5 cm). The gradient through the letter model makes the ink model amplify the weave of the papyrus into a regular grid, and the faint real letters disappear. The letter-mix term does not stop it: the letter model reads a grid as a spread of different letters.</p>
+    {{COLLAPSE}}
   </section>
 
   <p class="files">Code: ink model <code>code/llm_labels/teacher_model.py</code> · LetterSeg <code>code/letters_truth/letterseg.py</code> · adaptation and both routes <code>code/scorer_loss/a2_adapt.py</code> (<code>--loss oracle --labfile</code> for route 1, <code>--loss ls</code> for route 2) · log <code>EXPERIMENTS.md</code>.</p>
