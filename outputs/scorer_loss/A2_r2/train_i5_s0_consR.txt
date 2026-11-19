@@ -19,3 +19,9 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
 65 loss -0.124 gnorm 33.719 409s
 70 loss +1.116 gnorm 60.438 444s
 75 loss +0.066 gnorm 38.100 488s
+80 loss +0.803 gnorm 35.672 533s
+85 loss +0.465 gnorm 21.021 564s
+90 loss -0.373 gnorm 26.367 595s
+95 loss +1.564 gnorm 47.633 627s
+100 loss +0.830 gnorm 60.456 659s
+peak GB 6.811875343322754 skipped 0

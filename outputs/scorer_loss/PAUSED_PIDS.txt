@@ -1,0 +1,1 @@
+paused 587100 (r1 lr3 seed 0), 580658 (r2 n4 seed 1), 584974 (a3 consfib seed 1)

@@ -733,3 +733,9 @@ Picture `docs/figures/a2_maze_collapse.jpg`; `code/scoring_eval/hw/dense_holdout
 - Running: adapting on region 2's better half (`r2_right.sh`); training only on the third of frames the scorer rates highest
   (`a2_adapt.py --sel 0.33`, `sel_run.sh`); a penalty on growth of weave-copying during adaptation (`--weave 1`,
   `weave_run.sh`); the online-heads batch (`--adv`, `reg_matrix4.sh`).
+- **Weave-copy index on the three other scrolls (out of sample; weight fixed at 5 from Scroll 1).** `weave_copy_a3.py` ->
+  `outputs/scorer_loss/A3/weave_copy_a3.md`; 88 checkpoints of 22 runs, truth = label AP of the 24 held-out frames. Rank
+  correlation with the AP change: Idea 5 alone +0.20, with the weave term +0.53; current scorer +0.52, with the weave term
+  +0.70. Steps picked by Idea 5 lose more than 0.01 AP in 7 of 22 runs, with the weave term in 3 of 22. The index catches the
+  collapses driven by the handwriting gradient (0.21-0.36 against 0.095 at the start) but not the damage done by the total
+  variation and spectral penalties (index 0.07-0.14 at -0.15 to -0.20 AP): it detects weave-copying, not every failure.

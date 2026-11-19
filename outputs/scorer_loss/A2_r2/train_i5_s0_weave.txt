@@ -7,3 +7,24 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   weave: largest |corr| 0.177, penalty 0.208
 2 loss -0.738 gnorm 57.268 22s
   weave: largest |corr| 0.116, penalty 0.008
+5 loss -0.056 gnorm 40.315 52s
+  weave: largest |corr| 0.178, penalty 0.184
+10 loss +0.296 gnorm 28.384 83s
+15 loss -0.164 gnorm 20.939 114s
+  weave: largest |corr| 0.113, penalty 0.005
+20 loss -0.683 gnorm 25.221 146s
+25 loss -0.689 gnorm 33.496 178s
+  weave: largest |corr| 0.069, penalty 0.000
+30 loss -1.325 gnorm 22.703 205s
+35 loss -1.168 gnorm 19.535 237s
+  weave: largest |corr| 0.190, penalty 0.299
+40 loss -0.805 gnorm 32.256 269s
+45 loss -0.667 gnorm 22.632 301s
+  weave: largest |corr| 0.144, penalty 0.096
+50 loss -0.959 gnorm 22.854 331s
+55 loss -1.105 gnorm 22.710 359s
+  weave: largest |corr| 0.120, penalty 0.012
+60 loss -1.779 gnorm 22.127 391s
+65 loss -0.841 gnorm 41.984 421s
+  weave: largest |corr| 0.156, penalty 0.094
+70 loss -1.206 gnorm 38.925 446s
