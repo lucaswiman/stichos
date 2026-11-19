@@ -7,7 +7,7 @@ the i5 loss), the current scorer, and V (the hardened scorer of the earlier loss
 import sys, os, json, glob, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw")
 import pages, holdout as Ho
-R = pages.R; A2 = f"{R}/outputs/scorer_loss/A2"; dev = torch.device("cuda"); ST = [0, 10, 25, 50, 100]
+R = pages.R; A2 = f"{R}/outputs/scorer_loss/A2" + ("_" + os.environ["A2_REGION"] if os.environ.get("A2_REGION") else ""); dev = torch.device("cuda"); ST = [0, 10, 25, 50, 100]
 FR = {"HOLD": [(y, x) for y in range(0, 2049, 512) for x in (1536, 2048)], "ADAPT": [(y, x) for y in range(0, 2049, 512) for x in (0, 512)]}
 SEL = {"Idea 5 (letter backbone)": Ho.idea5_fn("idea5_linear"), "Idea 5 control, ImageNet backbone": Ho.idea5_fn("idea5_linear_imagenet"), "Idea 5 control, untrained backbone": Ho.idea5_fn("idea5_linear_random"), "current scorer": Ho.arm_fn("R192")}
 def frames(P, half):

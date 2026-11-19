@@ -372,3 +372,20 @@ it picks the step with the highest value if that beats step 0. Outcome: label-AP
 - My earlier statement that V would have rejected the Idea 5 checkpoints was based on V on the adapted half; on untouched
   frames V picks reasonable steps for them.
 - Selection and outcome use the same untouched half (selection without labels, outcome with labels); a third split would be cleaner.
+
+**Swapped halves on the first Scroll 1 region (2026-11-18): the gain is tied to the right half, not to "untouched".**
+`a2_adapt.py --side right`, `a2_swap.sh`. Idea 5 gradient + coarse agreement, adapting on the right half instead of the left.
+Start: left half AP 0.726, right half 0.652. Label AP at step 100, four seeds:
+
+| Adapted on | Left half | Right half |
+|---|---|---|
+| Left (original runs) | 0.757, 0.744, 0.726, 0.756 | 0.679, 0.735, 0.680, 0.777 |
+| Right (swapped runs) | 0.717, 0.736, 0.692, 0.728 | 0.694, 0.710, 0.705, 0.749 |
+
+- The right half improves in all eight runs (mean +0.064) whether or not the adaptation trained there; the left half is flat
+  (mean +0.006). With 35,073 global parameters, which half the gradient sees matters little; which half is scored matters.
+- So "+0.07 on the untouched half" does not replicate when the untouched half is the left one (-0.008). The gain over the
+  whole region is about +0.03 to +0.04. Labels are a handful of letter patches per half.
+- Pseudo-labels, swapped (2 seeds): left 0.699, 0.718; right 0.661, 0.683.
+- Follow-up: a second, non-overlapping Scroll 1 region (y0=18432, x0=12288; `r2_make.py`, `r2_run.sh`, results in
+  `outputs/scorer_loss/A2_r2/`) and three other scrolls (`a3_*.py`, agent).

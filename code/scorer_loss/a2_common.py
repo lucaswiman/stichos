@@ -4,6 +4,9 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/llm_labels"); sys
 from d3_common import *
 import teacher_model
 PILOT = f"{OUT}/pilot"; A2 = f"{OUT}/A2"; HALF = 1536; FWD = list(range(16)) + [15]
+import os
+REG = os.environ.get("A2_REGION", "")       # e.g. A2_REGION=r2: a second Scroll 1 region (data in pilot_r2/, results in A2_r2/); see r2_make.py
+if REG: PILOT = f"{OUT}/pilot_{REG}"; A2 = f"{OUT}/A2_{REG}"
 
 def shuf64(x, seed=1):   # in-plane shuffle of 64 px blocks (as p4_adapt.shuf)
     h, w = x.shape[:2]; b = x.reshape(h // 64, 64, w // 64, 64, *x.shape[2:]).swapaxes(1, 2); s = b.shape; b = b.reshape(s[0] * s[1], *s[2:])
@@ -11,8 +14,10 @@ def shuf64(x, seed=1):   # in-plane shuffle of 64 px blocks (as p4_adapt.shuf)
 
 def load_data(null=False):
     ct = np.load(f"{PILOT}/s1_ds4_16pl.npy", mmap_mode="r"); L = np.load(f"{PILOT}/s1_ds4_lab.npz"); ink, sup = L["ink"], L["sup"]
-    canon = cv2.resize(cv2.imread(f"{R}/outputs/pred_20230702185753_big_y3584_x14336_12288.png", 0), (3072, 3072), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-    pub = np.load(f"{PILOT}/p3_map_villa9_fwd.npy").astype(np.float32)
+    if REG: canon = np.load(f"{PILOT}/canon.npy").astype(np.float32); pub = np.load(f"{PILOT}/pub.npy").astype(np.float32)
+    else:
+        canon = cv2.resize(cv2.imread(f"{R}/outputs/pred_20230702185753_big_y3584_x14336_12288.png", 0), (3072, 3072), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        pub = np.load(f"{PILOT}/p3_map_villa9_fwd.npy").astype(np.float32)
     return np.ascontiguousarray(ct), ink, sup, canon, pub
 
 def to_vol(ct):   # (h,w,16) uint8 -> [17,h+256,w+256] uint8 on GPU, 128 px reflect pad
