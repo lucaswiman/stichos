@@ -1,0 +1,18 @@
+{
+ "r1": {
+  "split": "test",
+  "auroc": 0.6721190327770923,
+  "agree_weak": 0.4233931587371574,
+  "agree_weak_blurred": 0.4959933834399568,
+  "agree_refined": 0.4270177300506971,
+  "n_tiles": 36
+ },
+ "r2": {
+  "split": "test",
+  "auroc": 0.7169125018535003,
+  "agree_weak": 0.3447358000173414,
+  "agree_weak_blurred": 0.4110453695851325,
+  "agree_refined": 0.3721345263357809,
+  "n_tiles": 36
+ }
+}

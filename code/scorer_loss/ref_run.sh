@@ -6,7 +6,7 @@
 cd /home/lucaswiman/personal/scrollprize; P=".venv/bin/python -I"; S=outputs/scorer_loss; T=$1; N=$2; shift 2
 for reg in "$@"; do
   if [ $reg = r1 ]; then unset A2_REGION; A=$S/A2; else export A2_REGION=$reg; A=$S/A2_$reg; fi; args=""
-  for loss in pplp pplf; do arm=${loss}_s0_$N
+  for loss in ${LOSSES:-pplp pplf}; do arm=${loss}_s0_$N
     [ -f $A/$arm/step100.pt ] || $P code/scorer_loss/a2_adapt.py --loss $loss --seed 0 --cleaner $T --tag _$N > $A/train_$arm.txt 2>&1
     [ -f $A/$arm/step100.pt ] && args="$args ref_${loss}_$N=$A/$arm/step100.pt"
   done

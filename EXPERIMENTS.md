@@ -1014,8 +1014,29 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   the noise it is below chance (r3 0.39), and with noise taken from the test regions themselves 0.48 / 0.44. Cause: real ink inside the
   borrowed noise is labelled "not ink", and the network learns to reject it. Measured on the way: real ink raises the weak map from 0.35 to
   0.46-0.50 and its spread from 0.14 to 0.16-0.18 (so roughly x1.2 on the texture plus 0.06), not a clean additive stroke.
-- **Running.** (a) Planted handwriting, four fixes (`planted2.sh`): multiplicative planting; plus tile-shuffled noise; plus a PU loss; plus,
-  as a diagnostic, real ink left out of the loss. (b) LetterSeg (`code/letters_truth/letterseg.py`, after the user asked for a model that
+- **Why planting failed, and versions 2-4** (`planted.py` options, `planted2.sh`, `planted3.sh`, `planted4.sh`; regions 1 / 2, stroke AUROC
+  with 8 views; blur 0.70 / 0.71, real-pairs refiner 0.80 / 0.83).
+  - Looking at a real crop beside a planted one (`real_vs_planted.png` in the session scratchpad): real letters are plainly visible in the
+    weak map's rank picture, planted ones were not. The weak model answers the core of a thick stroke strongly and its edge hardly at all:
+    the map rises by 0.05 at the edge of a stroke plus about 0.03 per pixel of depth inside it (192 px/cm scale), to +0.24-0.27 at depth 7
+    in regions 1, 2, 4 and about half that in region 7.
+  - Version 2, multiplicative planting (texture x 1.1-1.45 plus 0-0.12): worse, 0.42-0.61 at step 600 in all four variants. Stopped.
+  - Version 3, the measured depth profile (x 0.4-1.2):
+
+    | Variant (1,500 steps) | Region 1 | Region 2 | Ink labels (>= 0.6) that are real |
+    |---|---|---|---|
+    | depth profile | 0.61 | 0.67 | 53% / 56% |
+    | + noise tiles shuffled | 0.62 | 0.67 | 48% / 43% |
+    | + PU loss (12% of the noise assumed ink) | 0.60 | 0.66 | 51% / 56% |
+    | + real ink in the noise left out of the loss (diagnostic, uses the standard map) | 0.71 | 0.80 | 54% / 59% |
+
+    All variants are best around step 300 (plain: 0.64 / 0.72) and decline afterwards.
+  - Version 4, cross-fitted cleanup without labels: model A (noise r3-r5) marks suspected ink in r6, r8, r9 and model B the reverse; a third
+    model uses all six with the suspected ink left out of the loss. 0.67 / 0.72 (threshold 0.3) and 0.66 / 0.72 (0.5); refined-map agreement
+    0.42-0.43 / 0.37-0.41 (weak map 0.42 / 0.34; blurred weak map 0.50 / 0.41). Ink labels 41-51% real.
+  - Reading: the label-free prior now matches a blur but not the model trained on real pairs; both the ink imitation and the unlabelled
+    real ink in the noise still cost. Its ink labels are about as often right as plain pseudo-labels (47-58%), which did not help.
+- **Running.** (a) Ink-model adaptation on the version-4 labels (`ref_run.sh ... plantedx`). (b) LetterSeg (`code/letters_truth/letterseg.py`, after the user asked for a model that
   outputs the ink pixels together with the letter, and pointed out that 128 px crops presuppose segmentation): a whole-frame U-Net with
   three outputs (ink pixels, letter class per place, letter centres), trained on HomerComp pages planted into weak-map noise at strengths
   0.08-1.5; evaluation `letterseg_eval.py` (also names its detections with the single-letter classifier); its traced pixels can be fed to
