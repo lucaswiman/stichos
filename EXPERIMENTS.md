@@ -1183,3 +1183,32 @@ having some. Scroll 1 as the unseen scroll: removing any one other scroll lowers
   precision and lower recall, gave +0.06 to +0.15 on regions 1, 2, 7.
 - So pixel precision of the labels does not predict the gain. A guess, not tested: this tracer mostly sharpens what the weak map
   already shows, like plain pseudo-labels, whereas LetterSeg's choice of which blobs to keep carries outside knowledge of letter shapes.
+
+**Tracing route on three more regions: it does not generalise (2026-11-19).** LetterSeg fold B (`foldB`, noise from regions 1, 2, 5, 7, 8, 9;
+reading on the standard map with every region cross-fitted: finds 146, names 97, or 98 with the classifier naming). `foldb_run.sh foldB r3|r4|r6`.
+Change in agreement on the untouched half:
+
+| Region | Share of LetterSeg's traced ink that is real | Static round, seeds 0 / 1 / 2 | Refreshed traces | Plain pseudo-labels | 3 traced letters |
+|---|---|---|---|---|---|
+| 1 | 60% | +0.03 / +0.06 / +0.08 | +0.19 | -0.02 | +0.14 |
+| 2 | 61% | +0.06 / +0.11 / +0.12 | +0.07 | -0.04 | +0.10 |
+| 7 | 43% | +0.08 / +0.09 / +0.10 | +0.09 | | +0.23 |
+| 4 | 24% | +0.02 / +0.12 / -0.00 | +0.08 | -0.04 | +0.25 |
+| 6 | 34% | -0.01 / -0.04 / +0.04 | +0.00 | -0.03 | +0.15 |
+| 3 | 17% | -0.20 / -0.19 / -0.13 | -0.25 | -0.13 | +0.11 |
+
+- It helps in the three regions where the weak map already carries enough text for the traces to be mostly right, does nothing in two,
+  and in region 3 is as harmful as plain pseudo-labels. Regions 3, 4 and 6 are line starts with a wide blank margin (ink on 10-14% of the
+  surface, against 19-24% in regions 1, 2, 7); there the weak map's strongest marks are not ink and LetterSeg confirms them
+  (stroke AUROC 0.47 / 0.58 / 0.54).
+- **Could a label-free rating have gated the updates?** For the 12 updates (6 regions x static / refreshed) the change in each rating
+  against the true change: LetterSeg centre strength rises in every helpful update and falls in region 3's static run, but rises by 0.004
+  in region 3's refreshed run; with a margin of 0.02 it accepts regions 1, 2, 7 and rejects 3, 4, 6, giving +0.06 on average with no
+  harmful update. The current scorer behaves similarly (wrong on region 3 refreshed). Idea 5 and shape similarity each get three or four
+  of the twelve wrong. This rule was chosen after seeing the twelve results, so it needs fresh regions before it counts.
+- **Classifier with AL-PUB** (`K_cc_alpub`, crops as supplied): held-out HomerComp letters 0.595 (run F: 0.602, second seed 0.588);
+  verified Scroll 1 letters, told where: 101 of 161 (F: 113 and 107 on two seeds). No gain. AL-PUB crops are fixed 70 px squares around
+  a clicked point, so the letter fills 33 to over 70 px of them (10th to 90th percentile); `prep_alpub2.py` re-cuts 201,902 crops with
+  the letter normalised to the standard size (`K2_cc_alpubnorm`, training).
+- Correction: the earlier comparison of our 58-63% with published 81-89% was not like for like. Ours is measured on held-out manuscripts
+  after the letters are converted to ink-map style (thresholded and thickened); the published numbers are on the photographs.
