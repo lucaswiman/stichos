@@ -528,3 +528,26 @@ Label AP of the untouched half / held-out frames, by blur sigma (px at 9.6 um):
   labels +0.05. Other scrolls: Idea 5 + coarse agreement +0.05 (two best seeds), pseudo-labels +0.08, +0.04.
 - Consequence: label AP rewards smoothness below stroke scale, so every comparison of maps should be made at matched
   smoothing, and a 0.3 mm blur is a free improvement to any weak map.
+
+**Weave follow-up: fibre-scale periods only (2026-11-18, user point that fibres are much finer than strokes).**
+`code/scoring_eval/hw/weave/fibre_band.py`. Region 1 maps; share of each map's total variance at periods of 40-67 um, and how
+much of that band's power is axis-aligned excess (+-5 degrees):
+
+| Map | Variance at 40-67 um | Axis-aligned excess within that band |
+|---|---|---|
+| CT plane | 6.6% | 0.21 |
+| Standard model | 0.001% | 0.11 |
+| Weak model, before | 0.52% | 0.06 |
+| After real labels | 0.33% | 0.05 |
+| After pseudo-labels | 0.19% | 0.07 |
+| After Idea 5 gradient (good seed) / + coarse agreement | 0.54% / 0.58% | 0.06 / 0.07 |
+| Collapsed seed | 0.55% | 0.10 |
+| Entropy loss (collapsed) | 0.04% | 0.10 |
+
+- The user is right that scale separates them: the standard model has essentially no structure at fibre scale, the weak
+  models have several hundred times more. The agent's index failed because it measured what FRACTION of fine power is
+  axis-aligned, not how MUCH fine power there is; the standard map's vanishing residue happens to be axis-aligned.
+- Within the fibre band only 5-10% of a weak map's power is oriented like the weave; the rest is isotropic speckle.
+- The amount is not a sufficient quality signal (the entropy-collapsed map has little fine-scale power and is useless), and
+  it is under 1% of the map's variance, which is why removing it does not move label AP.
+- Real labels and pseudo-labels both reduce fibre-scale structure; the Idea 5 gradient does not.
