@@ -33,7 +33,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
+ap.add_argument("--labfile", default=""); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_p{a.place}" if a.place != "oracle" else "") + (f"_l{a.lab}" if a.lab != "trace" else "") + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -50,6 +50,8 @@ if a.nlet:
             if all(abs(y - yy) >= B or abs(x - xx) >= B for yy, xx in chosen): chosen.append((y, x))
             if len(chosen) == a.nlet: break
         sup = np.zeros_like(ink); [sup.__setitem__((slice(y, y + B), slice(x, x + B)), conf[y:y + B, x:x + B]) for y, x in chosen]; print("simulated labels:", len(chosen), "boxes at", chosen, "labelled share of the half %.4f" % sup.mean(), flush=True)
+if a.labfile:   # precomputed labels for the whole region (uint8: 0 unlabelled, 1 background, 2 ink), e.g. the pixels a handwriting model traced; use with --loss oracle
+    lab_ = np.load(a.labfile)[:, SL]; ink = lab_ == 2; sup = lab_ > 0; print("labels from", a.labfile, "| labelled share of the half %.4f, ink share of labels %.3f" % (sup.mean(), ink[sup].mean()), flush=True)
 if a.null: ct, ink, sup = shuf64(ct), shuf64(ink), shuf64(sup)
 v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("trainable", sum(p.numel() for p in train_p), flush=True)
 # source (step-0) map of ADAPT, computed once with the source weights (same for null arm on its own shuffled input)

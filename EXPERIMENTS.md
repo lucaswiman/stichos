@@ -995,5 +995,28 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   of five regions and tested on the sixth: 110-111 of 161, against 111 without it. No gain from 130 letters of the same hand.
 - **Ceiling, second split** (test regions 4 and 7): stroke AUROC 0.78-0.83; agreement 0.27 -> 0.41-0.46 and 0.30 -> 0.45-0.48
   (blurred weak map 0.31 / 0.36). Same picture as regions 1 and 2; starting weights again make no difference.
-- **Running.** Planted handwriting (`planted.py`: HomerComp handwriting added faintly to the weak map's own noise, no labels);
-  ink-model adaptation on the refiner's pseudo-labels (`ref_run.sh`).
+- **A cleaned map as training labels works** (`ref_run.sh`, `a2_adapt.py --loss pplp --cleaner ceil_letter_r1-r2_s0`). The ink model is adapted
+  on the left half using labels taken from the real-pairs refiner's output on the weak map (ink where >= 0.6, background where <= 0.1; those
+  ink labels are 69-75% real, against 47-58% for plain pseudo-labels). Change in agreement on the untouched half:
+
+  | Labels for the adaptation | Region 1 | Region 2 |
+  |---|---|---|
+  | Refiner's cleaned map (no labels from this region) | +0.187 | +0.212 |
+  | Weak map's own pseudo-labels filtered by the refiner (`pplf`) | +0.065 | +0.141 |
+  | Plain pseudo-labels | -0.020 | -0.040 |
+  | 10 traced letters / the whole half traced (from the standard map) | +0.200 / +0.195 | +0.211 / +0.243 |
+
+  So a map-only prior that is good enough (stroke AUROC about 0.8) trains the ink model as well as ten traced letters. This refiner
+  learned from the standard map of seven other regions; the open question is a label-free one.
+- **Planted handwriting, first version: fails** (`planted.py`, `outputs/scorer_loss/planted/`). HomerComp strokes added at strength 0.10-0.28
+  to crops of the weak map (noise from the seven other regions; no labels). Stroke AUROC on regions 1 / 2: 0.58 / 0.66 after 1,500 steps
+  (0.71 / 0.71 after 30 steps; blur 0.70 / 0.71); refined-map agreement 0.38 / 0.39 (weak map 0.42 / 0.34). On the regions that supplied
+  the noise it is below chance (r3 0.39), and with noise taken from the test regions themselves 0.48 / 0.44. Cause: real ink inside the
+  borrowed noise is labelled "not ink", and the network learns to reject it. Measured on the way: real ink raises the weak map from 0.35 to
+  0.46-0.50 and its spread from 0.14 to 0.16-0.18 (so roughly x1.2 on the texture plus 0.06), not a clean additive stroke.
+- **Running.** (a) Planted handwriting, four fixes (`planted2.sh`): multiplicative planting; plus tile-shuffled noise; plus a PU loss; plus,
+  as a diagnostic, real ink left out of the loss. (b) LetterSeg (`code/letters_truth/letterseg.py`, after the user asked for a model that
+  outputs the ink pixels together with the letter, and pointed out that 128 px crops presuppose segmentation): a whole-frame U-Net with
+  three outputs (ink pixels, letter class per place, letter centres), trained on HomerComp pages planted into weak-map noise at strengths
+  0.08-1.5; evaluation `letterseg_eval.py` (also names its detections with the single-letter classifier); its traced pixels can be fed to
+  the adaptation with `a2_adapt.py --loss oracle --labfile` (`lab_run.sh`).
