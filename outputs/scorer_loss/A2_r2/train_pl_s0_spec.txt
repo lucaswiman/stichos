@@ -4,3 +4,24 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   log.append(dict(step=step, loss=float(loss.detach()), gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
 1 loss -0.798 gnorm 13.741 4s
 2 loss -0.944 gnorm 6.249 8s
+5 loss -1.239 gnorm 10.342 19s
+10 loss -0.930 gnorm 8.469 38s
+15 loss -0.890 gnorm 9.512 57s
+20 loss -1.206 gnorm 3.737 76s
+25 loss -1.082 gnorm 5.646 95s
+30 loss -1.363 gnorm 4.427 114s
+35 loss -1.243 gnorm 11.742 133s
+40 loss -0.964 gnorm 5.888 152s
+45 loss -1.149 gnorm 10.123 171s
+50 loss -1.320 gnorm 6.913 190s
+55 loss -1.428 gnorm 5.673 206s
+60 loss -1.344 gnorm 4.109 225s
+65 loss -1.480 gnorm 10.878 244s
+70 loss -1.335 gnorm 8.072 263s
+75 loss -1.426 gnorm 2.900 281s
+80 loss -1.455 gnorm 3.370 300s
+85 loss -1.393 gnorm 5.268 319s
+90 loss -1.495 gnorm 5.465 337s
+95 loss -1.363 gnorm 4.633 356s
+100 loss -1.258 gnorm 6.442 374s
+peak GB 6.535888671875 skipped 0

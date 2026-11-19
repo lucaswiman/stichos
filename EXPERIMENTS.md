@@ -490,3 +490,41 @@ Options added to `a2_adapt.py` / `a3_adapt.py`: `--spec` (spectral term: fine-ba
 Scroll 1 regions and the three other scrolls: pseudo-labels + spectral; Idea 5 + coarse agreement + spectral;
 pseudo-labels + 0.3 x Idea 5; spectral + coarse agreement only.
 A separate agent is investigating the papyrus weave with Fourier analysis (`code/scoring_eval/hw/weave/`).
+
+**Papyrus weave via Fourier analysis (2026-11-18, user question; agent run).** `code/scoring_eval/hw/weave/`,
+`outputs/scoring_eval/HW/weave/RESULTS.md` (figures `spectra_all.png`, `spectra_profiles.png`, `crops_r1.png`).
+- **Detectable in the CT, clearly.** Two fibre axes about 90 degrees apart, tilted 0.5-2.5 degrees from the image axes
+  (region 1: 1.5 and 92.5 degrees; region 2: 0.5 and 94.5). Horizontal fibres dominate (axis ridge 4-6x the off-axis level,
+  vertical 2.3-2.8x). No single pitch: the ridge is broad, strongest at 15-25 cycles/mm (40-65 um period).
+- **Present in the ink maps, weakly.** Same axes, 1.5-3x contrast. No fibre-by-fibre correspondence between CT and map could
+  be shown (coherence at the noise floor, but so is CT plane vs CT plane, so that test has no power).
+- **Weave index** W = share of power at 6-25 cycles/mm that is axis-aligned excess over the off-axis level (0 for isotropic
+  texture, 0.16 for the CT). As a quality signal it mostly separates collapsed from healthy maps: Spearman(-W, AP) +0.62 on
+  the 53 adaptation checkpoints (+0.41 among healthy ones), +0.82 along the training ladder, -0.08 across the other-scroll
+  settings sweep. The standard Scroll 1 model has the HIGHEST W of any healthy map (0.10 vs 0.05 for the weak model): the
+  fine-scale power left in a good map is the straight edges of letter strokes, which the index cannot tell from fibres.
+- **Filtering the weave out does not help.** A notch that brings W to zero changes label AP by at most +0.002, never
+  more than an energy-matched blur, because the weave holds only 0.03-0.9% of a map's variance.
+- **Differentiable version** `weave_torch.py::weave_energy` exists and matches the numpy index. Not used as a penalty:
+  it would punish letter strokes.
+- Other findings: model maps carry stride-lattice artefacts at Nyquist (16x off-axis, 128x in a collapsed map); the
+  no-stride setting and input rescaling move that lattice into the band.
+
+**Blur control (2026-11-18).** `code/scorer_loss/blur_control.py`, table `outputs/scorer_loss/blur_control.md`.
+The weave study showed that a plain Gaussian blur raises a weak map's label AP far more than removing weave does.
+Label AP of the untouched half / held-out frames, by blur sigma (px at 9.6 um):
+
+| Map | No blur | sigma 8 | sigma 16 | sigma 32 (0.3 mm) |
+|---|---|---|---|---|
+| Scroll 1 region 1, weak model | 0.652 | 0.674 | 0.705 | 0.750 |
+| Scroll 1 region 2, weak model | 0.612 | 0.637 | 0.664 | 0.683 |
+| Other scrolls, public model | 0.606 | 0.614 | 0.624 | 0.625 |
+
+- Blurring by 0.3 mm (under half a stroke width) is worth +0.10 and +0.07 on the Scroll 1 weak maps and +0.02 on other
+  scrolls, with no training. That is as large as the best adaptation gains.
+- The adaptation gains are not just smoothing: they survive when both the starting and the adapted map get their best
+  blur. Region 1, Idea 5 + coarse agreement: +0.02, +0.09, +0.05, +0.10 (unblurred: +0.03, +0.08, +0.03, +0.13); real
+  labels +0.15. Region 2: -0.04, -0.00, -0.00, +0.01; pseudo-labels +0.02, +0.03 (unblurred they lose 0.02-0.03); real
+  labels +0.05. Other scrolls: Idea 5 + coarse agreement +0.05 (two best seeds), pseudo-labels +0.08, +0.04.
+- Consequence: label AP rewards smoothness below stroke scale, so every comparison of maps should be made at matched
+  smoothing, and a 0.3 mm blur is a free improvement to any weak map.

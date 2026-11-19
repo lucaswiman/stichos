@@ -1,2 +1,17 @@
 1 loss -0.473 gnorm 28.937 6s
 2 loss -1.045 gnorm 6.499 9s
+5 loss -0.772 gnorm 22.541 21s
+10 loss -0.791 gnorm 41.415 39s
+/home/lucaswiman/personal/scrollprize/code/scoring_eval/e6_infer.py:36: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  dev = "cuda"; v = torch.from_numpy(reg).to(dev).permute(2, 0, 1).float()  # (16,H,W)
+15 loss -1.238 gnorm 3.711 220s
+20 loss -1.401 gnorm 7.528 239s
+25 loss -1.501 gnorm 7.997 257s
+30 loss -0.845 gnorm 14.498 411s
+35 loss -1.307 gnorm 16.050 428s
+40 loss -1.607 gnorm 4.754 446s
+45 loss -1.372 gnorm 5.286 464s
+50 loss -1.441 gnorm 6.708 482s
+55 loss -0.858 gnorm 24.942 643s
+60 loss -1.312 gnorm 24.480 661s
+65 loss -1.428 gnorm 14.363 680s
