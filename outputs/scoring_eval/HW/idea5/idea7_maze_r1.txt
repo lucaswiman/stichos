@@ -1,3 +1,5 @@
 idea7_maze_r1 A2 weave-copying checkpoints used: 42
 idea7_maze_r1 maze frames 1050
 idea7_maze_r1 head 0 step 0 window 0.741 ladder 1.182 maze 0.609 4s
+idea7_maze_r1 head 0 step 500 window 0.348 ladder 0.674 maze 0.344 631s
+idea7_maze_r1 head 0 step 1000 window 0.406 ladder 0.718 maze 0.315 1301s

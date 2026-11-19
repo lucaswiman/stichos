@@ -6,6 +6,7 @@ def filt_plane(x, kind, tilt, pitch=9.6):
     x = x.astype(np.float32)
     if kind == "none": return x
     if kind.startswith("low"): return cv2.GaussianBlur(x, (0, 0), float(kind[3:]), borderType=cv2.BORDER_REFLECT)
+    if kind.startswith("high"): return x - cv2.GaussianBlur(x, (0, 0), float(kind[4:]), borderType=cv2.BORDER_REFLECT) + float(x.mean())   # remove everything coarser than about 6 sigma (the weave lattice at stroke scale); keep fine structure
     if kind == "ridge": g = NT.ring_gain(x, pitch, tilt=tilt)[0]; return NT.apply_notch(x, pitch, g, tilt=tilt)[0]
     nr = 512; f_mm = np.arange(nr) / 512 * 1000 / pitch; g = 1 - np.clip((f_mm - 4) / 2.0, 0, 1)
     return NT.apply_notch(x, pitch, g, tilt=tilt + (45.0 if kind == "ridge45" else 0.0))[0]

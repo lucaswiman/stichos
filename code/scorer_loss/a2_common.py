@@ -7,6 +7,8 @@ PILOT = f"{OUT}/pilot"; A2 = f"{OUT}/A2"; HALF = 1536; FWD = list(range(16)) + [
 import os
 REG = os.environ.get("A2_REGION", "")       # e.g. A2_REGION=r2: a second Scroll 1 region (data in pilot_r2/, results in A2_r2/); see r2_make.py
 if REG: PILOT = f"{OUT}/pilot_{REG}"; A2 = f"{OUT}/A2_{REG}"
+CTF = os.environ.get("A2_CTF", "")       # e.g. A2_CTF=high8: every run reads CT with everything coarser than ~0.08 mm removed (ct_prefilter_lib); results in A2[_r2]_high8/
+if CTF: A2 = A2 + "_" + CTF
 
 def shuf64(x, seed=1):   # in-plane shuffle of 64 px blocks (as p4_adapt.shuf)
     h, w = x.shape[:2]; b = x.reshape(h // 64, 64, w // 64, 64, *x.shape[2:]).swapaxes(1, 2); s = b.shape; b = b.reshape(s[0] * s[1], *s[2:])
@@ -14,6 +16,11 @@ def shuf64(x, seed=1):   # in-plane shuffle of 64 px blocks (as p4_adapt.shuf)
 
 def load_data(null=False):
     ct = np.load(f"{PILOT}/s1_ds4_16pl.npy", mmap_mode="r"); L = np.load(f"{PILOT}/s1_ds4_lab.npz"); ink, sup = L["ink"], L["sup"]
+    if CTF:
+        fp = f"{PILOT}/s1_ds4_16pl_{CTF}.npy"
+        if not os.path.exists(fp):
+            import ct_prefilter_lib as PF; np.save(fp + ".tmp.npy", PF.filt_ct(np.ascontiguousarray(ct), CTF)); os.replace(fp + ".tmp.npy", fp)
+        ct = np.load(fp, mmap_mode="r")
     if REG: canon = np.load(f"{PILOT}/canon.npy").astype(np.float32); pub = np.load(f"{PILOT}/pub.npy").astype(np.float32)
     else:
         canon = cv2.resize(cv2.imread(f"{R}/outputs/pred_20230702185753_big_y3584_x14336_12288.png", 0), (3072, 3072), interpolation=cv2.INTER_AREA).astype(np.float32) / 255

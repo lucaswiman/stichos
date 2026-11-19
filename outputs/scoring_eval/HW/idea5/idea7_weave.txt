@@ -1,0 +1,5 @@
+weave bank built (576, 192, 192)
+idea7_weave weave frames (576, 192, 192)
+idea7_weave head 0 step 0 window 0.741 ladder 1.182 weave-alone 0.559 mixed 1.380 3s
+idea7_weave head 0 step 250 window 0.328 ladder 0.551 weave-alone 0.110 mixed 0.581 201s
+idea7_weave head 0 step 500 window 0.364 ladder 1.217 weave-alone 0.114 mixed 0.579 440s

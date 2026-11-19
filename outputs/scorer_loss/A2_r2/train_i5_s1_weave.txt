@@ -1,0 +1,27 @@
+trainable 35073
+  weave: largest |corr| 0.096, penalty 0.000
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/a2_adapt.py:195: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(step=step, loss=tot, gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
+1 loss +0.861 gnorm 39.907 7s
+  weave: largest |corr| 0.165, penalty 0.037
+2 loss -0.325 gnorm 40.463 13s
+  weave: largest |corr| 0.154, penalty 0.152
+5 loss -0.611 gnorm 45.572 33s
+  weave: largest |corr| 0.099, penalty 0.000
+10 loss -0.428 gnorm 29.433 66s
+15 loss -1.433 gnorm 19.507 98s
+  weave: largest |corr| 0.089, penalty 0.000
+20 loss -0.839 gnorm 22.878 131s
+25 loss +0.629 gnorm 80.190 163s
+  weave: largest |corr| 0.195, penalty 0.117
+30 loss -0.528 gnorm 26.496 195s
+35 loss -0.892 gnorm 27.742 228s
+  weave: largest |corr| 0.223, penalty 0.010
+40 loss -1.293 gnorm 31.221 260s
+45 loss -1.586 gnorm 30.625 293s
+  weave: largest |corr| 0.029, penalty 0.000
+50 loss -0.547 gnorm 20.191 326s
+55 loss -1.628 gnorm 26.878 357s
+  weave: largest |corr| 0.174, penalty 0.281
+60 loss -0.513 gnorm 98.132 387s

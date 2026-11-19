@@ -739,3 +739,38 @@ Picture `docs/figures/a2_maze_collapse.jpg`; `code/scoring_eval/hw/dense_holdout
   +0.70. Steps picked by Idea 5 lose more than 0.01 AP in 7 of 22 runs, with the weave term in 3 of 22. The index catches the
   collapses driven by the handwriting gradient (0.21-0.36 against 0.095 at the start) but not the damage done by the total
   variation and spectral penalties (index 0.07-0.14 at -0.15 to -0.20 AP): it detects weave-copying, not every failure.
+
+**The earlier fibre filter removed the wrong scale; removing the coarse lattice instead (2026-11-18, after the user pointed out
+the contradiction between "removing the weave did not help" and "the model reads the weave as strokes").**
+`code/scorer_loss/ct_highpass.py` -> `outputs/scorer_loss/ct_highpass_r{1,2}.md`.
+- **Where the weave is.** CT variance by period (region 1 / region 2): 0.04-0.1 mm 6% / 7%; 0.1-0.3 mm 17% / 18%; 0.3-1.5 mm
+  42% / 52%; in each band 56-66% of the power lies within 10 degrees of the fibre axes (22% = no preference). The filter of
+  the earlier CT experiments acted below about 0.2 mm and removed 1-2% of the variance; the 12 weave images used to detect
+  the collapse correlate 1.000 before and after it (0.997 with fibres removed entirely). So those experiments, including
+  "training on fibre-filtered CT: no benefit", say nothing about the stroke-scale lattice that the collapsed model draws
+  (dominant period of collapsed maps 1.0-1.5 mm). They were also judged on label AP (a few letters).
+- A directional notch cannot be used at 0.3-1.5 mm: strokes share that scale and those axes. Tried instead: subtract a blurred
+  copy of each plane (keep fine structure, remove coarse brightness). Inference only; agreement with the standard map:
+
+| Weights | CT unfiltered | coarser than ~0.3 mm removed | ~0.15 mm | ~0.08 mm |
+|---|---|---|---|---|
+| Starting model, region 1 | 0.423 | 0.432 | 0.438 | 0.452 |
+| Starting model, region 2 | 0.345 | 0.334 | 0.356 | 0.387 |
+| Real labels (region 1 weights), region 1 | 0.583 | 0.546 | 0.532 | 0.512 |
+| Real labels (region 1 weights), region 2 | 0.536 | 0.507 | 0.493 | 0.482 |
+| Good Idea 5 run, region 1 | 0.560 | 0.532 | 0.512 | 0.487 |
+| Collapsed runs (3) | 0.01 to 0.06 | | | -0.06 to 0.12 |
+
+- The starting model reads ink at least as well with everything coarser than 0.08 mm removed (+0.03, +0.04): the ink
+  evidence is fine-scale and the lattice is not needed. Weights adapted on unfiltered CT lose 0.05-0.07 (mismatch).
+- The fine texture still carries the lattice (the user's caveat: ink sits on the weave): on filtered input the adapted
+  weights' maps correlate more, not less, with the weave images (0.11 -> 0.36).
+- Running (`hp_run.sh`, `A2_CTF=high8`, results in `A2_high8/`, `A2_r2_high8/`): the Idea 5 gradient on the filtered CT, with
+  and without anchor, four seeds, both regions: does it still collapse into the maze?
+- **Weave penalty** (`--weave 1`; first seed): region 1 +0.075, region 2 collapses anyway (-0.24) into a weave-derived pattern
+  the 12 fixed weave images barely register (index 0.13-0.17). A fixed detector gets worked around.
+- **Adapting on region 2's better half** (`r2_right.sh`): seed 0 collapses without anchor (-0.14) and loses 0.05 with it. The
+  "half the training frames are noise" explanation is therefore incomplete. Frame selection (`--sel 0.33`), region 2,
+  seed 0: +0.02.
+- **Idea 7** (running): the scorer trained on uninked weave from other-scroll CT (`idea7/idea7_weave.py`: weave alone = no
+  text; text + weave below clean text), and on weave-copying maps picked by the index (`idea7/idea7_maze.py`).

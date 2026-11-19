@@ -6,6 +6,8 @@ labels where they exist) and is used here as a reference for all 36 tiles (512 p
 Writes dense.json into every run directory (per step: left, right, tiles) and prints a table by variant. usage: dense_eval.py [--table-only]"""
 import sys, os, json, glob, re, numpy as np, cv2
 S = "/home/lucaswiman/personal/scrollprize/outputs/scorer_loss"; REGS = {"region 1": ("A2", "pilot"), "region 2": ("A2_r2", "pilot_r2")}
+import os as _os
+if _os.environ.get("A2_CTF"): REGS = {k: (a + "_" + _os.environ["A2_CTF"], p) for k, (a, p) in REGS.items()}      # runs on filtered CT (A2_CTF=high8): same reference, separate directories
 def canon(reg): return np.load(f"{S}/{REGS[reg][1]}/canon.npy").astype(np.float32) if reg != "region 1" else cv2.resize(cv2.imread("/home/lucaswiman/personal/scrollprize/outputs/pred_20230702185753_big_y3584_x14336_12288.png", 0), (3072, 3072), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 def tiles(Pb, Cb): return np.array([[np.corrcoef(Pb[y:y + 512, x:x + 512].ravel()[::7], Cb[y:y + 512, x:x + 512].ravel()[::7])[0, 1] for x in range(0, 3072, 512)] for y in range(0, 3072, 512)])
 def measure(P, CB): return {f"s{sg}": tiles(cv2.GaussianBlur(P, (0, 0), sg), CB[sg]) for sg in (10, 30)}
@@ -21,7 +23,7 @@ if "--table-only" not in sys.argv:
             for k in steps:
                 m = measure(np.load(f"{d}/map{k:03d}.npy").astype(np.float32), CB); res[str(k)] = {sg: dict(left=float(t[:, :3].mean()), right=float(t[:, 3:].mean()), tiles=np.round(t, 4).tolist()) for sg, t in m.items()}
             json.dump(res, open(out, "w")); print("dense", reg, r, flush=True)
-VAR = [("real labels (2-3 letters of the left half)", "oracle_s{}"), ("pseudo-labels", "pl_s{}"), ("Idea 5, no anchor", "i5_s{}"), ("Idea 5 + coarse agreement", "i5_s{}_cons"), ("  same, weights averaged over steps 25-100", "i5_s{}_cons_avg"), ("  rerun", "i5_s{}_cons_e"), ("  rerun, moving average of weights", "i5_s{}_cons_e_ema"),
+VAR = [("real labels (2-3 letters of the left half)", "oracle_s{}"), ("pseudo-labels", "pl_s{}"), ("Idea 5, no anchor", "i5_s{}"), ("  moving average of weights", "i5_s{}_ema"), ("Idea 5 + coarse agreement", "i5_s{}_cons"), ("  moving average of weights", "i5_s{}_cons_ema"), ("  same, weights averaged over steps 25-100", "i5_s{}_cons_avg"), ("  rerun", "i5_s{}_cons_e"), ("  rerun, moving average of weights", "i5_s{}_cons_e_ema"),
        ("Idea 5 + cons + fibre-scale penalty", "i5_s{}_consfib"), ("Idea 5 + cons + spectral", "i5_s{}_consspec"), ("pseudo-labels + 0.3 x Idea 5", "pl_s{}_i5w"), ("pseudo-labels + 0.3 x Idea 5 + cons", "pl_s{}_i5wcons"), ("pseudo-labels + spectral", "pl_s{}_spec"), ("pseudo-labels + TV", "pl_s{}_tv"),
        ("Idea 5 + cons, 4 frames per step", "i5_s{}_cons_n4"), ("Idea 5 + cons, learning rate 3e-4", "i5_s{}_cons_lr3"), ("  moving average of weights", "i5_s{}_cons_lr3_ema"), ("Idea 5 + gestalt agreement + cons", "i5_s{}_cons_gest"), ("Idea 5 + cons + turned-copy agreement", "i5_s{}_cons_eqv"),
        ("Idea 5 + cons, same-tiling anchor", "i5_s{}_cons_same"), ("pseudo-labels filtered by the cleaner", "pplf_s{}"), ("Idea 5 + cons + online heads", "i5_s{}_cons_adv"), ("  moving average of weights", "i5_s{}_cons_adv_ema"), ("Idea 5 + online heads, no anchor", "i5_s{}_adv"), ("  moving average of weights", "i5_s{}_adv_ema"),
@@ -44,4 +46,4 @@ for name, pat in VAR:
         if rows: any_ = True; r = np.array(rows); cells += [f"{r[:, 0].mean():+.3f} / {r[:, 1].mean():+.3f} ({r[:, 2].mean():+.3f} / {r[:, 3].mean():+.3f})", ", ".join(f"{(x[0] + x[1]) / 2:+.2f}" for x in rows), f"{np.nanmean(r[:, 4]):+.3f} / {np.nanmean(r[:, 5]):+.3f}"]
         else: cells += ["-", "-", "-"]
     if any_: P_(f"| {name} | " + " | ".join(cells) + " |")
-open(f"{S}/dense_summary.md", "w").write("\n".join(out) + "\n")
+open(f"{S}/dense_summary{'_' + _os.environ['A2_CTF'] if _os.environ.get('A2_CTF') else ''}.md", "w").write("\n".join(out) + "\n")
