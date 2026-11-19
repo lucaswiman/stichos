@@ -1134,3 +1134,20 @@ All 18 paired gains are positive (means +0.014 / +0.044 / +0.051 with two region
 scroll helps an unseen scroll, by 0.01-0.09 label AP. Nine regions beat two only for PHerc 0841, so the amount added matters less than
 having some. Scroll 1 as the unseen scroll: removing any one other scroll lowers its agreement from 0.43 / 0.34 to 0.32-0.39 / 0.24-0.30
 (three seeds each).
+
+**LetterSeg-based scores on the scorer benchmark (2026-11-19).** `code/letters_truth/ls_bench.py`, rows `letterseg_foldA_*` in
+`outputs/scoring_eval/HW/bench_results.json`. No training on any real map or window. "Both" = peak strength minus shape similarity.
+
+| Scorer | Text / no-text AUROC | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled (labels 43) | E6 sweep, knobs | Ladder (L3) | Half-scale (labels 17) |
+|---|---|---|---|---|---|---|---|
+| Idea 5, linear head (trained on the 678 windows) | 0.99 | 0.958 | 0.968, 5/5 | 36 | 0.751, 2/5 | 0.977 | 9 |
+| Current scorer (trained on the windows) | 0.99 | 0.927 | 0.888, 4/5 | 16 | 0.779, 1/5 | 0.909 | 47 |
+| LetterSeg both, frames as stored | 0.958 | 0.953 | 0.944, 4/5 | 23 | 0.788, 2/5 | 0.977 | 18 |
+| LetterSeg shape diversity, as stored | 0.888 | 0.932 | 0.924, 4/5 | 22 | 0.548, 3/5 | 0.955 | 22 |
+| LetterSeg peak strength, as stored | 0.913 | 0.954 | 0.940, 3/5 | 20 | 0.774, 1/5 | 0.795 | 24 |
+| LetterSeg both, mean of 8 orientations | 0.957 | 0.904 | 0.888, 3/5 | 14 | 0.793, 3/5 | 0.955 | 13 |
+
+- With no real training data it is about level with Idea 5 on Scroll 1 maps and the checkpoint ladder, a little behind on the settings
+  sweep, a little ahead on the other-scroll sweep, and has no half-scale preference. It still prefers the scale-0.84 map in half the frames.
+- Averaging over the 8 orientations costs 0.05 on Scroll 1, because LetterSeg was trained on upright text only. For an orientation-free
+  score it would have to be trained on all orientations or run in each and the best kept.
