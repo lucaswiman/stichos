@@ -1036,8 +1036,25 @@ handwriting model? I think you're giving up on the idea of using it to train ink
     0.42-0.43 / 0.37-0.41 (weak map 0.42 / 0.34; blurred weak map 0.50 / 0.41). Ink labels 41-51% real.
   - Reading: the label-free prior now matches a blur but not the model trained on real pairs; both the ink imitation and the unlabelled
     real ink in the noise still cost. Its ink labels are about as often right as plain pseudo-labels (47-58%), which did not help.
-- **Running.** (a) Ink-model adaptation on the version-4 labels (`ref_run.sh ... plantedx`). (b) LetterSeg (`code/letters_truth/letterseg.py`, after the user asked for a model that
-  outputs the ink pixels together with the letter, and pointed out that 128 px crops presuppose segmentation): a whole-frame U-Net with
-  three outputs (ink pixels, letter class per place, letter centres), trained on HomerComp pages planted into weak-map noise at strengths
-  0.08-1.5; evaluation `letterseg_eval.py` (also names its detections with the single-letter classifier); its traced pixels can be fed to
-  the adaptation with `a2_adapt.py --loss oracle --labfile` (`lab_run.sh`).
+- **Label-free labels do train the ink model, modestly** (`ref_run.sh ... plantedx`, labels from the version-4 planted model, one seed).
+  Change on the untouched half: region 1 +0.104, region 2 +0.030 (plain pseudo-labels -0.020 / -0.040; three traced letters +0.143 / +0.095;
+  real-pairs refiner +0.187 / +0.212).
+- **LetterSeg: a whole-frame model that outputs ink pixels and letters** (`code/letters_truth/letterseg.py`; user request 2026-11-19, with
+  the remark that 128 px crops presuppose that letters are already segmented). U-Net on the letter classifier's ResNet-18 with three
+  outputs: ink pixels, letter class per place (1/4 scale), letter centres. Trained 6,000 steps on HomerComp pages (letter boxes and classes
+  known) added at strength 0.08-1.5 to weak-map crops of regions 3-6, 8, 9; no Scroll 1 labels. On held-out manuscripts' pages at full
+  strength: ink Dice 0.96, 43% of letters named. On the 161 verified Scroll 1 letters (`letterseg_eval.py`, `outputs/letterseg/eval_foldA.md`):
+
+  | Map | Told where: classifier / LetterSeg | Unaided, letters found: sliding classifier / LetterSeg | Unaided, found and identified: sliding classifier / LetterSeg / LetterSeg finds + classifier names |
+  |---|---|---|---|
+  | Standard model's map | 111 / 100 | 121 / 145 | 78 / 97 / 96 |
+  | Weak model's map | 44 / 18 | 72 / 73 | 13 / 8 / 11 |
+  | Weak model after 10 simulated letters | 79 / 45 | 93 / 105 | 34 / 42 / 46 |
+
+  Without being given positions it finds 145 of 161 letters on the standard map and names 97, against 78 for the sliding window.
+  Its ink output on the weak map (regions it took no noise from): stroke AUROC 0.66 / 0.74 / 0.65 on regions 1 / 2 / 7; ink labels
+  (>= 0.6) are 60% / 61% / 43% real with recall 0.17 / 0.18 / 0.09. On the regions that supplied its noise it is at or below chance (0.43-0.59),
+  the same contamination as in the planted runs. The "letters" label variant came out identical to the "ink" one.
+- **Running.** (a) Self-training loop, three rounds on regions 1, 2, 7 (`loop_run.sh`: LetterSeg traces ink on the current map, the ink model
+  is adapted on those traces, repeat). (b) LetterSeg version 2 (`LS_GEN=v2`: depth-profile planting for the weak regime, suspected ink in
+  the noise left out of the losses).

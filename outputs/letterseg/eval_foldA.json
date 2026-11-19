@@ -1,0 +1,236 @@
+{
+ "r1|standard map": {
+  "n": 39,
+  "told": 24,
+  "found": 36,
+  "ident": 22,
+  "ident_clf": 25
+ },
+ "r1|weak map": {
+  "n": 39,
+  "told": 4,
+  "found": 25,
+  "ident": 2,
+  "ident_clf": 4,
+  "auroc": 0.6554471493976355,
+  "agree_weak": 0.4233931587371574,
+  "agree_ink": 0.42425722014121264,
+  "agree_blur": 0.4959933834399568,
+  "lab_ink": {
+   "ink_area": 0.07040935092502171,
+   "precision": 0.5998470952614581,
+   "recall": 0.17334150945037358,
+   "bg_area": 0.5492178599039713,
+   "bg_real": 0.12602916804133457
+  },
+  "lab_letters": {
+   "ink_area": 0.07036993238661024,
+   "precision": 0.599627462377314,
+   "recall": 0.17318103140846663,
+   "bg_area": 0.5492178599039713,
+   "bg_real": 0.12602916804133457
+  }
+ },
+ "r1|after 10 letters": {
+  "n": 39,
+  "told": 10,
+  "found": 29,
+  "ident": 11,
+  "ident_clf": 14
+ },
+ "r2|standard map": {
+  "n": 32,
+  "told": 18,
+  "found": 29,
+  "ident": 17,
+  "ident_clf": 19
+ },
+ "r2|weak map": {
+  "n": 32,
+  "told": 7,
+  "found": 21,
+  "ident": 5,
+  "ident_clf": 4,
+  "auroc": 0.7404185071384501,
+  "agree_weak": 0.3447358000173414,
+  "agree_ink": 0.45573351015351155,
+  "agree_blur": 0.4110453695851325,
+  "lab_ink": {
+   "ink_area": 0.057803365919325084,
+   "precision": 0.6059805573225348,
+   "recall": 0.17648541162915976,
+   "bg_area": 0.5523529052734375,
+   "bg_real": 0.08649793886264508
+  },
+  "lab_letters": {
+   "ink_area": 0.05777147081163195,
+   "precision": 0.6057831988261189,
+   "recall": 0.1763305825364529,
+   "bg_area": 0.5523529052734375,
+   "bg_real": 0.08649793886264508
+  }
+ },
+ "r2|after 10 letters": {
+  "n": 32,
+  "told": 11,
+  "found": 22,
+  "ident": 9,
+  "ident_clf": 12
+ },
+ "r3|standard map": {
+  "n": 17,
+  "told": 12,
+  "found": 15,
+  "ident": 12,
+  "ident_clf": 8
+ },
+ "r3|weak map": {
+  "n": 17,
+  "told": 3,
+  "found": 3,
+  "ident": 0,
+  "ident_clf": 0,
+  "auroc": 0.42677264411960797,
+  "agree_weak": 0.3357949513257884,
+  "agree_ink": 0.10430364977892795,
+  "agree_blur": 0.4012666266266147,
+  "lab_ink": {
+   "ink_area": 0.028198136223687068,
+   "precision": 0.14061801278413896,
+   "recall": 0.040169652911441055,
+   "bg_area": 0.34000831180148655,
+   "bg_real": 0.1052603202335136
+  },
+  "lab_letters": {
+   "ink_area": 0.028159459431966145,
+   "precision": 0.13954302228443702,
+   "recall": 0.039807889869453994,
+   "bg_area": 0.34000831180148655,
+   "bg_real": 0.1052603202335136
+  }
+ },
+ "r3|after 10 letters": {
+  "n": 17,
+  "told": 5,
+  "found": 11,
+  "ident": 5,
+  "ident_clf": 7
+ },
+ "r4|standard map": {
+  "n": 18,
+  "told": 14,
+  "found": 17,
+  "ident": 14,
+  "ident_clf": 11
+ },
+ "r4|weak map": {
+  "n": 18,
+  "told": 1,
+  "found": 7,
+  "ident": 0,
+  "ident_clf": 0,
+  "auroc": 0.5151339690318569,
+  "agree_weak": 0.26934923818712825,
+  "agree_ink": 0.18346626668888177,
+  "agree_blur": 0.31475696822379146,
+  "lab_ink": {
+   "ink_area": 0.026868714226616755,
+   "precision": 0.20374263009484747,
+   "recall": 0.05684363873227969,
+   "bg_area": 0.45123587714301217,
+   "bg_real": 0.07671221746404044
+  },
+  "lab_letters": {
+   "ink_area": 0.02665265401204427,
+   "precision": 0.2008341086010989,
+   "recall": 0.055581595961463136,
+   "bg_area": 0.45123587714301217,
+   "bg_real": 0.07671221746404044
+  }
+ },
+ "r4|after 10 letters": {
+  "n": 18,
+  "told": 6,
+  "found": 11,
+  "ident": 7,
+  "ident_clf": 3
+ },
+ "r6|standard map": {
+  "n": 23,
+  "told": 13,
+  "found": 18,
+  "ident": 12,
+  "ident_clf": 10
+ },
+ "r6|weak map": {
+  "n": 23,
+  "told": 1,
+  "found": 7,
+  "ident": 0,
+  "ident_clf": 2,
+  "auroc": 0.589939031727211,
+  "agree_weak": 0.30029192814138456,
+  "agree_ink": 0.2297414754908138,
+  "agree_blur": 0.3634198415520946,
+  "lab_ink": {
+   "ink_area": 0.019195556640625,
+   "precision": 0.4346515633280339,
+   "recall": 0.06901387587529505,
+   "bg_area": 0.4270191192626953,
+   "bg_real": 0.08791500841965151
+  },
+  "lab_letters": {
+   "ink_area": 0.01919375525580512,
+   "precision": 0.4346923565296602,
+   "recall": 0.06901387587529505,
+   "bg_area": 0.4270191192626953,
+   "bg_real": 0.08791500841965151
+  }
+ },
+ "r6|after 10 letters": {
+  "n": 23,
+  "told": 7,
+  "found": 16,
+  "ident": 6,
+  "ident_clf": 6
+ },
+ "r7|standard map": {
+  "n": 32,
+  "told": 19,
+  "found": 30,
+  "ident": 20,
+  "ident_clf": 23
+ },
+ "r7|weak map": {
+  "n": 32,
+  "told": 2,
+  "found": 10,
+  "ident": 1,
+  "ident_clf": 1,
+  "auroc": 0.649642695286019,
+  "agree_weak": 0.3029630448025005,
+  "agree_ink": 0.3480362965229977,
+  "agree_blur": 0.35737383945973955,
+  "lab_ink": {
+   "ink_area": 0.0417387220594618,
+   "precision": 0.4329112252980482,
+   "recall": 0.08776990266775786,
+   "bg_area": 0.25728077358669704,
+   "bg_real": 0.08768923964767797
+  },
+  "lab_letters": {
+   "ink_area": 0.0417387220594618,
+   "precision": 0.4329112252980482,
+   "recall": 0.08776990266775786,
+   "bg_area": 0.25728077358669704,
+   "bg_real": 0.08768923964767797
+  }
+ },
+ "r7|after 10 letters": {
+  "n": 32,
+  "told": 6,
+  "found": 16,
+  "ident": 4,
+  "ident_clf": 4
+ }
+}
