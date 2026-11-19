@@ -1071,5 +1071,21 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   start by round 3; it is also where the labels were least often right.
   Choosing the round without labels (three regions, so only indicative): LetterSeg's mean strength of its 40 strongest letter centres picks
   rounds 3 / 1 / 0 (true best 3 / 2 / 1); the Idea 5 score picks 3 / 1 / 2. Neither beats always stopping at round 2.
-- **Running.** LetterSeg version 2 (`LS_GEN=v2`: depth-profile planting for the weak regime, suspected ink in the noise left out of the
-  losses), then the same loop with it. Cross-scroll seed trainings resumed.
+- **LetterSeg version 2** (`LS_GEN=v2 LS_IGNFILE=...`, tag `foldA2`: depth-profile planting in the weak regime, suspected ink in the noise
+  left out of the losses). Reading on the standard map is unchanged (finds 148, names 96). On the weak map its ink output traces far more
+  area at lower precision: labels 46% / 44% / 35% real with recall 0.55 / 0.45 / 0.35 (version 1: 60% / 61% / 43% at recall 0.17 / 0.18 /
+  0.09); stroke AUROC 0.66 / 0.70 / 0.69. Loop round 1 with it: region 1 -0.021, region 2 +0.049, region 7 +0.018 (whole region; version 1:
+  +0.057 / +0.069 / +0.071). Precision of the traced ink matters more than how much is traced; the version-2 loop was stopped after round 1.
+- **User request (2026-11-19): hook the letter model into ink training; if it finds papyrus mesh, prefer a diversity of characters; lay out
+  all tensor shapes and the wiring in an artifact.**
+  - Architecture page: `code/viz/wiring_page.py` (+ `.tmpl.html`, `wiring_frames.py`), published at
+    https://claude.ai/artifact/TAZDtYmJvxGtLsMJDLJpxc. Shapes and weight counts were printed from the live modules.
+  - Gradient route: `a2_adapt.py --loss ls` passes each training frame through the frozen LetterSeg and minimises
+    -(mean of its 40 strongest letter-centre responses) + 0.3 x (entropy of the letter named at each letter place)
+    + lsdiv x KL(running mix of letters read || Greek letter frequencies from the Perseus n-gram model) + the mean-ink limit,
+    optionally plus the ordinary ink loss on the pixels LetterSeg traces on the current map (`--lslab`). Four arms on regions 1, 2, 7
+    (`ls_run.sh`): grad, grad + diversity, online traces, all three.
+  - Stricter labels (`mk_labels.py`): ink only where LetterSeg's trace (>= 0.6) and the weak map blurred to 0.3 mm (top 10%) agree;
+    background where the trace <= 0.05. Ink labels 78% / 77% / 52% real at recall 0.09 / 0.11 / 0.05 (regions 1 / 2 / 7). Raising
+    LetterSeg's own threshold alone hardly helps (0.60 -> 0.63 at 0.8 in region 1). Adaptation on these labels: running.
+  - `timm` installed in the venv with the user's approval.
