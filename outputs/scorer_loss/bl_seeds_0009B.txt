@@ -1,3 +1,5 @@
 trained no0009B_s1 03:45
 trained no0009B_plusS1_s1 04:31
 trained no0009B_plusS1r12_s0 05:11
+trained no0009B_s2 05:47
+trained no0009B_plusS1_s2 06:33

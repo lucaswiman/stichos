@@ -957,7 +957,24 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   model marks as ink, 18-55% are real (standard map > 0.5). AUROC of each model's value for real vs not real, nine regions, mean:
   plain 0.3 mm blur of the weak map 0.65; letter classifier ("is a letter", upright) 0.62; Idea 5 frame score 0.55; current scorer 0.49;
   handwriting cleaner 0.46. No handwriting model beats a blur, so none of them can tell the adaptation which strokes to keep.
-- **Running.** (a) Letter-level truth for six regions of the standard map (blind annotators, `code/letters_truth/`, `outputs/letters_truth/`)
-  to count letters found and identified in whole maps. (b) Ceiling for any map-only model: a U-Net trained on real pairs (weak map ->
-  standard map) from other regions, from three starting points (random, letter classifier, cleaner) (`confirm_ceiling.py`).
-  (c) Search for more Greek handwriting data and published accuracy for comparison.
+- **A second, independent handwriting model.** Search for data and published accuracy (agent report, 2026-11-19): published single-letter
+  accuracy on HomerComp is 81% (ResNet-18, random split) to 88-89% (manuscript-grouped folds, with extra data); ours is 58-63% on held-out
+  manuscripts. Downloaded Hell-Char (13,046 letter crops, 3rd-1st c. BC documentary hands, CC BY 4.0; `data/hellchar_dl/`) and its authors'
+  ConvNeXt-V2 Tiny reader (`data/hf_convnextv2_hellchar/`; rebuilt in plain PyTorch, `code/letters_truth/convnextv2.py`, reproduces 94% on
+  its own crops). It has never seen an ink map. On the 60 Scroll 1 letters: 41 of 60 (ours 50-54). AL-PUB v2 (205,797 crops) needs a Kaggle
+  login and was not fetched. `timm` could not be installed (permission denied), hence the hand-built loader.
+- **Letter truth from the published edition.** The DCLP edition of P.Herc. Paris. 4 (`data/dclp_989336/`, CC BY 3.0; parser
+  `code/letters_truth/dclp.py`) has 16 columns, 2,217 securely read and 747 dotted letters. Our segment is column 2: region 1 = lines 2-6
+  (right part), r3 = 2-5 (line starts), r4 = 6-9 (starts), r2 = 8-11 (middle), r6 = 15-18 (starts), r7 = 15-18 (middle/right).
+  Two passes by fresh annotator agents on the standard map (`zoom.py`, `check.py`): (1) blind, no text given (`blind_rK.json`);
+  (2) one box per edition letter with the text given (`rK_v2.json`, each letter marked clear / partial). Result `truth.json`: 161 letters
+  (108 clear, 53 partial), the edition fitted every line with no extra or missing letters. The blind pass named 145 letters and agrees with
+  the edition on 112 of them (`align.py`, `align_report.txt`); it split wide letters (H, M, Pi) into pieces in the poorer regions.
+  One of my 60 hand labels was wrong (an epsilon labelled sigma).
+- **Ceiling for a map-only model** (`confirm_ceiling.py`): the Idea 4 U-Net trained on real pairs (weak map -> standard map) from seven
+  regions, 1,500 steps, tested on regions 1 and 2. Stroke AUROC 0.80 and 0.83-0.84 (blur 0.70 / 0.71; handwriting models 0.48-0.61 there);
+  the refined map's agreement with the standard map 0.42 -> 0.56 and 0.34 -> 0.50 (blurred weak map 0.50 / 0.41). The three starting points
+  (random, letter classifier, handwriting cleaner) give the same test numbers: the handwriting pretraining adds nothing once real pairs are
+  available. Heavily overfitted on its training regions (AUROC 0.98).
+- **Running.** Reader counts on all 161 letters and on adapted maps (`eval_readers.py`); planted handwriting (`planted.py`: HomerComp
+  handwriting added faintly to the weak map's own noise, no labels); ink-model adaptation on the refiner's pseudo-labels (`ref_run.sh`).

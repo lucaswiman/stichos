@@ -1,0 +1,34 @@
+r1: 5 lines, 40 boxes; alignment score 31.8; annotator agrees with the edition on 33 of 37 letters it named
+    y~ 267  annotator ??ΚΡΙΤΗΡΙ            edition 2.2   ΕΚΑϹΤΗϹΚΡΙΤΗΡΙΩΝ     matched part: ΗϹΚΡΙΤΗΡΙ
+    y~ 904  annotator ΕΤΑΙΠΡΟϹ             edition 2.3   ΘΕΩΡΟΥΝΤΑΙΠΡΟϹΔΕ     matched part: ΝΤΑΙΠΡΟϹ
+    y~1541  annotator ?ΘΟΛΟΝΤΕ             edition 2.4   ΟΥΤΕΚΑΘΟΛΟΥΠΕΡΙ      matched part: ΑΘΟΛΟΥΠΕ
+    y~2238  annotator ΕΧΟΝΤΩΝ              edition 2.5   ΗΔΟΝΗϹΕΧΟΝΤΩΝΤΙ      matched part: ΕΧΟΝΤΩΝ
+    y~2929  annotator ΥΤΟΠΕΡΙΤ             edition 2.6   ΛΕΓΕΙΝΟΥΤΕΠΕΡΙΤΗϹ    matched part: ΥΤΕΠΕΡΙΤ
+r2: 5 lines, 38 boxes; alignment score 13.6; annotator agrees with the edition on 17 of 25 letters it named
+    y~ 123  annotator ?Ν?                  edition 2.7   ΚΑΤΑΜΕΡΟϹΟΤΕΩ        matched part: ΟϹΟ
+    y~ 581  annotator ??ΟΝΤΙΑΞ?            edition 2.8   ΡΙϹΜΕΝΟΝΤΙΑΛΛΟΥΝ     matched part: ΕΝΟΝΤΙΑΛΛ
+    y~1315  annotator ΑΞΙΟΝΟΥΑ             edition 2.9   ΤΩΝ____ΔΙΟΚΑΙΤΑϹ     matched part: ___ΔΙΟΚΑ
+    y~2091  annotator ?Π?ΠΙϹΤ?ΙϹ           edition 2.10  ΑΜΦΙϹΒΗΤΗϹΕΙϹΠΟΙ     matched part: ϹΒΗΤΗϹΕΙϹ
+    y~2752  annotator ?ΚΑΙΠΡΟϹ             edition 2.11  ΟΥΝΤΑΙΚΑΙΠΡΟϹΑΛ      matched part: ΙΚΑΙΠΡΟϹ
+r3: 5 lines, 23 boxes; alignment score 10.2; annotator agrees with the edition on 13 of 19 letters it named
+    y~  92  annotator ?Ο                   edition 2.1   ΤΟΥ___ΗΟ__ΔΙΑΤΩΝ     matched part: ΤΟ
+    y~ 675  annotator Τ?ΟΛΟ?               edition 2.2   ΕΚΑϹΤΗϹΚΡΙΤΗΡΙΩΝ     matched part: ΕΚΑϹΤΗ
+    y~1381  annotator ΘΕΩΡΟ                edition 2.3   ΘΕΩΡΟΥΝΤΑΙΠΡΟϹΔΕ     matched part: ΘΕΩΡΟ
+    y~2044  annotator ΟΤΙΤΟ                edition 2.4   ΟΥΤΕΚΑΘΟΛΟΥΠΕΡΙ      matched part: ΟΥΤΕ
+    y~2749  annotator ΗΔΟΝΗ                edition 2.5   ΗΔΟΝΗϹΕΧΟΝΤΩΝΤΙ      matched part: ΗΔΟΝΗ
+r4: 5 lines, 24 boxes; alignment score 7.1; annotator agrees with the edition on 11 of 14 letters it named
+    y~ 384  annotator Ι?ΙΤΕΤΙ              edition 2.6   ΛΕΓΕΙΝΟΥΤΕΠΕΡΙΤΗϹ    matched part: ΛΕΓΕΙ
+    y~1061  annotator ΚΑΤΑ?                edition 2.7   ΚΑΤΑΜΕΡΟϹΟΤΕΩ        matched part: ΚΑΤΑΜ
+    y~1791  annotator ?ΔΙΩ?Ε               edition 2.8   ΡΙϹΜΕΝΟΝΤΙΑΛΛΟΥΝ     matched part: ΡΙϹΜΕ
+    y~2507  annotator ΤΩΝΟ?                edition 2.9   ΤΩΝ____ΔΙΟΚΑΙΤΑϹ     matched part: ΤΩΝ__
+    y~2908  annotator ?                    edition 2.10  ΑΜΦΙϹΒΗΤΗϹΕΙϹΠΟΙ     matched part: Μ
+r6: 4 lines, 30 boxes; alignment score 5.6; annotator agrees with the edition on 12 of 20 letters it named
+    y~ 698  annotator ?ΤΙΟΑΙΤΙ?            edition 2.15  ΤΙϹΜΗΔΑΛΛΟΤΙΚΡΙ      matched part: ΤΙϹΜΗΔΑΛ
+    y~1395  annotator ?ΝΟΙ?ΑΗ?             edition 2.16  ΝΕΙΜΗΔΑΛΛΩΤΙΝΙ       matched part: ΝΕΙΜΗΔ
+    y~2109  annotator ΗΤΩΙΤΟ               edition 2.17  ΗΤΩΙΠΑΘΕΙΔΙΑΔΕ       matched part: ΗΤΩΙΠΑ
+    y~2773  annotator ϹΤΟΠ???              edition 2.18  ΤΟΠΟΛΛΑΚΙϹΑΚΗΚΟ      matched part: ΤΟΠΟΛΛ
+r7: 4 lines, 33 boxes; alignment score 23.8; annotator agrees with the edition on 26 of 30 letters it named
+    y~ 673  annotator ΔΙΑΛΛΟΤΙΚ            edition 2.15  ΤΙϹΜΗΔΑΛΛΟΤΙΚΡΙ      matched part: ΔΑΛΛΟΤΙΚ
+    y~1390  annotator ?ΠΑΛΙΝΤΙ             edition 2.16  ΝΕΙΜΗΔΑΛΛΩΤΙΝΙ       matched part: ΗΔΑΛΛΩΤΙ
+    y~2102  annotator ΑΘΕΙΔΙΑΔ             edition 2.17  ΗΤΩΙΠΑΘΕΙΔΙΑΔΕ       matched part: ΑΘΕΙΔΙΑΔ
+    y~2792  annotator ?ΑΛΙϹΑΚΗ             edition 2.18  ΤΟΠΟΛΛΑΚΙϹΑΚΗΚΟ      matched part: ΛΑΚΙϹΑΚΗ
