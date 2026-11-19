@@ -5,14 +5,15 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a3_common import *
 import l3_train, torchvision, torch.nn as nn
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--null", action="store_true")
-ap.add_argument("--seed", type=int, default=0); ap.add_argument("--steps", type=int, default=100); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+ap.add_argument("--seed", type=int, default=0); ap.add_argument("--steps", type=int, default=100); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tag", default=""); a = ap.parse_args()
 if a.smoke: a.steps = 2
 name = ("i5cons" if a.cons > 0 else "i5") if a.loss == "i5" else a.loss
-run = f"{name}{'_null' if a.null else ''}_s{a.seed}" + ("_smoke" if a.smoke else ""); od = f"{A3}/{run}"; os.makedirs(od, exist_ok=True)
+run = f"{name}{a.tag}{'_null' if a.null else ''}_s{a.seed}" + ("_smoke" if a.smoke else ""); od = f"{A3}/{run}"; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
 torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); trng = torch.Generator(device="cuda"); trng.manual_seed(1000 + a.seed)
 regs = regions(); model, tp = load_public(); train_p = [p for _, p in tp]; Psrc_all = np.load(f"{A3}/map_src.npy")
-if a.loss == "i5":
+import reg_terms as RT   # regulariser options added 2026-11-18: --spec, --i5w, --cons for any loss, --loss spec
+if a.loss == "i5" or a.i5w > 0:
     sys.path.insert(0, f"{R}/code/scoring_eval/hw"); import hw_model as HW
     class I5(nn.Module):
         def __init__(s_, f, ck):
@@ -43,9 +44,14 @@ for step in range(1, a.steps + 1):
         else:
             Pm = P[M].mean(); Psm = Ps[M].mean()
             loss = -I5E.value(Pa, Ma)[0] + 10 * F.relu((Pm - Psm).abs() - 0.05) ** 2 + (a.cons * cons_term(P * M, Ps * M) if a.cons > 0 else 0)
-    else:
+    elif a.loss == "pl":
         q = torch.quantile(Ps[M].flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[(Ps <= q[0]) & M] = 1; yl[(Ps >= q[1]) & M] = 2
         loss = l3_train.loss_fn(z[None, None], yl[None])
+    else: loss = 10 * F.relu((P[M].mean() - Ps[M].mean()).abs() - 0.05) ** 2        # --loss spec: only the mean-probability penalty, plus the options below
+    if a.spec > 0: loss = loss + a.spec * RT.spec_term(P * M, M)
+    if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P * M, Ps * M)
+    if a.i5w > 0 and a.loss != "i5":
+        g_ = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); loss = loss + a.i5w * (-I5E.value(affine(P[None, None], **g_)[:, 0], affine(M[None, None].float(), **g_)[:, 0] > 0.5)[0])
     opt.zero_grad(); loss.backward(); gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
     log.append(dict(step=step, frame=fi, loss=float(loss.detach()), gnorm=gn)); 
     if step % 5 == 0 or step < 3: print(step, f"loss {float(loss.detach()):+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)

@@ -435,3 +435,58 @@ with the first; labelled share 6% of the left half, 21% of the right. Start: lef
 region (right half of region 1, +0.06 with the regulariser), did nothing on region 2, gave about +0.02 on other scrolls
 where pseudo-labels gave +0.03 to +0.07, and without the regulariser it collapsed in 5 of 8 Scroll 1 seeds and degraded
 both other-scroll seeds. The scorer remains useful as a judge: ranking maps, and choosing when to stop pseudo-label training.
+
+**Gestalt scorer at 2 cm (2026-11-18): works, adds little.** Agent run; `code/scoring_eval/hw/gestalt/`, `outputs/scoring_eval/HW/gestalt/RESULTS.md`.
+The Idea 5 recipe at a coarser scale: frames of about 2 cm (several lines of text) reduced to 192 px, frozen backbone + linear head.
+
+| Scorer | Scroll 1, 37 maps | E4 only | Held-out checkpoints (Spearman; truth = mean of both halves) | AP change at picked step | Runs losing > 0.01 |
+|---|---|---|---|---|---|
+| Idea 5 at 1 cm | 0.958 | 0.968 | 0.790 | -0.007 | 1 |
+| Gestalt, letter backbone | 0.980 | 0.964 | 0.733 | +0.007 | 1 |
+| 1 cm + gestalt (letter) | 0.966 | 0.968 | 0.781 | +0.012 | 0 |
+| Gestalt, ImageNet backbone (control) | 0.817 | 0.823 | 0.587 | -0.027 | 2 |
+
+- The 2 cm scorer ranks Scroll 1 maps as well as the 1 cm one; the sum is not clearly better. The letter backbone again beats ImageNet.
+- Not testable on other scrolls yet (frames there are isolated 1 cm tiles).
+
+**Is diffuse ink assignment worse by labels? (2026-11-18, user question.)** `code/scoring_eval/hw/reg/diffuse_diag.py`.
+Measures tested as map scores (higher = less diffuse):
+
+| Measure | Scroll 1 all maps | E4 sweep, knobs | E6 sweep, knobs | Ladder (L3) | Held-out checkpoints (Spearman) |
+|---|---|---|---|---|---|
+| Low haze: -mean(4P(1-P)), contrast-dependent | 0.753 | 0.755, 3/5 | 0.687, 2/5 | 0.727 | -0.08 |
+| Gini coefficient of P | 0.893 | 0.908, 4/5 | 0.641, 1/5 | 0.795 | -0.06 |
+| Stroke-band share: rank map's spectral energy at periods 0.8-5 mm | 0.800 | 0.787, 4/5 | 0.816, 4/5 | 0.955 | +0.63 |
+| Low fine-band share: little energy at periods under 0.8 mm (speckle, weave) | 0.843 | 0.795, 4/5 | 0.788, 3/5 | 0.955 | +0.79 |
+| Low coarse-band share (periods over 5 mm) | 0.118 | 0.169 | 0.207 | 0.114 | -0.74 |
+
+- Diffuseness in the contrast sense (hazy grey) is not a reliable sign of a worse map: it fails on the held-out checkpoints,
+  because adaptation changes contrast freely.
+- Diffuseness in the spatial sense is: maps whose structure sits at speckle/weave scale are worse, and maps with more
+  structure at stroke scale are better. Fine-band share: standard Scroll 1 map 0.10, other-scroll public model 0.13,
+  early ladder checkpoints 0.55-0.77.
+- Energy at periods over 5 mm goes WITH better maps (the opposite of a haze penalty): that band contains the 6.5 mm
+  spacing of text lines.
+
+**Idea 5 + stroke-band share (2026-11-18): first scorer to pass both settings-sweep gates.** `reg/band_ensemble.py`; sum of the two,
+each standardised on the 678 labelled windows.
+
+| Scorer | Scroll 1 all maps | E4 sweep, knobs | E5 unscaled (labels 43) | E6 sweep, knobs | Ladder (L3) | Half-scale (labels 17) | Held-out (Spearman) | Picked-step AP change | Runs losing | T2 prefers 1.129 um (of 64) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Current scorer | 0.927 | 0.888, 4/5 | 16 | 0.779, 1/5 | 0.909 | 47 | +0.531 | -0.069 | 5 | 50 |
+| Idea 5 | 0.958 | 0.968, 5/5 | 36 | 0.751, 2/5 | 0.977 | 9 | +0.825 | +0.019 | 1 | 57 |
+| Idea 5 + stroke-band share | 0.936 | 0.936, 5/5 | 28 | 0.843, 5/5 | 0.955 | 11 | +0.837 | +0.018 | 0 | 47 |
+| Idea 5 + low fine-band share | 0.919 | 0.892, 4/5 | 14 | 0.816, 4/5 | 0.955 | 48 | +0.853 | +0.018 | 0 | 41 |
+| Band shares only, no handwriting model | 0.831 | 0.795, 4/5 | 3 | 0.793, 3/5 | 0.955 | 44 | +0.775 | +0.011 | 0 | 13 |
+
+- Idea 5 + stroke-band share meets the gate (concordance >= 0.80, regret within 0.01 AP on >= 4 of 5 knobs) on both the
+  Scroll 1 sweep and the other-scroll sweep, which no earlier scorer did, at a small cost on Scroll 1 (0.936 vs 0.958).
+- The band limits were fixed before looking; the choice among four combinations was made on the benchmark, so the
+  other-scroll number needs fresh data to confirm. The held-out checkpoints (not used for the choice) agree: 0.837, no losing pick.
+
+**Regulariser variants for label-free adaptation (2026-11-18, running).** `code/scorer_loss/reg_terms.py`, `reg_matrix.sh`.
+Options added to `a2_adapt.py` / `a3_adapt.py`: `--spec` (spectral term: fine-band share minus stroke-band share),
+`--i5w` (Idea 5 gradient as an auxiliary term), `--cons` for any loss, `--loss spec`. Four variants, two seeds, on both
+Scroll 1 regions and the three other scrolls: pseudo-labels + spectral; Idea 5 + coarse agreement + spectral;
+pseudo-labels + 0.3 x Idea 5; spectral + coarse agreement only.
+A separate agent is investigating the papyrus weave with Fourier analysis (`code/scoring_eval/hw/weave/`).

@@ -25,16 +25,12 @@ res["s1"] = S1; print(json.dumps(S1, indent=1), flush=True)
 Sa, ap, key, ref = holdout.a2_data(); P1 = None
 fr2 = [(y, x) for y in (0, 1024) for x in (0, 1024)]; fr1 = [(y, x) for y in (0, 1024, 2048) for x in (0, 1024, 2048)]
 G2, F1, tr = {t: [] for t in Gs}, [], []; i5 = holdout.idea5_fn("idea5_linear")
-for d in sorted(glob.glob(f"{holdout.A2}/*/eval.json")):
-    a = os.path.basename(os.path.dirname(d)); e = json.load(open(d))
-    for k in sorted((k for k in e if k.isdigit()), key=int):
-        f = f"{holdout.A2}/{a}/map{int(k):03d}.npy"
-        if not os.path.exists(f) or (k == "0" and a != "none") or a.startswith("i5"): continue
-        P = torch.from_numpy(np.load(f).astype(np.float32)).to(dev)
-        g = F.interpolate(pages.soft_rank(torch.stack([P[y:y + 2048, x:x + 2048] for y, x in fr2])[:, None]), size=192, mode="area")[:, 0].cpu().numpy()
-        for t, fn in Gs.items(): G2[t].append(fn(g).mean())
-        h = pages.soft_rank(F.interpolate(torch.stack([P[y:y + 1024, x:x + 1024] for y, x in fr1])[:, None], size=192, mode="area"))[:, 0].cpu().numpy(); F1.append(i5(h).mean())
-assert len(F1) == len(key) == 53, (len(F1), len(key))
+for a, k in key:
+    f = f"{holdout.A2}/{a}/map{int(k):03d}.npy"; P = torch.from_numpy(np.load(f).astype(np.float32)).to(dev)
+    g = F.interpolate(pages.soft_rank(torch.stack([P[y:y + 2048, x:x + 2048] for y, x in fr2])[:, None]), size=192, mode="area")[:, 0].cpu().numpy()
+    for t, fn in Gs.items(): G2[t].append(fn(g).mean())
+    h = pages.soft_rank(F.interpolate(torch.stack([P[y:y + 1024, x:x + 1024] for y, x in fr1])[:, None], size=192, mode="area"))[:, 0].cpu().numpy(); F1.append(i5(h).mean())
+assert len(F1) == len(key), (len(F1), len(key))
 truth2 = []
 for a, k in key: e = json.load(open(f"{holdout.A2}/{a}/eval.json")); truth2.append((e[str(k)]["ADAPT"]["AP"] + e[str(k)]["HOLD"]["AP"]) / 2)
 truth2 = np.array(truth2); F1 = np.array(F1)

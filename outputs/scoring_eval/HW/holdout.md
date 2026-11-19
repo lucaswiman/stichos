@@ -3,5 +3,4 @@
 | V, the never-differentiated scorer of the loss experiments (stored values) | +0.653 | +0.023 (+0.035) | 0 | - |
 | current scorer (stored values) | +0.534 | -0.069 (+0.035) | 5 | - |
 | (T2 has 64 labelled frames; labels prefer the 1.129 um map in 41) | | | | |
-| idea5_linear_random_ft | -0.489 | -0.154 (+0.035) | 11 | 49/64 |
-| idea5_linear_ft | +0.373 | -0.084 (+0.035) | 7 | 49/64 |
+| idea5_linear | +0.825 | +0.019 (+0.035) | 1 | 57/64 |

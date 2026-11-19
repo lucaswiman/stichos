@@ -18,7 +18,7 @@ def a2_data():
         a = os.path.basename(os.path.dirname(d)); e = json.load(open(d))
         for k in sorted((k for k in e if k.isdigit()), key=int):
             f = f"{A2}/{a}/map{int(k):03d}.npy"
-            if not os.path.exists(f) or (k == "0" and a != "none") or a.startswith("i5"): continue
+            if not os.path.exists(f) or (k == "0" and a != "none") or a.startswith("i5") or a.endswith("R"): continue   # the original 53 checkpoints only
             P = torch.from_numpy(np.load(f).astype(np.float32)).to(dev); fr = torch.stack([P[y:y + 1024, x:x + 1024] for y, x in FR])[:, None]
             S.append(pages.soft_rank(F.interpolate(fr, size=192, mode="area"))[:, 0].cpu().numpy()); ap.append(e[k]["HOLD"]["AP"]); key.append((a, int(k))); ref.append((e[k]["HOLD"]["V"], e[k]["HOLD"]["D2"]))
     return np.stack(S), np.array(ap), key, np.array(ref)

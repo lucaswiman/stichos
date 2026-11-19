@@ -1,0 +1,2 @@
+1 loss -0.473 gnorm 28.937 6s
+2 loss -1.045 gnorm 6.499 9s
