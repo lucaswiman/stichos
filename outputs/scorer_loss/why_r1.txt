@@ -1,0 +1,198 @@
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/why_r1.py:31: RuntimeWarning: Mean of empty slice
+  dT, dH, dM = np.nanmean(dT, 0), np.mean(dH, 0), np.mean(dM, 0)
+
+===== region 1
+labelled share of pixels, ink share of labelled: left 0.16, 0.25 | right 0.18, 0.29
+start: pooled AP left 0.725 right 0.652 | mean tile AP left 0.636 right 0.623
+start tile AP (rows top to bottom, 3 left columns | 3 right columns):
+[[ nan  nan  nan 0.61 0.69 0.64]
+ [0.25 0.82 0.95  nan 0.37 0.74]
+ [ nan 0.76  nan  nan 0.39  nan]
+ [ nan 0.03  nan  nan  nan  nan]
+ [0.79 0.62  nan  nan  nan  nan]
+ [ nan  nan 0.86 0.93  nan  nan]]
+mean start-map probability per tile:
+[[0.38 0.37 0.4  0.4  0.41 0.39]
+ [0.38 0.39 0.38 0.37 0.38 0.41]
+ [0.36 0.36 0.37 0.37 0.39 0.41]
+ [0.35 0.34 0.35 0.38 0.38 0.43]
+ [0.36 0.34 0.4  0.37 0.39 0.4 ]
+ [0.39 0.38 0.42 0.39 0.37 0.42]]
+
+real labels (1 runs): pooled AP change left +0.131 right +0.189 | mean tile AP change left +0.093 right +0.173
+tile AP change:
+[[ nan  nan  nan 0.28 0.12 0.1 ]
+ [0.13 0.11 0.03  nan 0.41 0.16]
+ [ nan 0.11  nan  nan 0.1   nan]
+ [ nan 0.02  nan  nan  nan  nan]
+ [0.13 0.12  nan  nan  nan  nan]
+ [ nan  nan 0.1  0.03  nan  nan]]
+change of mean probability per tile:
+[[-0.07 -0.03 -0.03 -0.04 -0.04 -0.04]
+ [-0.01 -0.01 -0.03 -0.04 -0.05 -0.02]
+ [-0.07 -0.03 -0.02 -0.06 -0.03 -0.04]
+ [-0.04 -0.02 -0.03 -0.02 -0.08 -0.04]
+ [-0.02  0.01 -0.02 -0.03 -0.09 -0.04]
+ [-0.06 -0.02 -0.07 -0.05 -0.05 -0.04]]
+
+Idea 5, no anchor (3 runs): pooled AP change left -0.083 right +0.141 | mean tile AP change left -0.032 right +0.130
+tile AP change:
+[[  nan   nan   nan  0.23  0.11  0.09]
+ [-0.03  0.02 -0.15   nan  0.26  0.14]
+ [  nan  0.03   nan   nan  0.1    nan]
+ [  nan -0.     nan   nan   nan   nan]
+ [ 0.   -0.09   nan   nan   nan   nan]
+ [  nan   nan -0.04 -0.03   nan   nan]]
+change of mean probability per tile:
+[[-0.03 -0.   -0.01 -0.03 -0.03 -0.03]
+ [ 0.03  0.04 -0.01 -0.01 -0.02 -0.01]
+ [-0.01  0.    0.   -0.01  0.01 -0.03]
+ [ 0.03  0.04  0.01 -0.01 -0.02 -0.04]
+ [ 0.01  0.04 -0.   -0.02 -0.06 -0.03]
+ [-0.    0.01 -0.04 -0.04 -0.01 -0.02]]
+
+Idea 5 + coarse agreement (4 runs): pooled AP change left +0.021 right +0.065 | mean tile AP change left +0.020 right +0.053
+tile AP change:
+[[  nan   nan   nan  0.09  0.05  0.02]
+ [ 0.2   0.05 -0.     nan  0.14  0.04]
+ [  nan  0.02   nan   nan  0.04   nan]
+ [  nan  0.     nan   nan   nan   nan]
+ [-0.04 -0.08   nan   nan   nan   nan]
+ [  nan   nan  0.01 -0.02   nan   nan]]
+change of mean probability per tile:
+[[-0.01  0.    0.   -0.   -0.   -0.  ]
+ [ 0.01  0.02  0.01 -0.01 -0.    0.01]
+ [ 0.    0.    0.    0.    0.01  0.  ]
+ [ 0.01  0.01  0.01 -0.   -0.01 -0.01]
+ [ 0.01  0.01  0.01  0.   -0.01 -0.01]
+ [-0.01  0.01 -0.    0.    0.   -0.  ]]
+
+pseudo-labels (2 runs): pooled AP change left +0.001 right -0.014 | mean tile AP change left +0.005 right +0.003
+tile AP change:
+[[  nan   nan   nan -0.06 -0.01  0.02]
+ [ 0.02 -0.02  0.     nan -0.02  0.06]
+ [  nan  0.02   nan   nan  0.     nan]
+ [  nan -0.     nan   nan   nan   nan]
+ [ 0.02 -0.02   nan   nan   nan   nan]
+ [  nan   nan  0.02  0.03   nan   nan]]
+change of mean probability per tile:
+[[-0.01 -0.01 -0.   -0.   -0.01 -0.01]
+ [-0.02 -0.03 -0.03 -0.02 -0.02 -0.01]
+ [-0.02 -0.04 -0.02 -0.03  0.   -0.03]
+ [-0.02 -0.03 -0.01 -0.02 -0.02 -0.02]
+ [-0.02 -0.03  0.01 -0.03  0.   -0.02]
+ [-0.03 -0.03 -0.02 -0.   -0.01 -0.02]]
+
+===== region 2
+labelled share of pixels, ink share of labelled: left 0.06, 0.26 | right 0.21, 0.27
+start: pooled AP left 0.743 right 0.608 | mean tile AP left 0.669 right 0.669
+start tile AP (rows top to bottom, 3 left columns | 3 right columns):
+[[ nan 0.55 0.77 0.73 0.51  nan]
+ [ nan 0.79 0.92 0.57 0.79  nan]
+ [ nan  nan  nan 0.82 0.7   nan]
+ [ nan  nan  nan  nan  nan  nan]
+ [ nan  nan  nan  nan  nan  nan]
+ [ nan  nan 0.3  0.58 0.65  nan]]
+mean start-map probability per tile:
+[[0.35 0.38 0.37 0.36 0.35 0.35]
+ [0.36 0.36 0.37 0.39 0.38 0.39]
+ [0.34 0.37 0.39 0.38 0.38 0.39]
+ [0.34 0.34 0.35 0.37 0.35 0.36]
+ [0.35 0.35 0.39 0.39 0.36 0.39]
+ [0.36 0.37 0.36 0.38 0.4  0.4 ]]
+
+real labels (1 runs): pooled AP change left +0.178 right -0.018 | mean tile AP change left +0.209 right -0.081
+tile AP change:
+[[  nan  0.29  0.18 -0.66 -0.11   nan]
+ [  nan  0.14  0.05  0.17 -0.04   nan]
+ [  nan   nan   nan -0.12  0.01   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan  0.38  0.07  0.02   nan]]
+change of mean probability per tile:
+[[ 0.02 -0.03  0.02  0.02  0.01  0.05]
+ [ 0.   -0.    0.01  0.02  0.   -0.02]
+ [ 0.01 -0.02 -0.02 -0.   -0.02 -0.  ]
+ [-0.02 -0.   -0.   -0.   -0.01 -0.  ]
+ [ 0.02 -0.02 -0.01 -0.03  0.02  0.01]
+ [-0.03 -0.01  0.01  0.02  0.01  0.01]]
+
+Idea 5, no anchor (3 runs): pooled AP change left -0.386 right -0.294 | mean tile AP change left -0.275 right -0.365
+tile AP change:
+[[  nan -0.2  -0.41 -0.69 -0.24   nan]
+ [  nan -0.32 -0.27 -0.35 -0.46   nan]
+ [  nan   nan   nan -0.46 -0.26   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan -0.18 -0.2  -0.26   nan]]
+change of mean probability per tile:
+[[ 0.02 -0.02  0.01  0.03  0.03  0.02]
+ [ 0.01  0.03  0.01 -0.01 -0.01 -0.03]
+ [ 0.02  0.02 -0.02 -0.01 -0.01 -0.03]
+ [ 0.05  0.06  0.03 -0.01  0.01  0.01]
+ [ 0.04  0.05 -0.   -0.04  0.01 -0.01]
+ [ 0.01  0.01  0.01 -0.03 -0.03 -0.04]]
+
+Idea 5 + coarse agreement (4 runs): pooled AP change left +0.005 right -0.004 | mean tile AP change left -0.019 right -0.009
+tile AP change:
+[[  nan -0.01 -0.01  0.05 -0.03   nan]
+ [  nan  0.02  0.   -0.02 -0.01   nan]
+ [  nan   nan   nan -0.02 -0.08   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan -0.09  0.01  0.03   nan]]
+change of mean probability per tile:
+[[ 0.01  0.    0.01  0.02  0.01  0.01]
+ [ 0.01  0.02  0.01  0.    0.01  0.  ]
+ [ 0.02  0.01  0.01  0.   -0.   -0.  ]
+ [ 0.01  0.02  0.01  0.    0.01  0.  ]
+ [ 0.01  0.02  0.01 -0.01  0.01 -0.01]
+ [ 0.01  0.01  0.02  0.01 -0.    0.  ]]
+
+pseudo-labels (2 runs): pooled AP change left -0.017 right -0.027 | mean tile AP change left -0.003 right -0.080
+tile AP change:
+[[  nan -0.01  0.04 -0.48 -0.1    nan]
+ [  nan -0.03  0.03 -0.04 -0.04   nan]
+ [  nan   nan   nan  0.01 -0.02   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan   nan   nan   nan   nan]
+ [  nan   nan -0.05  0.03  0.01   nan]]
+change of mean probability per tile:
+[[-0.01 -0.03 -0.02  0.01 -0.01  0.  ]
+ [-0.   -0.01 -0.01 -0.01 -0.   -0.01]
+ [ 0.01  0.01  0.    0.01 -0.01 -0.01]
+ [-0.02 -0.01 -0.   -0.01 -0.01 -0.  ]
+ [-0.   -0.01 -0.01 -0.01 -0.01 -0.01]
+ [-0.01  0.01  0.01 -0.02 -0.02 -0.  ]]
+
+===== weight updates at step 100: norm of the change (all / depth fusion / normalisation), and cosine with the real-label update of the same region
+region 1  oracle_s0   |d| 5.17 / 1.00 / 5.07   cos with real labels: all +1.00 depth +1.00 norm +1.00
+region 1  i5_s0       |d| 3.62 / 0.79 / 3.53   cos with real labels: all +0.08 depth +0.15 norm +0.08
+region 1  i5_s1       |d| 3.37 / 0.86 / 3.26   cos with real labels: all +0.12 depth +0.19 norm +0.11
+region 1  i5_s2       |d| 3.62 / 0.80 / 3.53   cos with real labels: all +0.06 depth +0.14 norm +0.06
+region 1  i5_s0_cons  |d| 2.77 / 0.70 / 2.68   cos with real labels: all -0.02 depth +0.12 norm -0.03
+region 1  i5_s1_cons  |d| 2.75 / 0.70 / 2.67   cos with real labels: all +0.01 depth +0.16 norm +0.01
+region 1  pl_s0       |d| 6.62 / 0.75 / 6.58   cos with real labels: all +0.43 depth +0.30 norm +0.44
+region 1  pl_s1       |d| 6.80 / 0.76 / 6.76   cos with real labels: all +0.40 depth +0.30 norm +0.40
+region 2  oracle_s0   |d| 5.29 / 1.08 / 5.18   cos with real labels: all +1.00 depth +1.00 norm +1.00
+region 2  i5_s0       |d| 3.65 / 0.92 / 3.53   cos with real labels: all -0.16 depth -0.04 norm -0.17
+region 2  i5_s1       |d| 3.99 / 0.93 / 3.88   cos with real labels: all -0.08 depth -0.06 norm -0.08
+region 2  i5_s2       |d| 4.01 / 0.97 / 3.89   cos with real labels: all -0.14 depth -0.05 norm -0.14
+region 2  i5_s0_cons  |d| 2.71 / 0.64 / 2.64   cos with real labels: all -0.16 depth -0.02 norm -0.17
+region 2  i5_s1_cons  |d| 3.02 / 0.59 / 2.96   cos with real labels: all -0.15 depth -0.02 norm -0.16
+region 2  pl_s0       |d| 6.66 / 0.75 / 6.61   cos with real labels: all +0.40 depth +0.23 norm +0.41
+region 2  pl_s1       |d| 6.85 / 0.72 / 6.81   cos with real labels: all +0.42 depth +0.22 norm +0.43

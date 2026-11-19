@@ -664,3 +664,29 @@ were averaged and the averaged model evaluated. Change on the untouched half, me
   agreement taken literally (`--gest`: 1.5 cm frames; only the lesser of the two improvements, Idea 5 on 1 cm crops and the
   gestalt scorer on the whole frame, is pushed up; both scorers have the same spread, about 0.6, over frames of one map,
   `gest_units.py`).
+
+**Why one region and not the other? The yardstick was a few letters (2026-11-18, after the user's remark that something was
+missing).** `code/scorer_loss/why_r1.py`, `why_r1b.py`, `why_r1c.py`, `why_cross.py`, `dense_eval.py`; outputs
+`outputs/scorer_loss/why_r1*.txt`, `dense_summary.md`; pictures `docs/figures/a2_overview_region{1,2}.jpg` (CT, starting map, standard map, hand labels).
+- **The hand labels of each 3 cm region are 3-5 letters per half** (6-21% of the pixels, in a few clumps; region 2's left half:
+  about one and a half letters). Each region has about 35 letters. Every "left / right label AP" in the adaptation
+  experiments is a score on those few letters, and "real labels on the adapted half" trained on them.
+- **Dense yardstick.** The standard model's map reads every line of both regions (tile AUROC 0.93-0.99 against the labels
+  where they exist). New measure: mean over the 36 tiles (4.9 mm) of the correlation between a map and the standard map
+  inside the tile, both blurred 0.1 mm ("agreement"; also at 0.3 mm to rule out plain smoothing). `dense_eval.py` writes
+  `dense.json` into every run directory. It cannot be used to rate settings of the standard model itself (circular).
+- **Region 1 on the dense measure** (change in agreement, left / right): real labels +0.19 / +0.13 (34 of 36 tiles better);
+  Idea 5 + coarse agreement +0.04 / +0.05 (27 better, 4 worse; per seed +0.02, +0.04, +0.03, +0.09; with weights averaged
+  over steps 25-100: +0.04, +0.06, +0.04, +0.06); Idea 5 without anchor +0.02, +0.14, +0.06 and one collapse; pseudo-labels
+  + 0.3 x Idea 5 +0.10, +0.10; pseudo-labels -0.01; control scorers with ImageNet or untrained backbones +0.05 on average.
+  Gains are as large at 0.3 mm blur, so they are not smoothing. The earlier story "the adapted half gets worse, the
+  untouched half gets better" was an artefact of where the labelled clumps sit: on the dense measure both halves move together.
+- **Region 2 on the dense measure:** nothing helps. Idea 5 + coarse agreement 0.00 / 0.00; without anchor all four seeds
+  collapse (-0.2 to -0.3, already at step 10); pseudo-labels -0.04; real labels (one and a half letters) +0.05 / -0.01.
+  So the region difference is real, not a labelling artefact.
+- **Weight updates.** Cosine between the weight changes of two runs: Idea 5, two seeds on one region 0.73; Idea 5, same seed
+  on the two regions 0.43-0.66; real labels on the two regions 0.80; pseudo-labels on the two regions 0.94. Each method
+  mostly moves the 35,073 weights in its own fixed direction whatever the region. Cosine of the Idea 5 change with the
+  real-label change: +0.06 to +0.12 on region 1, -0.08 to -0.16 on region 2 (pseudo-labels: +0.4 on both, without any gain).
+- **Where the region 1 gain sits.** Tile by tile, the gain of the anchored Idea 5 gradient goes with a poor starting map
+  (Spearman -0.54) and with fibre-following banding in the starting map (+0.51): it removes false ink along the fibre grid.

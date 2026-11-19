@@ -7,6 +7,7 @@ VAR = [("real labels on the adapted half (ceiling)", "oracle_s{}", "oracle_s{}")
        ("Idea 5 + cons, rerun (batch 3)", "i5_s{}_cons_e", "i5cons_e_s{}"), ("  same run, moving average of weights", "i5_s{}_cons_e_ema", "i5cons_e_ema_s{}"), ("Idea 5 + cons, 4 frames per step", "i5_s{}_cons_n4", "-"),
        ("Idea 5 + cons, learning rate 3e-4", "i5_s{}_cons_lr3", "-"), ("  same run, moving average of weights", "i5_s{}_cons_lr3_ema", "-"), ("Idea 5 + gestalt agreement + cons (1.5 cm frames)", "i5_s{}_cons_gest", "-"),
        ("Idea 5 + cons + turned-copy agreement", "i5_s{}_cons_eqv", "-"), ("Idea 5 + cons, anchor through the same tiling", "i5_s{}_cons_same", "-"), ("pseudo-labels filtered by the cleaner", "pplf_s{}", "-"),
+       ("Idea 5 + cons + online heads", "i5_s{}_cons_adv", "-"), ("  same run, moving average of weights", "i5_s{}_cons_adv_ema", "-"), ("Idea 5 + online heads, no anchor", "i5_s{}_adv", "-"), ("  same run, moving average of weights", "i5_s{}_adv_ema", "-"),
        ("pseudo-labels, moving average of weights", "-", "pl_e_ema_s{}"), ("pseudo-labels, rerun (batch 3)", "-", "pl_e_s{}")]
 def a2(A, pat):
     r = []

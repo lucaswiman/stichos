@@ -12,6 +12,10 @@ turned / mirrored copy of the same CT (turned back), relative to the starting ma
 frames and ascends the lesser of the two standardised improvements, Idea 5 on 1 cm crops and the gestalt scorer on the whole frame
 ("patch and gestalt must agree"), W = softness of the minimum; --same makes the coarse-agreement anchor the starting MODEL's map of the
 same frame through the same tiling (zero at step 0) instead of the blended starting map (which differs from any tiled frame by a 1.2 mm tile grid).
+--adv LR (with --loss i5; fourth batch): the Idea 5 heads keep learning during the adaptation (Adam, rate LR), as a discriminator:
+after every model step they take one step on (a) their original real-window loss (text / no text), (b) real text windows -> handwriting,
+(c) the adapting model's own recent frames (last 16) -> not handwriting. The backbones stay frozen. Whatever the model invents to raise the
+score is then marked down. The final heads are saved as adv_heads.pt; evaluation and stopping use the original, unchanged scorers.
 Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
 import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
@@ -19,7 +23,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); a = ap.parse_args()
+ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -46,6 +50,19 @@ if a.loss == "i5" or a.i5w > 0:
             m.fc = nn.Identity(); s_.m = m; s_.h = nn.Linear(512, 1); s_.h.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/idea5/{a.i5tag}_head{f}.pt"))
         def forward(s_, x): return s_.h(s_.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25))
     I5E = Ens("D2", [I5(f, ck).to(dev) for f, ck in enumerate(HW.LETTER)]); torch.manual_seed(a.seed)
+if a.adv > 0:
+    import bench
+    _Sw, _yw = bench.windows(); _rows = json.load(open(f"{R}/outputs/hs_v2/limegs_key/all_windows.json")); WW = torch.tensor([r["weight"] for r in _rows], device=dev).float(); SWt = torch.from_numpy(_Sw).to(dev); YWt = torch.from_numpy(_yw).float().to(dev); TXT = torch.nonzero(YWt > 0.5)[:, 0]
+    _hp = [p_ for m_ in I5E.models for p_ in m_.h.parameters()]; [p_.requires_grad_(True) for p_ in _hp]; hopt = torch.optim.Adam(_hp, lr=a.adv); FAKE = []; trng2 = torch.Generator(device="cuda"); trng2.manual_seed(7000 + a.seed)
+    def d_step(Pa_det):
+        FAKE.append(I5E.prep(Pa_det).detach()); del FAKE[:-16]; fk = torch.cat(FAKE); B = fk.shape[0]
+        i = torch.randint(0, len(SWt), (32,), device=dev, generator=trng2); j = TXT[torch.randint(0, len(TXT), (B,), device=dev, generator=trng2)]
+        x = torch.cat([affine(SWt[i][:, None], **rand_aff(32, smin=0.85, smax=1.0, shift=0.08, g=trng2)), affine(SWt[j][:, None], **rand_aff(B, smin=0.85, smax=1.0, shift=0.08, g=trng2)), fk]); ld = 0; gap = 0
+        for m_ in I5E.models:
+            with torch.no_grad(): f_ = m_.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25)
+            s_ = m_.h(f_)[:, 0]; gap += float((s_[32:32 + B].mean() - s_[32 + B:].mean()).detach())
+            ld = ld + (F.binary_cross_entropy_with_logits(s_[:32], YWt[i], reduction="none") * WW[i]).mean() + F.softplus(-s_[32:32 + B]).mean() + F.softplus(s_[32 + B:]).mean()
+        hopt.zero_grad(); ld.backward(); hopt.step(); return float(ld.detach()) / len(I5E.models), gap / len(I5E.models)
 if a.gest > 0:
     # gestalt scorer (code/scoring_eval/hw/gestalt): same frozen letter backbones, heads trained on 1.5-2.2 cm frames; input rank-normalised at 384 px, halved to 192 px
     FS = 1536
@@ -120,6 +137,8 @@ for step in range(1, a.steps + 1):
             ens = L if a.loss == "d3" else (I5E if a.loss == "i5" else D2)
             bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss in ("d3", "i5") else torch.zeros((), dtype=torch.bool)
             if bool(bad): skipped += 1; loss = (P.mean() * 0)
+            Pa_last = None if bool(bad) else Pa.detach()
+            if bool(bad): pass
             else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0) + (a.cons * cons_term(P, Pc) if a.cons > 0 else 0)
         elif a.loss == "ent": loss = -(P * torch.log(P + 1e-6) + (1 - P) * torch.log(1 - P + 1e-6)).mean() + 10 * (P.mean() - Ps.mean()) ** 2
         elif a.loss == "pl":
@@ -144,6 +163,9 @@ for step in range(1, a.steps + 1):
             g_ = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); loss = loss + a.i5w * (-I5E.value(affine(P[None, None], **g_)[:, 0])[0])
     (loss / a.nfr).backward(); tot += float(loss.detach()) / a.nfr
   gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
+  if a.adv > 0 and Pa_last is not None:
+    ld_, gap_ = d_step(Pa_last)
+    if step <= 3 or step % 10 == 0: print('  heads: loss %.3f, real text minus model frames %+.2f' % (ld_, gap_), flush=True)
   if ema is not None:
     for n_, p_ in tp: ema[n_].mul_(a.ema).add_(p_.detach(), alpha=1 - a.ema)
   log.append(dict(step=step, loss=tot, gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
@@ -151,5 +173,6 @@ for step in range(1, a.steps + 1):
   if step in CK:
     torch.save({n_: p.detach().cpu() for n_, p in tp}, f"{od}/step{step:03d}.pt")
     if ema is not None: torch.save({n_: e_.cpu() for n_, e_ in ema.items()}, f"{od.replace(arm, arm + '_ema')}/step{step:03d}.pt")
+if a.adv > 0: torch.save([m_.h.state_dict() for m_ in I5E.models], f"{od}/adv_heads.pt")
 json.dump(dict(arm=arm, args=vars(a), skipped_invalid=skipped, log=log, peak_gb=torch.cuda.max_memory_allocated() / 2**30, secs=time.time() - t0), open(f"{od}/train.json", "w"), indent=1)
 print("peak GB", torch.cuda.max_memory_allocated() / 2**30, "skipped", skipped)
