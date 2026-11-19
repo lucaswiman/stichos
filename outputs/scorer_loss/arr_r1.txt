@@ -1,0 +1,5 @@
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/anch_eval.py:23: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  vv = torch.from_numpy(c).cuda().permute(2, 0, 1)[FWD]; z = fwd(model, vv, pos, 96, False).sigmoid(); acc = torch.zeros(512, 512, device="cuda"); ws = torch.zeros(512, 512, device="cuda")
+r1 start: agreement left 0.441 right 0.406, weave index 0.089 | other scrolls: label AP 0.611, weave index 0.189
+r1 arr_s0                       Scroll 1: adapted half -0.334, untouched half -0.324, weave index 0.579 | other scrolls: label AP -0.244, weave index 0.279
+r1 arranch_s0                   Scroll 1: adapted half -0.336, untouched half -0.282, weave index 0.384 | other scrolls: label AP -0.142, weave index 0.322

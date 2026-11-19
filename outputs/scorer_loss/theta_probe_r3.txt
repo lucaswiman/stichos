@@ -1,0 +1,23 @@
+frame 0
+frame 1
+frame 2
+frame 3
+frame 4
+frame 5
+frame 6
+frame 7
+frame 8
+frame 9
+frame 10
+frame 11
+
+r3: one small step along each direction; change of the map on 8 frames of the untouched half
+direction  toward truth  weave copy  map change per unit step   cosine with oracle direction (weights)  frame-to-frame agreement of its gradients
+oracle           +0.116       0.138                     1.985                                   +1.000                                     +0.936
+random           +0.032       0.062                     0.018                                   -0.002                                       +nan
+ctr              -0.046       0.136                     1.265                                   -0.377                                     -0.011
+ctrsm            -0.103       0.202                     1.804                                   -0.494                                     +0.012
+arr              +0.145       0.112                     0.991                                   +0.295                                     -0.006
+trace            -0.093       0.133                     1.358                                   -0.189                                     +0.039
+pl               -0.108       0.168                     2.160                                   -0.977                                     +0.937
+anchor           -0.030       0.224                     1.266                                   -0.344                                     -0.001

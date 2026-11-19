@@ -1,0 +1,8 @@
+r8 start agreement 0.235 (valid tiles 10)
+r8 xr1ref change +0.262 per run +0.262
+r8 xr2ref change +0.105 per run +0.105
+r8 xmean change +0.179 per run +0.179
+r8 xdf03 change +0.175 per run +0.175
+r8 xdf06 change +0.174 per run +0.174
+r8 xdf10 change +0.128 per run +0.128
+r8 xtop2 change +0.083 per run +0.083

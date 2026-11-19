@@ -1226,3 +1226,153 @@ verified Scroll 1 letters named when told where (161), standard map.
 Five times more letters from other papyri does not help this reader on Scroll 1's ink-map letters and may cost a few. Held-out HomerComp
 accuracy does not move either, so the limit is not the number of training letters. Not tested: a larger network, or a more faithful
 conversion from photograph to ink-map look.
+
+## Why does the handwriting gradient collapse, and what works instead? (2026-11-19, in progress)
+
+User: "'Any gradient pushed through a handwriting model collapses the map.' This feels kinda defeatist. Have fresh fable and opus agents
+ideate ... Maybe we need to factor in a term in the loss function penalizing failing to recognize a randomly selected letter from the
+training data correctly ... pick the right ink out of this known-good label. It might be enough to transfer across scrolls without the
+need for new labels." Follow-up: "Maybe that just trains the ink model to distinguish which scroll it should find mesh in."
+
+Two fresh agents (Fable, Opus) were given the problem, the log and the code, and asked for a diagnosis and ranked ideas; their notes are
+`outputs/fable_suggestions/gradient_ideas_{fable,opus}.md` (with their own CPU checks alongside). In parallel the user's anchor was
+implemented and run, and three probes were built. Code: `a2_adapt.py` (`--anch`, `--anchlet`, `--lsarr`), `anch_eval.py`,
+`anch_run.sh`, `anch2_run.sh`, `arrange_probe.py`, `pixgrad_arr.py`, `theta_probe.py`, `line_probe.py`, `judge_run.sh`, `xreg_build.py`,
+`xreg_run.sh` (all `code/scorer_loss/`).
+
+**1. The letter model's input gradient carries no information about the truth; its traced-ink output does.** (`pixgrad_arr.py`, after the
+Opus agent's `pixgrad.py`.) On 1 cm frames of the weak map, with no ink model involved: cosine between the direction an objective asks
+the map to move in and the direction that raises agreement with the standard map (a random direction gives about +-0.005).
+
+| Region | centre strength + naming entropy (the gradient route) | arrangement contrast (below) | toward LetterSeg's traced ink (the tracing route) |
+|---|---|---|---|
+| 1 | +0.001 | -0.000 | +0.142 |
+| 2 | +0.004 | +0.004 | +0.199 |
+| 7 | +0.003 | +0.001 | +0.108 |
+| 3 | +0.001 | +0.000 | +0.071 |
+| 4 | +0.003 | +0.004 | +0.127 |
+| 6 | -0.003 | -0.005 | +0.048 |
+
+LetterSeg's ink output was trained to turn a noisy page into clean strokes, so "output minus input" is a trained direction. The gradient
+of its centre and letter outputs with respect to its input was never trained to mean anything (the same fact that makes adversarial
+examples possible). The same choice is made in score distillation for image generators: the denoiser's output residual is used as the
+gradient and the backward pass through the denoiser is left out.
+
+**2. One small step in weight space** (`theta_probe.py`): mean of 12 per-frame unit gradients from the left half, one step along it, change
+of the map measured on 8 frames of the untouched half. "Toward truth" = cosine of the map change with the truth direction; "with labels"
+= cosine in weight space with the direction real labels give; "consistency" = mean cosine between the gradients of different frames.
+
+| Objective | Region 1: toward truth / with labels / consistency | Region 3: toward truth / with labels / consistency |
+|---|---|---|
+| labels from the standard map (reference) | +0.256 / 1 / +0.55 | +0.116 / 1 / +0.94 |
+| random weight direction | +0.011 / 0.00 / - | +0.032 / 0.00 / - |
+| centre strength + entropy, through LetterSeg | +0.122 / +0.37 / 0.000 | -0.046 / -0.38 / -0.011 |
+| the same, input noise averaged (8 copies, sd 0.15) | -0.012 / +0.20 / +0.001 | -0.103 / -0.49 / +0.012 |
+| arrangement contrast, through LetterSeg | -0.075 / -0.22 / -0.004 | +0.145 / +0.30 / -0.006 |
+| LetterSeg's traces as labels | +0.224 / +0.89 / +0.147 | -0.093 / -0.19 / +0.039 |
+| plain pseudo-labels | -0.074 / -0.10 / +0.92 | -0.108 / **-0.98** / +0.94 |
+| ink loss on the other scrolls' hand labels | -0.052 / -0.02 / -0.015 | -0.030 / -0.34 / -0.001 |
+
+- Gradients that pass through the letter model differ completely from frame to frame (consistency 0.00) but every one of them has as
+  much leverage on the map as the label direction (map change per unit step 1.0-1.8 against 0.02 for a random direction). A hundred Adam
+  steps of such gradients is a large random move among the high-leverage directions, which destroys the map. Their sign relative to the
+  label direction is a coin toss (+0.37 in region 1, -0.38 in region 3).
+- In region 1 tracing is almost exactly the label direction (+0.89). In region 3 the label direction is a single consistent direction
+  (0.94) and plain pseudo-labels point exactly the opposite way (-0.98); tracing there leans the same wrong way (-0.19).
+- The anchor's gradient at the start is small and inconsistent: the weak model is already at its optimum on those tiles.
+
+**3. Arrangement contrast: a label-free rating that mesh does not raise** (`arrange_probe.py`). LetterSeg's centre strength on a 1 cm frame
+as it is, minus the same frame with its 64 tiles of 128 px (the ink model's own tiles, 1.2 mm) shuffled; 48 frames per map.
+
+| Map | r1 | r2 | r7 | r3 | r4 | r6 |
+|---|---|---|---|---|---|---|
+| standard model | +0.160 | +0.158 | +0.158 | +0.127 | +0.105 | +0.135 |
+| weak start | -0.015 | -0.005 | -0.042 | -0.031 | +0.015 | -0.044 |
+| after half the region labelled | +0.056 | +0.056 | +0.057 | +0.055 | +0.022 | +0.082 |
+| after region 1's three letters | +0.054 | +0.078 | +0.045 | +0.045 | +0.050 | +0.067 |
+| tracing, one round (true change +0.03 / +0.06 / +0.08 / -0.20 / +0.02 / -0.01) | +0.032 | -0.011 | -0.001 | -0.085 | -0.018 | -0.036 |
+| tracing refreshed (true change +0.19 / +0.07 / +0.09 / -0.25 / +0.08 / 0.00) | +0.092 | +0.021 | -0.003 | -0.037 | +0.021 | -0.022 |
+| collapsed by the gradient route (r1) | -0.058 | | | | | |
+
+On the standard map shuffling takes the letters found per frame from 46-64 to 4-9; on weak and collapsed maps it changes nothing. It
+separates good maps from bad by a wide margin and follows the larger changes; small changes (under 0.05 agreement) are within its noise
+at 48 frames. **As a gradient it is as useless as the others** (table 1, and `ls_s0_arr_foldA`: region 1 -0.32, weave index 0.58).
+
+**4. All of the adaptation, good or bad, is in the first layer, and label-free tracing carries across regions** (Fable agent's claim from
+two-crop CPU checks; confirmed here on whole regions, `xreg_build.py`, `xreg_run.sh`, no training). The first layer is `DepthFusion`
+(two 3x3x3 convolutions and an attention over the 17 depth planes; 7,425 of the 35,073 adapted weights). Each region's refreshed-tracing
+run (no labels) changed the weights by an update; those updates are applied elsewhere. Change in agreement, whole region:
+
+| Target region (start) | its own tracing, in place (untouched half, earlier) | region 1's tracing weights | region 2's tracing weights | mean of the OTHER five regions' updates | the same, first layer only, step 0.3 / 0.6 / 1.0 | own update: first layer only / everything else only |
+|---|---|---|---|---|---|---|
+| 1 (0.423) | +0.19 | - | +0.070 | +0.106 | +0.129 / +0.091 / +0.018 | +0.216 / +0.006 |
+| 2 (0.345) | +0.07 | +0.211 | - | +0.106 | +0.136 / +0.093 / +0.015 | +0.040 / -0.007 |
+| 7 (0.303) | +0.09 | +0.273 | +0.089 | +0.206 | +0.195 / +0.194 / +0.139 | +0.069 / +0.006 |
+| 3 (0.336) | -0.25 | **+0.280** | +0.058 | +0.174 | +0.185 / +0.160 / +0.084 | -0.228 / +0.018 |
+| 4 (0.269) | +0.08 | **+0.250** | +0.083 | +0.188 | +0.206 / +0.167 / +0.083 | +0.078 / +0.002 |
+| 6 (0.300) | 0.00 | **+0.267** | +0.070 | +0.246 | +0.228 / +0.226 / +0.147 | +0.017 / -0.003 |
+
+- **Label-free tracing in region 1, applied to the regions where tracing in place failed, gives +0.25 to +0.28**: as much as region 1's
+  three hand-labelled letters gave there (+0.22 / +0.26 / +0.24). No Scroll 1 label is involved anywhere in that chain.
+- **Without choosing a region**: the plain mean of the other five regions' updates is positive in all six regions (+0.11 to +0.25, mean
+  +0.17), including the regions whose own tracing was harmful or useless. Errors made in different places do not add up; the shared part does.
+- Which source region matters: region 2's weights give only +0.06 to +0.09. Agreement between regions' updates (cosine of each with the
+  mean of the rest, first layer) did NOT pick regions 1 and 2 here (it picked 4 and 6, which share a LetterSeg fold); the two-most-agreeing
+  rule gives +0.04 to +0.24. Region 3 is the least agreeing region for every target, which is right.
+- The first-layer part of an update reproduces the whole effect (region 1 +0.216 of +0.22; region 3 -0.228 of -0.25); everything else
+  (27,648 normalisation weights) contributes +-0.02.
+- Arrangement contrast rises most where the tracing update is good (region 1: -0.015 -> +0.092; all others at most +0.04), so
+  "keep the update whose map gains most contrast" would have picked region 1. Chosen after seeing the data; to be tested.
+
+**5. The anchor on known-good labels of other scrolls** (user proposal). `--anch` = ink loss on 32 hand-labelled crops of PHerc 0814 /
+0841 / 0009B per step; `--anchlet` = LetterSeg must trace and read those letters from the ink model's map as it does from the clean label.
+- **Scale and direction.** Before clipping, the handwriting gradient is 7-70 and the anchor's 0.3-1.3; their cosine averages about 0
+  (range -0.59 to +0.33). At weight 1 the anchor is a few percent of the update.
+- **The other scrolls do see a collapse**: the arrangement-contrast collapse on region 1 costs them 0.24 label AP (0.611 -> 0.367) and
+  their weave index rises 0.19 -> 0.28. The model does not confine the mesh to Scroll 1.
+- **But they see true fixes just as much** (`judge_run.sh`, 150 labelled tiles not used as anchor; the same check by the Fable agent on 18 tiles):
+
+| Weights fitted on Scroll 1 | Scroll 1, untouched half | Other scrolls' label AP |
+|---|---|---|
+| region 1, tracing, static seeds 0 / 1 / 2 | +0.03 / +0.06 / +0.08 | -0.06 / -0.09 / -0.12 |
+| region 1, tracing refreshed | +0.19 | -0.10 |
+| region 1, three hand-labelled letters | +0.16 | -0.12 |
+| region 1, plain pseudo-labels | -0.02 | -0.09 |
+| region 3, tracing, static seeds 0 / 1 / 2 | -0.20 / -0.19 / -0.13 | -0.07 / -0.07 / -0.07 |
+| region 3, tracing refreshed | -0.25 | -0.25 |
+| region 3, three hand-labelled letters | +0.09 (adapted half +0.35) | -0.25 |
+| region 3, plain pseudo-labels | -0.13 | -0.04 |
+
+  Every adaptation to Scroll 1 costs the other scrolls, helpful ones as much as harmful ones. The scans want different first layers, so
+  with shared weights "stay right on the labelled scrolls" can neither anchor nor judge. This is the structural reason the plain proposal
+  cannot work, and the reason for a first layer per scroll.
+- Trained arms: see the table at the end of this section (filled in as runs finish).
+
+**6. A straight line along a gradient does not reach the fix** (`line_probe.py`, region 3). Moving the weights along the mean label
+gradient (the "oracle" direction of table 2) helps for no step size: -0.01 at 0.1, -0.15 at 0.2, -0.35 at 1.6; the opposite sign is worse.
+Plain pseudo-labels and tracing directions likewise. The fix that 100 Adam steps with labels find is not on the line the first gradient
+points along, so "search a line with a judge" only makes sense along finished updates (table 4), not along gradients. The label-free
+judges were also unreliable on these badly damaged maps (arrangement contrast +0.05 on a map with agreement -0.33; 24 frames).
+
+**7. Anchored runs** (`anch_run.sh`, `anch2_run.sh`, `anch_eval.py`; seed 0, left half adapted). Change in agreement on the untouched half
+of the Scroll 1 region; in brackets the change in label AP on 150 labelled tiles of the other scrolls that were not used as anchor.
+
+| Arm | Region 1 | Region 2 | Region 7 | Region 3 |
+|---|---|---|---|---|
+| handwriting gradient alone (LetterSeg centre strength + naming entropy) | -0.360 (-0.254) | -0.262 (-0.202) | -0.316 (-0.214) | |
+| anchor alone, nothing from Scroll 1 | -0.025 (-0.018) | -0.017 (-0.018) | +0.013 (-0.029) | |
+| gradient + ink anchor, weight 1 | -0.153 (-0.195) | -0.233 (-0.178) | -0.174 (-0.215) | |
+| gradient + ink anchor + letter-reading anchor, weight 1 | -0.270 (-0.134) | -0.311 (-0.243) | -0.059 (-0.220) | |
+| gradient + ink anchor, weight 100 | -0.084 (-0.032) | -0.044 (-0.030) | -0.017 (-0.016) | -0.073 (-0.022) |
+| arrangement-contrast gradient alone / + anchor weight 1 | -0.324 (-0.244) / -0.282 (-0.142) | | | |
+| tracing refreshed, no anchor | +0.185 (-0.104) | +0.070 (-0.183) | +0.088 (-0.211) | -0.248 (-0.249) |
+| tracing refreshed + ink anchor, weight 3 | +0.107 (-0.016) | +0.040 (-0.021) | +0.022 (-0.031) | **+0.004** (-0.019) |
+
+- **With the handwriting gradient**: at weight 1 the anchor is outvoted and the map still collapses; at weight 100 the collapse is
+  prevented (weave index 0.08-0.12 instead of 0.35-0.40) and nothing is gained (-0.02 to -0.08). The anchor can stop the damage; it cannot
+  make an uninformative gradient informative.
+- **With tracing** the anchor acts as a brake: it removes the harm in region 3 (-0.25 -> 0.00) and roughly halves the gains elsewhere
+  (+0.19 / +0.07 / +0.09 -> +0.11 / +0.04 / +0.02). Mean over the four regions +0.04 with the anchor against +0.02 without, and no
+  harmful case; the other scrolls keep their AP (-0.02 to -0.03 instead of -0.10 to -0.25).
+- The letter-reading anchor added nothing over the ink anchor (LetterSeg reads the clean hand labels of the other scrolls poorly:
+  median centre response 0.37, letters often cut by the 5 mm tile).

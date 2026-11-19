@@ -1,0 +1,13 @@
+375 frames (1 cm, stride 2.5 mm, six regions, LetterSeg fold not trained on the region's noise); frames with >= 50 traced px: 375
+pooled trace precision, all frames: 0.397
+centre strength: Spearman with per-frame precision +0.13; pooled precision of top 15 / 30 / 60 frames: 0.422 / 0.449 / 0.356 | regions of top 30: r1:3,r2:16,r3:0,r4:7,r6:3,r7:1
+- shape similarity: Spearman with per-frame precision +0.27; pooled precision of top 15 / 30 / 60 frames: 0.606 / 0.551 / 0.532 | regions of top 30: r1:5,r2:12,r3:1,r4:6,r6:4,r7:2
+orientation specificity: Spearman with per-frame precision +0.13; pooled precision of top 15 / 30 / 60 frames: 0.597 / 0.500 / 0.447 | regions of top 30: r1:3,r2:15,r3:2,r4:9,r6:1,r7:0
+trust = c - s + o: Spearman with per-frame precision +0.24; pooled precision of top 15 / 30 / 60 frames: 0.555 / 0.575 / 0.481 | regions of top 30: r1:3,r2:16,r3:0,r4:10,r6:1,r7:0
+c - s: Spearman with per-frame precision +0.28; pooled precision of top 15 / 30 / 60 frames: 0.530 / 0.500 / 0.515 | regions of top 30: r1:3,r2:13,r3:0,r4:9,r6:4,r7:1
+  r1: frames 81, pooled precision 0.558
+  r2: frames 81, pooled precision 0.522
+  r3: frames 53, pooled precision 0.245
+  r4: frames 63, pooled precision 0.312
+  r6: frames 61, pooled precision 0.277
+  r7: frames 36, pooled precision 0.388

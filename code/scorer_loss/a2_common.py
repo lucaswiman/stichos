@@ -30,8 +30,8 @@ def load_data(null=False):
 def to_vol(ct):   # (h,w,16) uint8 -> [17,h+256,w+256] uint8 on GPU, 128 px reflect pad
     return torch.from_numpy(np.pad(ct, ((128, 128), (128, 128), (0, 0)), mode="reflect")[:, :, FWD]).cuda().permute(2, 0, 1).contiguous()
 
-def load_model(ckpt=None, train=True):
-    d = torch.load(f"{R}/outputs/scoring_eval/L3/ckpt/main/step01200.pt", map_location="cpu", weights_only=True); m = teacher_model.HybridInk(); m.load_state_dict(d["model"]); m = m.cuda().eval()
+def load_model(ckpt=None, train=True):   # env A2_CKPT: another starting model (e.g. per-scroll first layers, l3_train_stems.py)
+    d = torch.load(os.environ.get("A2_CKPT", f"{R}/outputs/scoring_eval/L3/ckpt/main/step01200.pt"), map_location="cpu", weights_only=True); m = teacher_model.HybridInk(); m.load_state_dict(d["model"]); m = m.cuda().eval()
     tp = []
     for n_, p in m.named_parameters():
         ok = n_.startswith("depth_fusion.") or ".norm." in n_; p.requires_grad_(ok and train)

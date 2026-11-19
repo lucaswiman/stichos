@@ -1,11 +1,11 @@
 """Run the starting model and any adapted weights on one Scroll 1 region and score the maps against the dense reference.
 usage: A2_REGION=rK apply_weights.py NAME=PATH [NAME=PATH ...]     (PATH = a stepNNN.pt of any region's run; several paths joined by '+' are
-averaged as separate runs). Appends to outputs/scorer_loss/apply/<region>.json: {name: {all, left, right, n, runs:[...]}} with 'start' first."""
+averaged as separate runs). Env APPLY_TAG (with A2_CKPT): results for another starting model go to apply/<region><tag>.json. Appends to outputs/scorer_loss/apply/<region>.json: {name: {all, left, right, n, runs:[...]}} with 'start' first."""
 import sys, os, json, numpy as np, torch
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import dense_lib as DL
-reg = REG or "r1"; os.makedirs(f"{OUT}/apply", exist_ok=True); fn = f"{OUT}/apply/{reg}.json"; res = json.load(open(fn)) if os.path.exists(fn) else {}
+reg = REG or "r1"; os.makedirs(f"{OUT}/apply", exist_ok=True); fn = f"{OUT}/apply/{reg}{os.environ.get('APPLY_TAG', '')}.json"; res = json.load(open(fn)) if os.path.exists(fn) else {}
 ct, ink, sup, canon, pub = load_data(); v = to_vol(ct); model, tp = load_model(train=False); base = {n: p.detach().clone() for n, p in tp}; ref = DL.Ref(reg)
 def run(sd):
     for n, p in tp: p.data.copy_(base[n] if sd is None else sd[n].to(p.device))

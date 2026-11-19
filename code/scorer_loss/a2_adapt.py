@@ -12,6 +12,21 @@ ink map goes through the frozen LetterSeg model (code/letters_truth/letterseg.py
            the letters have different shapes, high (0.86-0.89) on mesh and on the weak map, 0.66 on the standard map (diversity of shapes, not names)
   --lslab  ordinary ink loss on the pixels LetterSeg traces (ink >= 0.6, background <= 0.1) on the current map (--lssrc: on the starting map)
 plus the usual limit on the map's mean ink. Arm name ls_s<seed><tag>.
+  --lsarr W  arrangement contrast (2026-11-19): W x (centre strength of the frame with the ink model's own 128 px tiles shuffled, minus centre
+           strength of the frame as it is). Both frames hold exactly the same tile outputs, so anything the letter model likes inside single
+           tiles (mesh drawn as strokes: arrange_probe.py) cancels; only letters, which span several tiles, count. --lsarrn N shuffles per step.
+Anchor on known-good labels (added 2026-11-19, user proposal: "penalise failing to recognise a randomly selected letter from the training
+data correctly ... pick the right ink out of this known-good label"). Every step, besides the term on the unlabelled Scroll 1 frame, the SAME
+weights are also run on hand-labelled letters of the three other scrolls (the weak model's own training tiles) and charged for getting them wrong:
+  --anch W     ordinary ink loss on 32 labelled 128 px crops (letters traced by hand, each with a ring of labelled background)
+  --anchlet W  the letter model must read those letters correctly from the ink model's map: the tile's map (512 px -> 96 px, rank-normalised
+               like a Scroll 1 frame) goes through the frozen LetterSeg, and on the labelled area (a) its traced ink must equal the hand
+               label, (b) the letter it names and (c) its centre response must equal what it reads from the clean hand label itself
+  --anchn N    number of labelled tiles held on the GPU (default 240)
+  --anchbal B  balance the two gradients (user, 2026-11-19: the target gradient was 10-100x the anchor's): the target term's gradient and the
+               anchor's are each scaled to length 1 and added as target + B x anchor, instead of adding the losses
+  --anchproj   with --anchbal: first remove from the target gradient its component against the anchor gradient (only when they conflict)
+Use --loss spec for the anchor alone (no handwriting gradient on the target), --loss ls or i5 for anchor + gradient.
 pplf / pplp (added 2026-11-18): pseudo-labels passed through the handwriting cleaner (code/scoring_eval/hw/idea4). pplf = the plain
 pseudo-labels, but confident ink the cleaner rejects becomes background and only ink it accepts stays ink; pplp = labels taken from the
 cleaned map alone.
@@ -42,7 +57,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--labfile", default=""); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--lsfdiv", type=float, default=0.0); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
+ap.add_argument("--labfile", default=""); ap.add_argument("--lsarr", type=float, default=0.0); ap.add_argument("--lsarrn", type=int, default=2); ap.add_argument("--anch", type=float, default=0.0); ap.add_argument("--anchlet", type=float, default=0.0); ap.add_argument("--anchn", type=int, default=240); ap.add_argument("--anchbal", type=float, default=0.0); ap.add_argument("--anchproj", action="store_true"); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--lsfdiv", type=float, default=0.0); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_p{a.place}" if a.place != "oracle" else "") + (f"_l{a.lab}" if a.lab != "trace" else "") + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -149,7 +164,7 @@ if a.weave > 0:
 if a.sel > 0:
     with torch.no_grad(): _g = torch.cat([I5E.value(torch.stack([Psrc_t[y:y + 1024, x:x + 1024] for x in range(0, HALF - 1023, 128)])) for y in range(0, 2049, 128)])
     SEL_T = float(torch.quantile(_g, 1 - a.sel)); print("frame selection: starting-map Idea 5 over %d frames: min %.2f median %.2f max %.2f; training on frames above %.2f" % (len(_g), float(_g.min()), float(_g.median()), float(_g.max()), SEL_T), flush=True)
-if a.loss == "ls":
+if a.loss == "ls" or a.anchlet > 0:
     sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/letters_truth"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/greek_htr")
     import letterseg as LSM, pages as PG, pickle
     LSN = LSM.load(a.lstag); [p_.requires_grad_(False) for p_ in LSN.parameters()]; torch.manual_seed(a.seed)
@@ -162,7 +177,33 @@ if a.loss == "ls":
         if len(o_) >= 3: f_ = F.normalize(F.avg_pool2d(LSN.last_d2.float(), 5, 1, 2)[0][:, ys_[o_], xs_[o_]].t(), dim=1); sm_ = f_ @ f_.t(); fs_ = (sm_.sum() - sm_.diag().sum()) / (len(o_) * (len(o_) - 1))
         LS_FS[0] = fs_
         return ctr, ent, pc[:24].sum((1, 2)) / ln_.sum().clamp(min=1e-4), F.interpolate(torch.sigmoid(zi.float()).detach(), size=1024, mode="bilinear", align_corners=False)[0, 0]
-opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0; rng2 = np.random.default_rng(5000 + a.seed)
+if a.anch > 0 or a.anchlet > 0:
+    _C = f"{R}/outputs/scoring_eval/L3/cache"; _lab = np.load(f"{_C}/lab.npy", mmap_mode="r"); _ctm = np.load(f"{_C}/ct.npy", mmap_mode="r")
+    _sh = np.array([float((np.asarray(_lab[i][::4, ::4]) > 0).mean()) for i in range(len(_lab))]); _ok = np.nonzero(_sh > 0.05)[0]; _ids = np.sort(np.random.default_rng(900).permutation(_ok)[:a.anchn])   # same tiles for every seed; anch_eval.py tests on the tiles after these
+    ACT = torch.from_numpy(np.stack([np.asarray(_ctm[i]) for i in _ids])).cuda(); ALAB = torch.from_numpy(np.stack([np.asarray(_lab[i]) for i in _ids])).cuda(); _lb = (ALAB > 0).cpu().numpy()
+    acand = np.array([(t, y, x) for t in range(len(_ids)) for y in range(0, 385, 64) for x in range(0, 385, 64) if _lb[t, y:y + 128, x:x + 128].sum() >= 600]); rng3 = np.random.default_rng(9000 + a.seed); FWDt = torch.tensor(FWD, device="cuda")
+    print("anchor: %d labelled tiles of the other scrolls (of %d with labels on over 5%% of the tile), %d crops" % (len(_ids), len(_ok), len(acand)), flush=True)
+    def anch_ink():
+        sel = acand[rng3.integers(0, len(acand), 32)]; xs, ys = [], []
+        for t, y, x in sel:
+            c = ACT[t, y:y + 128, x:x + 128].index_select(2, FWDt).permute(2, 0, 1); l = ALAB[t, y:y + 128, x:x + 128]; k = int(rng3.integers(0, 4)); fl = bool(rng3.integers(0, 2))
+            c = torch.rot90(c, k, (1, 2)); l = torch.rot90(l, k, (0, 1))
+            if fl: c = c.flip(2); l = l.flip(1)
+            xs.append(c); ys.append(l)
+        with torch.autocast("cuda", dtype=torch.bfloat16): z_ = model(teacher_model.robust_mad(torch.stack(xs).float()[:, None]))
+        return l3_train.loss_fn(z_, torch.stack(ys))
+    _p16 = [(y, x) for y in range(0, 512, 128) for x in range(0, 512, 128)]
+    def tile_map(mdl, t): return fwd(mdl, ACT[t].index_select(2, FWDt).permute(2, 0, 1), _p16).view(4, 4, 128, 128).permute(0, 2, 1, 3).reshape(512, 512).sigmoid()   # [512,512] map of anchor tile t
+    def anch_let(nt=4):
+        ts = rng3.integers(0, len(_ids), nt); P_ = torch.stack([tile_map(model, int(t)) for t in ts]); L_ = ALAB[torch.from_numpy(ts).cuda()]
+        ink_ = F.adaptive_avg_pool2d((L_ == 2).float()[:, None], 96); sup_ = (F.adaptive_avg_pool2d((L_ > 0).float()[:, None], 96) > 0.5).float(); s24 = (F.adaptive_avg_pool2d(sup_, 24) > 0.5).float()
+        zi, zc, zh = LSN(PG.soft_rank(F.adaptive_avg_pool2d(P_[:, None], 96)).view(nt, 1, 96, 96))
+        with torch.no_grad(): ti, tc, th = LSN(ink_)      # what the letter model reads from the clean hand label
+        l_i = (F.binary_cross_entropy_with_logits(zi.float(), (ink_ > 0.5).float(), reduction="none") * sup_).sum() / sup_.sum().clamp(min=1)
+        pt = F.softmax(tc.float(), 1); l_c = ((pt * (torch.log(pt + 1e-6) - F.log_softmax(zc.float(), 1))).sum(1, keepdim=True) * s24).sum() / s24.sum().clamp(min=1)
+        l_h = (F.binary_cross_entropy_with_logits(zh.float(), torch.sigmoid(th.float()), reduction="none") * s24).sum() / s24.sum().clamp(min=1)
+        return l_i + l_c + l_h, (float(l_i.detach()), float(l_c.detach()), float(l_h.detach()))
+opt = torch.optim.Adam(train_p, lr=a.lr); ANCH_LOG = []; log = []; t0 = time.time(); skipped = 0; rng2 = np.random.default_rng(5000 + a.seed)
 ema = {n_: p.detach().clone() for n_, p in tp} if a.ema > 0 else None
 if ema is not None: os.makedirs(od.replace(arm, arm + "_ema"), exist_ok=True)
 def penalty(P, Pmean_src): return 10 * F.relu((P.mean() - Pmean_src).abs() - 0.05) ** 2
@@ -200,7 +241,11 @@ for step in range(1, a.steps + 1):
             ct_ = cons_term(P, P0f if a.same else Ps) if a.cons > 0 else P.sum() * 0; pn_ = penalty(P, Ps.mean()); loss = a.gest * torch.logsumexp(torch.stack([-d5, -dg]) / a.gest, 0) + pn_ + a.cons * ct_
             if step <= 3 or step % 10 == 0: print('  d5 %+.2f dg %+.2f cons %.3f pen %.3f' % (float(d5.detach()), float(dg.detach()), float(ct_.detach()), float(pn_.detach())), flush=True)
         else:
-            z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]; Pc = Ps
+            if a.lsarr > 0:   # keep the 81 tile outputs so the same frame can be reassembled with its tiles shuffled
+                _y0 = fy + 128 - int(ph[0]); _x0 = fx + 128 - int(ph[1]); ZT = fwd(model, v[:, _y0:_y0 + 1152, _x0:_x0 + 1152], [(y_, x_) for y_ in range(0, 1152, 128) for x_ in range(0, 1152, 128)])
+                asm_ = lambda zt_: zt_.view(9, 9, 128, 128).permute(0, 2, 1, 3).reshape(1152, 1152)[int(ph[0]):int(ph[0]) + 1024, int(ph[1]):int(ph[1]) + 1024]; z = asm_(ZT)
+            else: z = frame_logits(model, v, fy, fx, ph, rot, flip)
+            P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]; Pc = Ps
             if a.same:
                 with torch.no_grad(): Pc = frame_logits(model0, v, fy, fx, ph, rot, flip).sigmoid()
         if a.gest > 0: pass
@@ -222,8 +267,13 @@ for step in range(1, a.steps + 1):
             else: yl[c <= 0.1] = 1; yl[c >= 0.6] = 2
             loss = l3_train.loss_fn(z[None, None], yl[None]); log_extra = dict(ink_frac=float((yl == 2).float().mean()), bg_frac=float((yl == 1).float().mean()))
         elif a.loss == "ls":
+            arr_ = P.sum() * 0
+            if a.lsarr > 0: arr_ = torch.stack([ls_terms(asm_(ZT[torch.randperm(81, generator=trng, device="cuda")]).sigmoid())[0] for _ in range(a.lsarrn)]).mean()
             ctr_, ent_, mix_, tr_ = ls_terms(P); mm_ = 0.8 * LS_MIX[0] + 0.2 * mix_; kl_ = (mm_ * (torch.log(mm_ + 1e-6) - torch.log(LS_PRIOR))).sum(); LS_MIX[0] = mm_.detach()
             loss = -a.lsctr * ctr_ + a.lscert * ent_ + a.lsdiv * kl_ + a.lsfdiv * LS_FS[0] + penalty(P, Ps.mean())
+            if a.lsarr > 0:
+                loss = loss + a.lsarr * (arr_ - ctr_)
+                if step <= 3 or step % 10 == 0: print('  arrangement: centre strength as is %.3f, tiles shuffled %.3f, contrast %+.3f' % (float(ctr_.detach()), float(arr_.detach()), float((ctr_ - arr_).detach())), flush=True)
             if a.lslab > 0:
                 if a.lssrc:
                     with torch.no_grad(): tr_ = ls_terms(Ps)[3]
@@ -244,6 +294,23 @@ for step in range(1, a.steps + 1):
         if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P, Pc)
         if a.i5w > 0 and a.loss != "i5":
             g_ = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); loss = loss + a.i5w * (-I5E.value(affine(P[None, None], **g_)[:, 0])[0])
+    if a.anch > 0 or a.anchlet > 0:
+        tg_ = float(loss.detach()); ai_ = anch_ink() if a.anch > 0 else None; al_ = anch_let() if a.anchlet > 0 else None
+        if a.anchbal == 0 and (step <= 3 or step % 10 == 0):   # do the target gradient and the anchor gradient pull the shared weights in conflicting directions (cosine < 0) or unrelated ones (about 0)?
+            gv_ = lambda l_: torch.cat([(g_ if g_ is not None else torch.zeros_like(p_)).flatten() for g_, p_ in zip(torch.autograd.grad(l_, train_p, retain_graph=True, allow_unused=True), train_p)]).float()
+            gt_ = gv_(loss); ga_ = gv_((a.anch * ai_ if ai_ is not None else 0) + (a.anchlet * al_[0] if al_ is not None else 0)); cs_ = float(F.cosine_similarity(gt_, ga_, 0)); ANCH_LOG.append(dict(step=step, g_target=float(gt_.norm()), g_anchor=float(ga_.norm()), cos=cs_))
+            print('  gradient size: target %.2f, anchor %.2f, cosine between them %+.3f' % (float(gt_.norm()), float(ga_.norm()), cs_), flush=True)
+        if a.anchbal > 0:
+            gv2_ = lambda l_: [(g_ if g_ is not None else torch.zeros_like(p_)).float() for g_, p_ in zip(torch.autograd.grad(l_, train_p, retain_graph=False, allow_unused=True), train_p)]
+            gT_ = gv2_(loss); gA_ = gv2_((a.anch * ai_ if ai_ is not None else 0) + (a.anchlet * al_[0] if al_ is not None else 0)); nT_ = torch.sqrt(sum((g_ ** 2).sum() for g_ in gT_)) + 1e-12; nA_ = torch.sqrt(sum((g_ ** 2).sum() for g_ in gA_)) + 1e-12
+            gT_ = [g_ / nT_ for g_ in gT_]; gA_ = [g_ / nA_ for g_ in gA_]; dot_ = sum((x_ * y_).sum() for x_, y_ in zip(gT_, gA_))
+            if a.anchproj and float(dot_) < 0: gT_ = [x_ - dot_ * y_ for x_, y_ in zip(gT_, gA_)]
+            for p_, x_, y_ in zip(train_p, gT_, gA_): p_.grad = (x_ + a.anchbal * y_ if p_.grad is None else p_.grad + x_ + a.anchbal * y_) / a.nfr
+            if step <= 3 or step % 10 == 0: print('  balanced: target gradient %.2f, anchor gradient %.2f before scaling, cosine %+.3f' % (float(nT_), float(nA_), float(dot_)), flush=True)
+            tot += float(loss.detach()) / a.nfr; continue
+        if ai_ is not None: loss = loss + a.anch * ai_
+        if al_ is not None: loss = loss + a.anchlet * al_[0]
+        if step <= 3 or step % 10 == 0: print('  anchor: target term %+.3f, ink loss on the other scrolls %s, letter reading there (traced ink / letter named / centre) %s' % (tg_, 'off' if ai_ is None else '%.3f' % float(ai_.detach()), 'off' if al_ is None else '%.3f / %.3f / %.3f' % al_[1]), flush=True)
     (loss / a.nfr).backward(); tot += float(loss.detach()) / a.nfr
   gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
   if a.adv > 0 and Pa_last is not None:
@@ -257,5 +324,5 @@ for step in range(1, a.steps + 1):
     torch.save({n_: p.detach().cpu() for n_, p in tp}, f"{od}/step{step:03d}.pt")
     if ema is not None: torch.save({n_: e_.cpu() for n_, e_ in ema.items()}, f"{od.replace(arm, arm + '_ema')}/step{step:03d}.pt")
 if a.adv > 0: torch.save([m_.h.state_dict() for m_ in I5E.models], f"{od}/adv_heads.pt")
-json.dump(dict(arm=arm, args=vars(a), skipped_invalid=skipped, log=log, peak_gb=torch.cuda.max_memory_allocated() / 2**30, secs=time.time() - t0), open(f"{od}/train.json", "w"), indent=1)
+json.dump(dict(arm=arm, args=vars(a), skipped_invalid=skipped, log=log, anch_log=ANCH_LOG, peak_gb=torch.cuda.max_memory_allocated() / 2**30, secs=time.time() - t0), open(f"{od}/train.json", "w"), indent=1)
 print("peak GB", torch.cuda.max_memory_allocated() / 2**30, "skipped", skipped)
