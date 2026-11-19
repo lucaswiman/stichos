@@ -1055,6 +1055,21 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   Its ink output on the weak map (regions it took no noise from): stroke AUROC 0.66 / 0.74 / 0.65 on regions 1 / 2 / 7; ink labels
   (>= 0.6) are 60% / 61% / 43% real with recall 0.17 / 0.18 / 0.09. On the regions that supplied its noise it is at or below chance (0.43-0.59),
   the same contamination as in the planted runs. The "letters" label variant came out identical to the "ink" one.
-- **Running.** (a) Self-training loop, three rounds on regions 1, 2, 7 (`loop_run.sh`: LetterSeg traces ink on the current map, the ink model
-  is adapted on those traces, repeat). (b) LetterSeg version 2 (`LS_GEN=v2`: depth-profile planting for the weak regime, suspected ink in
-  the noise left out of the losses).
+- **Self-training loop with the handwriting model as the labeller** (`loop_run.sh foldA rK 3`; no human labels, one seed). Each round:
+  LetterSeg traces ink on the region's current map (ink where its ink output >= 0.6, background where <= 0.1), the ink model is adapted on
+  the left half from the starting weights with those labels, and the new whole-region map feeds the next round. Agreement with the
+  standard map, whole region / untouched half:
+
+  | Region | Start | Round 1 | Round 2 | Round 3 | Ink labels that were real, rounds 1-3 |
+  |---|---|---|---|---|---|
+  | 1 | 0.423 / 0.406 | 0.480 / 0.431 | 0.581 / 0.535 | 0.604 / 0.551 | 60%, 67%, 69% |
+  | 2 | 0.345 / 0.407 | 0.414 / 0.464 | 0.445 / 0.498 | 0.430 / 0.481 | 61%, 57%, 60% |
+  | 7 | 0.303 / 0.294 | 0.374 / 0.376 | 0.312 / 0.329 | 0.268 / 0.302 | 43%, 37%, 37% |
+
+  Round 1 improves all three regions (plain pseudo-labels: -0.006 and -0.037 on regions 1 and 2). Region 1 keeps climbing to +0.18
+  (three hand-labelled letters gave +0.16, ten traced letters +0.24), region 2 levels off at +0.09-0.10, region 7 falls back below its
+  start by round 3; it is also where the labels were least often right.
+  Choosing the round without labels (three regions, so only indicative): LetterSeg's mean strength of its 40 strongest letter centres picks
+  rounds 3 / 1 / 0 (true best 3 / 2 / 1); the Idea 5 score picks 3 / 1 / 2. Neither beats always stopping at round 2.
+- **Running.** LetterSeg version 2 (`LS_GEN=v2`: depth-profile planting for the weak regime, suspected ink in the noise left out of the
+  losses), then the same loop with it. Cross-scroll seed trainings resumed.

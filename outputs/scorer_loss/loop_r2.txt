@@ -1,0 +1,6 @@
+r2 start agreement 0.345 (valid tiles 36)
+r2 loop1_foldA change +0.069 per run +0.069
+r2 start agreement 0.345 (valid tiles 36)
+r2 loop2_foldA change +0.100 per run +0.100
+r2 start agreement 0.345 (valid tiles 36)
+r2 loop3_foldA change +0.086 per run +0.086

@@ -8,3 +8,4 @@ stopped frame-selection queue (584811); paused weave-penalty queues at shell lev
 2026-11-19 06:57 paused (SIGSTOP) cross-scroll seed trainings to free the GPU for letterseg: 731712
 731813
 731847 ; resume with kill -CONT
+2026-11-19 08:14 resumed (SIGCONT) the three cross-scroll seed trainings 731712 731813 731847
