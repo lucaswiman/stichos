@@ -976,5 +976,24 @@ handwriting model? I think you're giving up on the idea of using it to train ink
   the refined map's agreement with the standard map 0.42 -> 0.56 and 0.34 -> 0.50 (blurred weak map 0.50 / 0.41). The three starting points
   (random, letter classifier, handwriting cleaner) give the same test numbers: the handwriting pretraining adds nothing once real pairs are
   available. Heavily overfitted on its training regions (AUROC 0.98).
-- **Running.** Reader counts on all 161 letters and on adapted maps (`eval_readers.py`); planted handwriting (`planted.py`: HomerComp
-  handwriting added faintly to the weak map's own noise, no labels); ink-model adaptation on the refiner's pseudo-labels (`ref_run.sh`).
+- **How many letters the reader identifies** (`eval_readers.py`, `outputs/letters_truth/readers_truth.md`). 161 verified letters, six regions.
+  "Told where" = one window per true letter. "Unaided" = the reader scans the region and its N strongest detections are kept (N = letters
+  in the region); a letter counts when a detection lies in its box with the right class.
+
+  | Map | Told where: our ensemble | Told where: Hell-Char model | Unaided: letters found | Unaided: found and identified |
+  |---|---|---|---|---|
+  | Standard model's map | 111 | 90 | 121 | 78 |
+  | Weak model's map | 44 | 29 | 72 | 13 |
+  | Weak model after 3 simulated letters in the region | 62 | 41 | 86 | 24 |
+  | after 10 letters | 79 | 52 | 93 | 34 |
+  | after the whole half | 76 | 66 | 94 | 37 |
+  | after region 1's three hand-labelled letters (applied unchanged) | 76 | 53 | 87 | 32 |
+
+  Boxes cover about half of each region, so "found" on the weak map (72) is close to what random detections would give. Single variants
+  on the standard map, told where: 100-113. The blind annotator pass (no positions given, Greek context used) got 112.
+- **Fitting the reader to this scribe** (`hand_adapt.py`): a logistic layer on the frozen classifier features, fitted on the verified letters
+  of five regions and tested on the sixth: 110-111 of 161, against 111 without it. No gain from 130 letters of the same hand.
+- **Ceiling, second split** (test regions 4 and 7): stroke AUROC 0.78-0.83; agreement 0.27 -> 0.41-0.46 and 0.30 -> 0.45-0.48
+  (blurred weak map 0.31 / 0.36). Same picture as regions 1 and 2; starting weights again make no difference.
+- **Running.** Planted handwriting (`planted.py`: HomerComp handwriting added faintly to the weak map's own noise, no labels);
+  ink-model adaptation on the refiner's pseudo-labels (`ref_run.sh`).
