@@ -1,0 +1,542 @@
+{
+ "r1": {
+  "stroke_share": 0.22942320505777994,
+  "real_share": 0.545087872103151,
+  "n": 1965584,
+  "weak_map_value": {
+   "auroc": 0.6226247723039043,
+   "real_in_top_half": 0.6394169397964464,
+   "real_in_bottom_half": 0.44953428269127366
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.6560654371952404,
+   "real_in_top_half": 0.668736594478655,
+   "real_in_bottom_half": 0.42073307847987407
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.7008024696696351,
+   "real_in_top_half": 0.6824534698678475,
+   "real_in_bottom_half": 0.4070159658196537
+  },
+  "cleaner_v2": {
+   "auroc": 0.5878645817135008,
+   "real_in_top_half": 0.6192485989068014,
+   "real_in_bottom_half": 0.47022193008251023
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5479616424319151,
+   "real_in_top_half": 0.5659378675707466,
+   "real_in_bottom_half": 0.5235335835740603
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.47148776581913865,
+   "real_in_top_half": 0.5225708256944204,
+   "real_in_bottom_half": 0.5669059769916097
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.4813543858984117,
+   "real_in_top_half": 0.5172968485142007,
+   "real_in_bottom_half": 0.5721773426283104
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.5060940501762425,
+   "real_in_top_half": 0.5481906870545907,
+   "real_in_bottom_half": 0.5412810710764387
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.5053619757107579,
+   "real_in_top_half": 0.5526188334601813,
+   "real_in_bottom_half": 0.536852848073896
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.4967474733242849,
+   "real_in_top_half": 0.5225716064757161,
+   "real_in_bottom_half": 0.5669036621862404
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999991771768589,
+   "real_in_top_half": 1.0,
+   "real_in_bottom_half": 0.08946394284824688
+  }
+ },
+ "r2": {
+  "stroke_share": 0.1825324164496528,
+  "real_share": 0.4601138617967774,
+  "n": 1579283,
+  "weak_map_value": {
+   "auroc": 0.6064531177262856,
+   "real_in_top_half": 0.5428485344122584,
+   "real_in_bottom_half": 0.3760256713974975
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.714379482068358,
+   "real_in_top_half": 0.5997416576964478,
+   "real_in_bottom_half": 0.3191887877026416
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.7145335118964089,
+   "real_in_top_half": 0.6159311087190528,
+   "real_in_bottom_half": 0.3029989881375272
+  },
+  "cleaner_v2": {
+   "auroc": 0.5547383599412041,
+   "real_in_top_half": 0.49683530678148546,
+   "real_in_bottom_half": 0.4220973540872785
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5937034970412531,
+   "real_in_top_half": 0.5206458557588806,
+   "real_in_bottom_half": 0.3982862924928416
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.5340268897904507,
+   "real_in_top_half": 0.47685683530678147,
+   "real_in_bottom_half": 0.4420762556782708
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.6140003376260824,
+   "real_in_top_half": 0.5508275758162761,
+   "real_in_bottom_half": 0.3680606399931091
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.5641570855946364,
+   "real_in_top_half": 0.4806458557588805,
+   "real_in_bottom_half": 0.43828715365239296
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6091673265832191,
+   "real_in_top_half": 0.5553713670613563,
+   "real_in_bottom_half": 0.3635600335852225
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.62989289294717,
+   "real_in_top_half": 0.5443136073020042,
+   "real_in_bottom_half": 0.37460707057658355
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999993379606293,
+   "real_in_top_half": 0.9189235737351992,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r3": {
+  "stroke_share": 0.17235233905305755,
+  "real_share": 0.2519508907015105,
+  "n": 1234308,
+  "weak_map_value": {
+   "auroc": 0.5678633470255424,
+   "real_in_top_half": 0.28751441278207873,
+   "real_in_bottom_half": 0.21663303944059037
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.5917787954709826,
+   "real_in_top_half": 0.3003525782282944,
+   "real_in_bottom_half": 0.2040327245682175
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6361828262061908,
+   "real_in_top_half": 0.32230608197443805,
+   "real_in_bottom_half": 0.18207861609233397
+  },
+  "cleaner_v2": {
+   "auroc": 0.4580671549065285,
+   "real_in_top_half": 0.24493168796826795,
+   "real_in_bottom_half": 0.2594551414483651
+  },
+  "idea5_frame_score": {
+   "auroc": 0.6293485057105248,
+   "real_in_top_half": 0.30889158219479945,
+   "real_in_bottom_half": 0.19549348538688263
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.5605155385169891,
+   "real_in_top_half": 0.2959728955486999,
+   "real_in_bottom_half": 0.208412527890257
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.6131903781895435,
+   "real_in_top_half": 0.3372355663287792,
+   "real_in_bottom_half": 0.16714872049141943
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.6184874718769817,
+   "real_in_top_half": 0.3180090348171,
+   "real_in_bottom_half": 0.18637578161584442
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6544655998104295,
+   "real_in_top_half": 0.3454991185544293,
+   "real_in_bottom_half": 0.15888494063851472
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.733057462929291,
+   "real_in_top_half": 0.3931522697223446,
+   "real_in_bottom_half": 0.11123047682009751
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999970207622976,
+   "real_in_top_half": 0.5043796826795945,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r4": {
+  "stroke_share": 0.17740961820077997,
+  "real_share": 0.2376045564801763,
+  "n": 1397570,
+  "weak_map_value": {
+   "auroc": 0.5739939913875967,
+   "real_in_top_half": 0.27323813462427327,
+   "real_in_bottom_half": 0.20290489745274068
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.6760731128476418,
+   "real_in_top_half": 0.31431699306653693,
+   "real_in_bottom_half": 0.16182946113611482
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6662996083393014,
+   "real_in_top_half": 0.31582532538620606,
+   "real_in_bottom_half": 0.1603211288164457
+  },
+  "cleaner_v2": {
+   "auroc": 0.3892944162652852,
+   "real_in_top_half": 0.1734582167619511,
+   "real_in_bottom_half": 0.30268823744070067
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5619234805984111,
+   "real_in_top_half": 0.26488261768641286,
+   "real_in_bottom_half": 0.2112638365162389
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.3600325066353226,
+   "real_in_top_half": 0.1761171519618575,
+   "real_in_bottom_half": 0.30004136152405053
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.6451631772317519,
+   "real_in_top_half": 0.32823257511251674,
+   "real_in_bottom_half": 0.147913879090135
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.5980938237156337,
+   "real_in_top_half": 0.2794307261890281,
+   "real_in_bottom_half": 0.19671572801362364
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6869733883868906,
+   "real_in_top_half": 0.32920569273810973,
+   "real_in_bottom_half": 0.14694076146454202
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.6619005893071075,
+   "real_in_top_half": 0.29757936990633743,
+   "real_in_bottom_half": 0.17856708429631432
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999988890256861,
+   "real_in_top_half": 0.4761464542026517,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r5": {
+  "stroke_share": 0.1555834614632556,
+  "real_share": 0.23716686261148262,
+  "n": 534164,
+  "weak_map_value": {
+   "auroc": 0.5564166039615628,
+   "real_in_top_half": 0.27040589468335136,
+   "real_in_bottom_half": 0.20262771860450285
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.6071581633117697,
+   "real_in_top_half": 0.26720132391318185,
+   "real_in_bottom_half": 0.20597033925275285
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6271321866206172,
+   "real_in_top_half": 0.2964165234549042,
+   "real_in_bottom_half": 0.1767551397110305
+  },
+  "cleaner_v2": {
+   "auroc": 0.3696740784749832,
+   "real_in_top_half": 0.14015657819362232,
+   "real_in_bottom_half": 0.3330150849723124
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5598010477303939,
+   "real_in_top_half": 0.2909322303531658,
+   "real_in_bottom_half": 0.18221175272171644
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.4639798825069426,
+   "real_in_top_half": 0.20734423725577547,
+   "real_in_bottom_half": 0.26583487172958176
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.6175761604010686,
+   "real_in_top_half": 0.2952071796830246,
+   "real_in_bottom_half": 0.17796448348291005
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.6353779694528459,
+   "real_in_top_half": 0.320030551842658,
+   "real_in_bottom_half": 0.15314111132327668
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6388001697467871,
+   "real_in_top_half": 0.30335433772516074,
+   "real_in_bottom_half": 0.169817325440774
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.6257496461888912,
+   "real_in_top_half": 0.285532429507988,
+   "real_in_bottom_half": 0.18763923365794666
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999993382934854,
+   "real_in_top_half": 0.4731716631659347,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r6": {
+  "stroke_share": 0.1547105733338726,
+  "real_share": 0.34050276455790307,
+  "n": 1205256,
+  "weak_map_value": {
+   "auroc": 0.5656543810875415,
+   "real_in_top_half": 0.384375526714984,
+   "real_in_bottom_half": 0.2963172804532578
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.618480356364878,
+   "real_in_top_half": 0.3963440435555305,
+   "real_in_bottom_half": 0.2847188919292505
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6593032284339496,
+   "real_in_top_half": 0.44819317893311517,
+   "real_in_bottom_half": 0.23286975655166578
+  },
+  "cleaner_v2": {
+   "auroc": 0.5910027185230192,
+   "real_in_top_half": 0.4101667183841575,
+   "real_in_bottom_half": 0.27089621710062345
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5593009636514455,
+   "real_in_top_half": 0.36345171937149146,
+   "real_in_bottom_half": 0.3176112161132895
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.5889058714355748,
+   "real_in_top_half": 0.4051782490974729,
+   "real_in_bottom_half": 0.2758591501608261
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.5773405144080719,
+   "real_in_top_half": 0.3780818053596615,
+   "real_in_bottom_half": 0.3029790115098172
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.6711673595736181,
+   "real_in_top_half": 0.4628621399757398,
+   "real_in_bottom_half": 0.21820079550904115
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.5879824930762125,
+   "real_in_top_half": 0.3937487658326046,
+   "real_in_bottom_half": 0.2873141696521764
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.5519348991923514,
+   "real_in_top_half": 0.3815648445873526,
+   "real_in_bottom_half": 0.2994865139374788
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999982778262516,
+   "real_in_top_half": 0.6810629354847809,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r7": {
+  "stroke_share": 0.19420589315701092,
+  "real_share": 0.4261126455430873,
+  "n": 1066265,
+  "weak_map_value": {
+   "auroc": 0.5798669590252483,
+   "real_in_top_half": 0.48740245261984394,
+   "real_in_bottom_half": 0.36632936444600506
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.6285201972131917,
+   "real_in_top_half": 0.5127387519530627,
+   "real_in_bottom_half": 0.3411243263926533
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6970760927318297,
+   "real_in_top_half": 0.5716654443416983,
+   "real_in_bottom_half": 0.2821976340040177
+  },
+  "cleaner_v2": {
+   "auroc": 0.43867135804998336,
+   "real_in_top_half": 0.38111029622779885,
+   "real_in_bottom_half": 0.47275278211791716
+  },
+  "idea5_frame_score": {
+   "auroc": 0.4755595777471589,
+   "real_in_top_half": 0.4251139950894423,
+   "real_in_bottom_half": 0.4287490832562737
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.4377218354592035,
+   "real_in_top_half": 0.3475335607920666,
+   "real_in_bottom_half": 0.5063295175536494
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.5611116303446576,
+   "real_in_top_half": 0.45260036350881666,
+   "real_in_bottom_half": 0.40126271483689935
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.6012070432438561,
+   "real_in_top_half": 0.5010363189949301,
+   "real_in_bottom_half": 0.352826759350786
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.5776418330639622,
+   "real_in_top_half": 0.47613277637830426,
+   "real_in_bottom_half": 0.37773030196741175
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.5994746246545091,
+   "real_in_top_half": 0.5001753770606805,
+   "real_in_bottom_half": 0.35368770128503557
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999966836654164,
+   "real_in_top_half": 0.8538630783457161,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r8": {
+  "stroke_share": 0.23481782673036025,
+  "real_share": 0.17522042535242435,
+  "n": 1346601,
+  "weak_map_value": {
+   "auroc": 0.4885946029545184,
+   "real_in_top_half": 0.1729979077915858,
+   "real_in_bottom_half": 0.17784072228825776
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.5118195083282574,
+   "real_in_top_half": 0.17381204867949301,
+   "real_in_bottom_half": 0.17701863354037267
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.5467616186199137,
+   "real_in_top_half": 0.19671261930010606,
+   "real_in_bottom_half": 0.15411806291975963
+  },
+  "cleaner_v2": {
+   "auroc": 0.3826466885060339,
+   "real_in_top_half": 0.1318739584911377,
+   "real_in_bottom_half": 0.21895672372872796
+  },
+  "idea5_frame_score": {
+   "auroc": 0.3984221876311989,
+   "real_in_top_half": 0.14617713113953715,
+   "real_in_bottom_half": 0.20672976364777243
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.625135682985158,
+   "real_in_top_half": 0.22872797050951876,
+   "real_in_bottom_half": 0.12210271171034692
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.676982458780494,
+   "real_in_top_half": 0.24450840781699743,
+   "real_in_bottom_half": 0.10632227440286825
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.5681693662578168,
+   "real_in_top_half": 0.20655439695003408,
+   "real_in_bottom_half": 0.14427471278878928
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6065761083036105,
+   "real_in_top_half": 0.2585083821450212,
+   "real_in_bottom_half": 0.09231390768609231
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.6466018993163591,
+   "real_in_top_half": 0.23605009342018887,
+   "real_in_bottom_half": 0.11478058879967681
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999976718298513,
+   "real_in_top_half": 0.3508306822198657,
+   "real_in_bottom_half": 0.0
+  }
+ },
+ "r9": {
+  "stroke_share": 0.2101127478932684,
+  "real_share": 0.30062195958078947,
+  "n": 1225160,
+  "weak_map_value": {
+   "auroc": 0.559256651939315,
+   "real_in_top_half": 0.34283258947134976,
+   "real_in_bottom_half": 0.25841760195577285
+  },
+  "weak_map_blurred_1mm": {
+   "auroc": 0.6940227586296568,
+   "real_in_top_half": 0.4084084917441376,
+   "real_in_bottom_half": 0.19292890048287728
+  },
+  "weak_map_blurred_0p3mm": {
+   "auroc": 0.6390211571537717,
+   "real_in_top_half": 0.38076869710004163,
+   "real_in_bottom_half": 0.22056946217461287
+  },
+  "cleaner_v2": {
+   "auroc": 0.353205411669952,
+   "real_in_top_half": 0.19678090745108923,
+   "real_in_bottom_half": 0.4045623577732142
+  },
+  "idea5_frame_score": {
+   "auroc": 0.5898142329177737,
+   "real_in_top_half": 0.3455604883462819,
+   "real_in_bottom_half": 0.255766188348275
+  },
+  "current_scorer_frame_score": {
+   "auroc": 0.3628173316683112,
+   "real_in_top_half": 0.2407659220202581,
+   "real_in_bottom_half": 0.36057612255092414
+  },
+  "letter_is_letter_best_view": {
+   "auroc": 0.7087774013531143,
+   "real_in_top_half": 0.4271125294852227,
+   "real_in_bottom_half": 0.17422434367541767
+  },
+  "letter_class_conf_best_view": {
+   "auroc": 0.634726900747685,
+   "real_in_top_half": 0.41680541680541683,
+   "real_in_bottom_half": 0.1845252962562096
+  },
+  "letter_is_letter_upright": {
+   "auroc": 0.6762521783368384,
+   "real_in_top_half": 0.43296794782850007,
+   "real_in_bottom_half": 0.1683687628351002
+  },
+  "letter_class_conf_upright": {
+   "auroc": 0.5413077254683928,
+   "real_in_top_half": 0.31480505064520603,
+   "real_in_bottom_half": 0.28653493922406614
+  },
+  "truth_blurred_check": {
+   "auroc": 0.9999955938810985,
+   "real_in_top_half": 0.601332038296101,
+   "real_in_bottom_half": 0.0
+  }
+ }
+}

@@ -928,3 +928,36 @@ frames of 1 cm; truth per frame from the standard map (text present; agreement o
   scorer or at random; labels traced from the standard map, or "confirm-only" (yes/no on the strokes the weak map already
   shows: what a person can do on an unread scroll). First look, region 3's left half (4% ink): the scorer's ten boxes hold
   2.3% real ink, ten random boxes 4.8%.
+
+**Where to look, closed loop (2026-11-19, finished).** `wtl_run.sh`; table D in `outputs/scorer_loss/nine_table.md`. Six regions, one seed, change in
+agreement on the untouched half. "Yes/no" = only the pixels the weak map already marks as ink are labelled, as real or not (the standard map
+plays the person).
+
+| Labels on the left half | r1 | r2 | r3 | r4 | r6 | r7 | mean |
+|---|---|---|---|---|---|---|---|
+| 10 boxes chosen by the handwriting scorer, traced | +0.18 | +0.17 | +0.02 | +0.20 | +0.33 | +0.30 | +0.20 |
+| 10 boxes at random, traced | +0.17 | +0.20 | +0.09 | +0.22 | +0.29 | +0.30 | +0.21 |
+| 10 boxes chosen by the scorer, yes/no | +0.14 | +0.06 | -0.42 | +0.16 | +0.14 | +0.18 | +0.04 |
+| 10 boxes at random, yes/no | +0.08 | +0.19 | -0.12 | +0.16 | +0.03 | +0.25 | +0.10 |
+| 3 boxes chosen by the scorer, yes/no | -0.00 | +0.02 | -0.42 | +0.01 | -0.11 | +0.17 | -0.06 |
+| whole half, yes/no | +0.15 | +0.16 | -0.23 | +0.24 | +0.20 | +0.18 | +0.12 |
+
+- The scorer's choice of boxes is no better than random boxes (traced +0.20 vs +0.21).
+- A perfect yes/no on the weak map's own strokes, with no tracing, gains +0.15 to +0.24 in five of six regions and fails in region 3
+  (-0.23), where only a quarter of the weak map's strokes are real.
+
+## Is the handwriting model good enough? (2026-11-19, in progress)
+User (2026-11-19): "How many characters in the fully labeled data can the handwriting model identify? Have we tried more than one
+handwriting model? I think you're giving up on the idea of using it to train ink models too easily."
+- **What had been measured.** The letter classifier (one architecture, ResNet-18 on 128 px single letters; one dataset, HomerComp, 35,000
+  letters; ten training variants) identifies 58-63% of clean letters from held-out papyrus manuscripts and 43-53 of 60 hand-picked, hand-centred
+  Scroll 1 letters (54 of 60 for the ensemble). It has never been scored on finding and identifying letters in a whole map.
+  Every scorer, the cleaner and Ideas 1-7 are built on that one classifier or on a random-start network.
+- **Stroke confirmation benchmark** (`code/scorer_loss/confirm_bench.py`, `outputs/scorer_loss/confirm_bench.md`). Among the pixels the weak
+  model marks as ink, 18-55% are real (standard map > 0.5). AUROC of each model's value for real vs not real, nine regions, mean:
+  plain 0.3 mm blur of the weak map 0.65; letter classifier ("is a letter", upright) 0.62; Idea 5 frame score 0.55; current scorer 0.49;
+  handwriting cleaner 0.46. No handwriting model beats a blur, so none of them can tell the adaptation which strokes to keep.
+- **Running.** (a) Letter-level truth for six regions of the standard map (blind annotators, `code/letters_truth/`, `outputs/letters_truth/`)
+  to count letters found and identified in whole maps. (b) Ceiling for any map-only model: a U-Net trained on real pairs (weak map ->
+  standard map) from other regions, from three starting points (random, letter classifier, cleaner) (`confirm_ceiling.py`).
+  (c) Search for more Greek handwriting data and published accuracy for comparison.

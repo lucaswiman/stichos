@@ -1,0 +1,53 @@
+extra tiles 254 base tiles 1200
+arm main tiles 1454 cands 26072
+/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py:76: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append((step, float(loss), time.time() - t0)); print(step, f'{float(loss):.4f}', f'{time.time()-t0:.0f}s', flush=True)
+25 0.7065 100s
+50 0.6959 159s
+75 0.6963 217s
+100 0.6814 276s
+125 0.6884 335s
+150 0.6673 380s
+175 0.6380 435s
+200 0.6665 494s
+225 0.6684 552s
+250 0.6501 611s
+275 0.6437 665s
+300 0.6415 717s
+325 0.6273 773s
+350 0.6441 831s
+375 0.6639 890s
+400 0.6423 948s
+425 0.6314 1005s
+450 0.6435 1061s
+475 0.6390 1120s
+500 0.6096 1176s
+525 0.5998 1234s
+550 0.6294 1293s
+575 0.6019 1351s
+600 0.6093 1410s
+625 0.5874 1469s
+650 0.6208 1527s
+675 0.5781 1586s
+700 0.6268 1642s
+725 0.6286 1699s
+750 0.5800 1758s
+775 0.5671 1817s
+800 0.5910 1875s
+825 0.6280 1932s
+850 0.5951 1982s
+875 0.6447 2035s
+900 0.6078 2094s
+925 0.5687 2152s
+950 0.5360 2210s
+975 0.6224 2263s
+1000 0.6019 2317s
+1025 0.6274 2375s
+1050 0.5331 2431s
+1075 0.5644 2490s
+1100 0.5332 2548s
+1125 0.6740 2604s
+1150 0.5610 2660s
+1175 0.6121 2719s
+1200 0.5783 2775s

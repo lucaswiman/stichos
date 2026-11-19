@@ -1,2 +1,6 @@
 done r1 i5_s0_i7w 00:24
 done r1 i5_s1_i7w 03:10
+done r1 i5_s2_i7w 03:35
+done r1 i5_s3_i7w 04:01
+done r1 i5_s0_cons_i7w 04:28
+done r1 i5_s1_cons_i7w 04:54
