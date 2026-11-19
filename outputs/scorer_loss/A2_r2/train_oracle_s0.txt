@@ -1,0 +1,25 @@
+trainable 35073
+oracle cands 102
+1 loss +0.588 gnorm 0.486 1s
+2 loss +0.596 gnorm 0.402 2s
+5 loss +0.577 gnorm 0.397 6s
+10 loss +0.579 gnorm 0.596 11s
+15 loss +0.537 gnorm 0.766 16s
+20 loss +0.550 gnorm 0.413 22s
+25 loss +0.492 gnorm 0.357 27s
+30 loss +0.557 gnorm 0.408 33s
+35 loss +0.508 gnorm 0.453 38s
+40 loss +0.529 gnorm 0.440 43s
+45 loss +0.500 gnorm 0.407 49s
+50 loss +0.540 gnorm 0.400 54s
+55 loss +0.526 gnorm 0.375 60s
+60 loss +0.532 gnorm 0.365 65s
+65 loss +0.505 gnorm 0.451 70s
+70 loss +0.546 gnorm 0.302 76s
+75 loss +0.507 gnorm 0.349 81s
+80 loss +0.466 gnorm 0.350 87s
+85 loss +0.493 gnorm 0.272 92s
+90 loss +0.449 gnorm 0.341 97s
+95 loss +0.485 gnorm 0.534 103s
+100 loss +0.482 gnorm 0.497 108s
+peak GB 3.6349658966064453 skipped 0

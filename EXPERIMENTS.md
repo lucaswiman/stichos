@@ -389,3 +389,24 @@ Start: left half AP 0.726, right half 0.652. Label AP at step 100, four seeds:
 - Pseudo-labels, swapped (2 seeds): left 0.699, 0.718; right 0.661, 0.683.
 - Follow-up: a second, non-overlapping Scroll 1 region (y0=18432, x0=12288; `r2_make.py`, `r2_run.sh`, results in
   `outputs/scorer_loss/A2_r2/`) and three other scrolls (`a3_*.py`, agent).
+
+**A3: the adaptation experiment on three other scrolls (2026-11-18).** Agent run; `code/scorer_loss/a3_*.py`,
+`outputs/scorer_loss/A3/RESULTS.md`, `sheet.png`; stopping analysis `a3_stopping.py`, `A3/stopping.md`.
+Source = the public 9 um model on the 48 other-scroll frames (PHerc 0814, 0841, 0009B); 24 frames used for adaptation
+(no labels), 24 held out. The agent's forward pass reproduces the earlier map exactly (mean label AP 0.5885).
+Mean label AP of the 24 held-out frames (start 0.606):
+
+| Run | Step 10 | 25 | 50 | 100 | Held-out frames improved at 100 (of 24) |
+|---|---|---|---|---|---|
+| Idea 5 gradient + coarse agreement, seeds 0-3 | 0.589, 0.628, 0.563, 0.592 | 0.588, 0.595, 0.596, 0.609 | 0.635, 0.578, 0.599, 0.611 | 0.606, 0.614, 0.642, 0.650 | 11, 16, 19, 18 |
+| Idea 5 gradient alone, seeds 0-1 | 0.608, 0.605 | 0.569, 0.534 | 0.561, 0.483 | 0.572, 0.481 | 8, 4 |
+| Pseudo-labels, seeds 0-1 | 0.634, 0.638 | 0.651, 0.654 | 0.672, 0.677 | 0.677, 0.640 | 19, 19 |
+| Idea 5 gradient + coarse agreement on scrambled input | 0.590 | 0.547 | 0.524 | 0.502 | 2 |
+
+- Pseudo-labels are the best arm here: +0.03 to +0.07, all three scrolls positive, both seeds.
+- The regularised Idea 5 gradient gives +0.02 on average with noisy trajectories; unregularised it degrades the model.
+- Stopping by Idea 5 or its ImageNet control on the held-out frames works for the pseudo-label runs (+0.059, against
+  +0.053 at fixed step 100 and +0.071 best possible) but does not catch the degradation of the unregularised gradient runs
+  (it picks steps that lose 0.05-0.12). On blob maps the scorer is not a reliable judge of its own gradient.
+- Reading: on other scrolls the usable label-free recipe is pseudo-labels with scorer-chosen stopping, the same conclusion
+  as the earlier A2 experiment, not the scorer's gradient.
