@@ -1,0 +1,11 @@
+| training data | runs | PHerc 0814 (label AP) | PHerc 0841 | PHerc 0009B | Scroll 1 region 1 (agreement) | Scroll 1 region 2 |
+|---|---|---|---|---|---|---|
+| three other scrolls (the weak model) | 2 | 0.495 | 0.555 | 0.674 | 0.429 | 0.342 |
+| three other scrolls + Scroll 1 (7 regions) | 2 | 0.482 | 0.590 | 0.672 | 0.658 | 0.590 |
+| Scroll 1 only (7 regions) | 1 | 0.374 | 0.480 | 0.372 | 0.809 | 0.770 |
+| two other scrolls, PHerc 0814 held out | 1 | **0.463** | 0.551 | 0.702 | 0.388 | 0.289 |
+|   + Scroll 1 (9 regions) | 1 | **0.489** | 0.643 | 0.681 | 0.763 | 0.705 |
+| two other scrolls, PHerc 0841 held out | 1 | 0.493 | **0.528** | 0.667 | 0.350 | 0.264 |
+|   + Scroll 1 (9 regions) | 1 | 0.513 | **0.599** | 0.694 | 0.748 | 0.707 |
+| two other scrolls, PHerc 0009B held out | 1 | 0.480 | 0.508 | **0.534** | 0.333 | 0.261 |
+|   + Scroll 1 (9 regions) | 1 | 0.491 | 0.644 | **0.549** | 0.764 | 0.719 |

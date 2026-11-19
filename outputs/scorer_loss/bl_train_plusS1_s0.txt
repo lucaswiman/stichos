@@ -1,14 +1,53 @@
 extra tiles 182 base tiles 1800
-Traceback (most recent call last):
-  File "/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py", line 78, in <module>
-    if __name__ == '__main__': main()
-                               ^^^^^^
-  File "/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py", line 42, in main
-    ctg = torch.from_numpy(np.ascontiguousarray(ct[tiles][..., :])).cuda()  # [T,512,512,16] uint8
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.AcceleratorError: CUDA error: out of memory
-Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
-The CUDA driver logged these messages, which may provide useful details:
-Returning 2 (CUDA_ERROR_OUT_OF_MEMORY) from cuDevicePrimaryCtxRetain
-
-
+arm main tiles 1982 cands 27030
+/home/lucaswiman/personal/scrollprize/code/scoring_eval/l3_train.py:76: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append((step, float(loss), time.time() - t0)); print(step, f'{float(loss):.4f}', f'{time.time()-t0:.0f}s', flush=True)
+25 0.7553 64s
+50 0.7327 98s
+75 0.7071 132s
+100 0.7077 167s
+125 0.6986 201s
+150 0.6950 235s
+175 0.6987 269s
+200 0.6729 304s
+225 0.6889 336s
+250 0.6889 370s
+275 0.6702 404s
+300 0.6913 438s
+325 0.6702 470s
+350 0.6848 504s
+375 0.6421 538s
+400 0.6598 572s
+425 0.6702 604s
+450 0.6680 638s
+475 0.6632 672s
+500 0.6698 706s
+525 0.6862 740s
+550 0.6761 774s
+575 0.6632 808s
+600 0.6815 841s
+625 0.6469 876s
+650 0.6368 908s
+675 0.7033 942s
+700 0.6795 976s
+725 0.6410 1011s
+750 0.6557 1045s
+775 0.6447 1079s
+800 0.6206 1112s
+825 0.6141 1135s
+850 0.6347 1165s
+875 0.6128 1199s
+900 0.6468 1233s
+925 0.6300 1266s
+950 0.6658 1300s
+975 0.6121 1332s
+1000 0.6497 1366s
+1025 0.6060 1400s
+1050 0.6558 1433s
+1075 0.6658 1467s
+1100 0.6474 1502s
+1125 0.6283 1536s
+1150 0.5861 1568s
+1175 0.5772 1601s
+1200 0.6121 1635s

@@ -1,2 +1,3 @@
 s1_r3to9 tiles 182 labelled share 0.871, ink share of labelled 0.147
 s1_all tiles 254 labelled share 0.880, ink share of labelled 0.175
+s1_r12 tiles 72 labelled share 0.901, ink share of labelled 0.245

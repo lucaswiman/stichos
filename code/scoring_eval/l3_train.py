@@ -39,7 +39,9 @@ def main():
     if a.arm == 'noise25':
         lab = lab.copy(); nz = (np.random.default_rng(321).random(lab.shape) < 0.25) & (lab > 0); lab[nz] = 3 - lab[nz]
     pl = planes(a.arm)
-    ctg = torch.from_numpy(np.ascontiguousarray(ct[tiles][..., :])).cuda()  # [T,512,512,16] uint8
+    # with L3_EXTRA the tiles are already one in-memory array in order: no second host copy (two copies plus the GPU copy ran out of memory, 2026-11-19)
+    src = ct if (extra and not isinstance(ct, np.memmap)) else ct[tiles][..., :]
+    ctg = torch.from_numpy(np.ascontiguousarray(src)).cuda(); del src, ct  # [T,512,512,16] uint8
     labg = torch.from_numpy(lab[tiles]).cuda()
     # candidate crops: stride 64 grid with >= 600 labelled px
     cand = []

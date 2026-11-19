@@ -834,3 +834,75 @@ Queued on them:
   per-frame selection), batch 4 (online discriminator heads; never started), weave-penalty seeds 2-3. Finished from batch 3:
   moving average of weights (`_e_ema`) and four frames per step (`_n4`). Scripts are resumable (`reg_matrix3.sh`,
   `reg_matrix4.sh`, `weave_run.sh`); record in `outputs/scorer_loss/PAUSED_PIDS.txt`.
+
+**Nine-region study (2026-11-19).** `nine_run.sh`, `apply_weights.py`, `nine_table.py` -> `outputs/scorer_loss/nine_table.md`,
+`outputs/scorer_loss/apply/r1..r9.json`. Measure: change in agreement with the standard model's map (mean per-tile correlation,
+0.1 mm blur) against the unadapted weak model (0.19-0.42 across regions, mean 0.30). Adaptation is always of the same 35,073
+parameters, 100 steps, on the left half. Regions 8 and 9 have text only in the left half (one valid test tile on the right):
+used for A only. Region 5 is 60% empty margin.
+
+A. Region 1's weights applied unchanged (whole region):
+
+| Weights fitted on region 1 | r1 | r2 | r3 | r4 | r5 | r6 | r7 | r8 | r9 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| to 3 hand-labelled letters | +0.16 | +0.19 | +0.22 | +0.26 | +0.25 | +0.24 | +0.23 | +0.17 | +0.18 | +0.21 |
+| handwriting gradient, no anchor (the 3 of 4 runs that did not collapse on region 1) | +0.07 | +0.08 | +0.08 | +0.12 | +0.15 | +0.18 | +0.14 | +0.15 | +0.09 | +0.12 |
+| handwriting gradient + anchor (all 4 runs) | +0.05 | +0.05 | +0.04 | +0.08 | +0.09 | +0.09 | +0.07 | +0.08 | +0.06 | +0.07 |
+| pseudo-labels (2 runs) | -0.02 | +0.01 | -0.02 | +0.01 | +0.06 | +0.04 | +0.04 | +0.06 | +0.04 | +0.02 |
+
+B. Simulated confirmed letters in the region itself (4 mm boxes of the standard map; change on the untouched right half):
+
+| Labels | r1 | r2 | r3 | r4 | r5 | r6 | r7 | mean |
+|---|---|---|---|---|---|---|---|---|
+| 1 letter (2 draws) | +0.02 | -0.19 | -0.10 | +0.08 | +0.08 | +0.03 | +0.16 | +0.01 |
+| 3 letters (2 draws) | +0.14 | +0.09 | +0.11 | +0.25 | +0.19 | +0.14 | +0.23 | +0.17 |
+| 10 letters | +0.20 | +0.21 | +0.19 | +0.31 | +0.23 | +0.25 | +0.28 | +0.24 |
+| whole left half | +0.20 | +0.24 | +0.21 | +0.31 | +0.29 | +0.35 | +0.34 | +0.28 |
+
+C. No labels, adapted in the region itself, one seed (change on the untouched right half):
+
+| Recipe | r1 | r2 | r3 | r4 | r5 | r6 | r7 | mean |
+|---|---|---|---|---|---|---|---|---|
+| handwriting gradient, no anchor | +0.04 | -0.31 | -0.25 | -0.19 | -0.14 | -0.05 | -0.15 | -0.15 |
+| handwriting gradient + anchor | +0.02 | -0.02 | -0.09 | -0.09 | -0.14 | -0.06 | -0.06 | -0.06 |
+| pseudo-labels | -0.02 | -0.04 | -0.13 | -0.04 | -0.07 | -0.02 | -0.01 | -0.05 |
+
+- **Region 1 was the exception, region 2 the rule.** Run in the region itself, every label-free recipe loses in 6 of 7 regions.
+- **Three confirmed letters are worth +0.17 to +0.21 everywhere, and it does not matter where in the scroll they are**: region
+  1's three letters help regions 2-9 as much as each region's own three (the correction is scan-wide, not local). One letter
+  is not enough (-0.19 to +0.16). Ten letters give +0.24; a whole half (roughly 50-100 letters) +0.28: most of what this
+  35k-parameter adaptation can give arrives by ten letters.
+- Region 1's label-free weights help every other region (+0.07 with anchor, unselected) although the same recipe run in those
+  regions hurts. Not usable as it stands: on an unread scroll nothing tells us which region is a "region 1" (the scorer ranks
+  region 2's checkpoints at 0.16-0.25).
+- Caveat: the simulated letters and the measure both come from the standard model's map; the test half is untouched, but the
+  labels are that model's opinion, not a person's.
+
+**More read text in training (2026-11-19).** `bl_run.sh`, `bl_run2.sh`, `bl_run3.sh`, `bl_eval.py` -> `outputs/scorer_loss/bl_results.md`.
+The weak model (HybridInk from scratch, 1,200 steps, same recipe) retrained on different data, no adaptation. Scroll 1 tiles are
+labelled by the standard model's map (`s1_tiles.py`: 182 tiles from regions 3-9, 254 from all nine; the three other scrolls
+have 600 tiles each with sparser hand labels, so Scroll 1 is 39-47% of sampled crops). First attempt of one run died with a CUDA
+out-of-memory error (GPU oversubscribed); `l3_train.py` now keeps one host copy of the tiles.
+
+| Training data | runs | PHerc 0814 (label AP) | PHerc 0841 | PHerc 0009B | Scroll 1 region 1 (agreement) | region 2 |
+|---|---|---|---|---|---|---|
+| three other scrolls (the weak model) | 2 | 0.495 | 0.555 | 0.674 | 0.429 | 0.342 |
+| three other scrolls + Scroll 1 regions 3-9 | 2 | 0.482 | 0.590 | 0.672 | 0.658 | 0.590 |
+| Scroll 1 regions 3-9 only | 1 | 0.374 | 0.480 | 0.372 | 0.809 | 0.770 |
+| two other scrolls, 0814 held out | 1 | **0.463** | 0.551 | 0.702 | 0.388 | 0.289 |
+|   + Scroll 1, nine regions | 1 | **0.489** | 0.643 | 0.681 | (trained on) | (trained on) |
+| two other scrolls, 0841 held out | 1 | 0.493 | **0.528** | 0.667 | 0.350 | 0.264 |
+|   + Scroll 1, nine regions | 1 | 0.513 | **0.599** | 0.694 | (trained on) | (trained on) |
+| two other scrolls, 0009B held out | 1 | 0.480 | 0.508 | **0.534** | 0.333 | 0.261 |
+|   + Scroll 1, nine regions | 1 | 0.491 | 0.644 | **0.549** | (trained on) | (trained on) |
+
+Bold = held-out scroll (zero-shot).
+- **Same scroll, other places:** seven other regions of Scroll 1 in training take regions 1 and 2 (never trained on) from
+  0.43 / 0.34 to 0.66 / 0.59, with no labels from those regions; Scroll 1 alone to 0.81 / 0.77. For comparison, adapting 35k
+  parameters to ten letters in the region itself reaches about 0.66.
+- **A different scroll, zero-shot:** adding Scroll 1 text raises the held-out scroll in all three cases: +0.026, +0.070,
+  +0.015 AP. One seed each, and two seeds of the same recipe differ by 0.02-0.06 on these scrolls, so this is suggestive only.
+- **Scroll 1 as the unseen scroll:** removing any one of the three other scrolls from training lowers Scroll 1 agreement, in
+  all six cells (region 1: 0.43 -> 0.39, 0.35, 0.33; region 2: 0.34 -> 0.29, 0.26, 0.26; two seeds of the full recipe differ
+  by 0.01 here).
+- Running (`bl_seeds.sh`): seeds 1-2 of the leave-one-scroll-out arms and a dose arm (Scroll 1 regions 1-2 only, 72 tiles).

@@ -1,2 +1,9 @@
 trained main_plusS1_s0 23:41
 trained main_no0814 00:14
+trained main_no0814_plusS1 00:53
+trained main_no0841 01:21
+trained main_no0841_plusS1 01:48
+trained main_no0009B 02:11
+trained main_no0009B_plusS1 02:31
+trained main_S1only 02:31
+trained main_plusS1_s1 02:31

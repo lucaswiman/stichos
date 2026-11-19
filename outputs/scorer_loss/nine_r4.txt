@@ -1,0 +1,14 @@
+r4 start agreement 0.269 (valid tiles 24)
+r4 labels3_from_r1 change +0.262 per run +0.262
+r4 i5cons_from_r1 change +0.077 per run +0.037 +0.095 +0.050 +0.127
+r4 i5_from_r1 change +0.119 per run +0.071 +0.178 +0.107
+r4 pl_from_r1 change +0.005 per run +0.017 -0.006
+r4 start agreement 0.269 (valid tiles 24)
+r4 own_1_letter change +0.073 per run +0.096 +0.049
+r4 own_3_letters change +0.249 per run +0.271 +0.228
+r4 own_10_letters change +0.312 per run +0.312
+r4 own_whole_half change +0.313 per run +0.313
+r4 start agreement 0.269 (valid tiles 24)
+r4 own_i5cons change -0.099 per run -0.099
+r4 own_i5 change -0.248 per run -0.248
+r4 own_pl change -0.059 per run -0.059
