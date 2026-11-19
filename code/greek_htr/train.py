@@ -24,6 +24,7 @@ ap.add_argument("--rot", type=float, default=45)
 ap.add_argument("--center", type=int, default=0)
 ap.add_argument("--extra", default="")          # extra letter crops in the same format (npz with X, Y and optionally V = vote fraction), e.g. data/greek_htr/alpub_crops128.npz
 ap.add_argument("--extra_minvote", type=float, default=0.7)
+ap.add_argument("--extra_frac", type=float, default=0.0)   # if > 0: share of each batch's letters drawn from the extra crops (otherwise in proportion to their number)
 args = ap.parse_args()
 torch.manual_seed(args.seed); np.random.seed(args.seed)
 dev = "cuda"
@@ -36,6 +37,7 @@ NC = 25
 d = np.load(f"{P}/data/greek_htr/homercomp_crops128.npz")
 LETTERS = list(d["letters"]) + ["∅"]
 Xtr = torch.from_numpy(d["Xtr"]).to(dev); Ytr = torch.from_numpy(d["Ytr"]).long().to(dev)
+N_BASE = len(Xtr)
 for ex_ in [e for e in args.extra.split(",") if e]:
     z_ = np.load(ex_); k_ = (z_["V"] >= args.extra_minvote) if "V" in z_.files else np.ones(len(z_["Y"]), bool)
     Xtr = torch.cat([Xtr, torch.from_numpy(z_["X"][k_]).to(dev)]); Ytr = torch.cat([Ytr, torch.from_numpy(z_["Y"][k_]).long().to(dev)]); print("extra crops", ex_.split("/")[-1], int(k_.sum()), "-> training crops", len(Xtr), flush=True)
@@ -207,6 +209,7 @@ model = model.to(dev).to(memory_format=torch.channels_last)
 # class-balanced-ish sampling: sqrt inverse frequency
 cnt = torch.bincount(Ytr, minlength=24).float()
 w = (1 / cnt.sqrt())[Ytr]; w = w / w.sum()
+if args.extra_frac > 0 and len(Xtr) > N_BASE: w[:N_BASE] *= (1 - args.extra_frac) / w[:N_BASE].sum(); w[N_BASE:] *= args.extra_frac / w[N_BASE:].sum()
 steps_per_epoch = len(Xtr) // args.bs
 total = steps_per_epoch * args.epochs
 opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.05)

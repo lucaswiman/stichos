@@ -1,13 +1,14 @@
 {"rows": [
- ["LetterSeg on the standard model's map, no positions given (161 verified letters)", "Finds 145 and names 97. The single-letter classifier, slid over the map, finds 121 and names 78."],
- ["The same on the weak model's map", "Close to blind: 73 found, which is about what random guesses score, and 8 named."],
- ["Route 1, one round, three seeds, no human labels", "Change on the untouched half. Region 1: +0.03, +0.06, +0.08. Region 2: +0.06, +0.11, +0.12. Region 7: +0.08, +0.09, +0.10. All nine runs improve."],
- ["Route 1, three rounds (first seed)", "After rounds 1, 2, 3. Region 1: +0.03, +0.13, +0.15. Region 2: +0.06, +0.09, +0.07. Region 7: +0.08, +0.04, +0.01."],
- ["Route 1 with the traces refreshed at every step (one run, one seed)", "+0.19, +0.07 and +0.09 on regions 1, 2 and 7."],
- ["For scale", "Three hand-traced letters give +0.14, +0.10 and +0.23 on those regions. Plain pseudo-labels give −0.02 and −0.04 on regions 1 and 2."],
- ["Route 1 with a better tracer (a network trained on real map pairs from seven other regions)", "+0.19 and +0.21 on regions 1 and 2, as much as ten hand-traced letters."],
- ["Route 2, the gradient alone", "−0.36, −0.26 and −0.32. The map collapses into the papyrus weave (pictures below)."],
- ["Route 2 with the letter-mix (diversity) term", "−0.38, −0.33 and −0.28. No protection. In region 7 the letters read do drift toward Η and Π, and the term pulls them back part of the way, but the map still collapses."],
- ["Route 2 added to route 1", "−0.05, −0.13 and −0.23. The gradient terms undo the gain from the traces."],
- ["Diversity of letter shapes as a rating, no labels", "Across 9 to 11 maps of each region its rank correlation with agreement is +0.97, +0.97 and +0.60. As a training term in route 2: running."]
-], "note": "One seed per cell unless stated, and three regions, so differences of a few hundredths are not reliable. Diversity of letter shapes is the mean similarity between the letter model's internal features at the letter centres it finds in a frame: 0.66 on the standard map, 0.84–0.86 on the weak map and on the collapsed maps."}
+ ["LetterSeg on the standard model's map, no positions given (161 verified letters)", "Finds 146 and names 97. The single-letter classifier, slid over the map, finds 121 and names 78."],
+ ["The same on the weak model's map", "Close to blind: about 79 found, which is what random guesses score, and 11 named."],
+ ["Route 1, one round, three seeds, no human labels: regions 1, 2, 7", "Change on the untouched half. Region 1: +0.03, +0.06, +0.08. Region 2: +0.06, +0.11, +0.12. Region 7: +0.08, +0.09, +0.10."],
+ ["Route 1, one round, three seeds: regions 4, 6, 3", "Region 4: +0.02, +0.12, −0.00. Region 6: −0.01, −0.04, +0.04. Region 3: −0.20, −0.19, −0.13. It helps only where the letter model's traces are mostly right: 60%, 61% and 43% of its traced ink is real in regions 1, 2, 7, against 24%, 34% and 17% in regions 4, 6, 3."],
+ ["Route 1 with the traces refreshed at every step (one seed)", "Regions 1, 2, 7: +0.19, +0.07, +0.09. Regions 4, 6, 3: +0.08, +0.00, −0.25."],
+ ["For scale", "Three hand-traced letters give +0.11 to +0.25 in all six regions. Plain pseudo-labels give −0.02 to −0.13."],
+ ["Route 1 with a tracer trained on real map pairs from seven other regions of Scroll 1", "+0.19 and +0.21 on regions 1 and 2, as much as ten hand-traced letters. It needed Scroll 1's own standard map."],
+ ["Route 1 with a tracer trained only on the three other scrolls", "−0.05 to +0.04 over six regions: no effect, although its traces look as accurate as LetterSeg's."],
+ ["Route 2, the gradient alone", "−0.36, −0.26 and −0.32 on regions 1, 2, 7. The map collapses into the papyrus weave (pictures below)."],
+ ["Route 2 with a diversity term: letters named, or letter shapes", "Letters named: −0.38, −0.33, −0.28. Letter shapes: −0.14, −0.20, −0.16. Neither protects. In region 7 the letters read do drift toward Η and Π."],
+ ["Route 2 added to route 1", "−0.05 to −0.37. The gradient terms undo the gain from the traces."],
+ ["Diversity of letter shapes as a rating of maps, no labels", "Rank correlation with agreement across each region's maps: +0.97, +0.97, +0.60. The earlier scorers reach +0.96 / +0.87 / +0.55 and +0.95 / +0.97 / +0.80 on the same maps, so it is as good as them, not better."]
+], "note": "One seed per cell unless stated, so differences of a few hundredths are not reliable. Regions 3, 4 and 6 are line starts with a wide blank margin; ink covers 10–14% of their surface, against 19–24% in regions 1, 2 and 7."}

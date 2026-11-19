@@ -1212,3 +1212,17 @@ Change in agreement on the untouched half:
   the letter normalised to the standard size (`K2_cc_alpubnorm`, training).
 - Correction: the earlier comparison of our 58-63% with published 81-89% was not like for like. Ours is measured on held-out manuscripts
   after the letters are converted to ink-map style (thresholded and thickened); the published numbers are on the photographs.
+
+**AL-PUB v2 in the letter classifier: three ways, no gain (2026-11-19).** Same recipe as run F (curriculum + centre weighting, ResNet-18);
+verified Scroll 1 letters named when told where (161), standard map.
+
+| Training crops | Held-out HomerComp letters | Scroll 1 letters named |
+|---|---|---|
+| HomerComp only, run F, seeds 0 / 1 | 0.602 / 0.588 | 113 / 107 |
+| + AL-PUB as supplied, votes >= 70% (157,383 crops), `K_cc_alpub` | 0.595 | 101 |
+| + AL-PUB with the letter size normalised (154,643), `K2_cc_alpubnorm` | 0.586 | 97 |
+| + normalised AL-PUB, votes >= 90% (93,969), held to 30% of each batch, 3 epochs, `K3_cc_alpub30` | 0.595 | 102 |
+
+Five times more letters from other papyri does not help this reader on Scroll 1's ink-map letters and may cost a few. Held-out HomerComp
+accuracy does not move either, so the limit is not the number of training letters. Not tested: a larger network, or a more faithful
+conversion from photograph to ink-map look.
