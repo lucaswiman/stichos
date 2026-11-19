@@ -1,0 +1,8 @@
+{"rows": [
+ ["LetterSeg on the standard model's map, no positions given (161 verified letters)", "Finds 145 and names 97. The single-letter classifier, slid over the map, finds 121 and names 78."],
+ ["The same on the weak model's map", "Close to blind: 73 found, which is about what random guesses score, and 8 named."],
+ ["Route 1, three rounds, no human labels", "Change on the untouched half after rounds 1, 2, 3. Region 1: +0.03, +0.13, +0.15. Region 2: +0.06, +0.09, +0.07. Region 7: +0.08, +0.04, +0.01."],
+ ["For scale", "Three hand-traced letters give +0.14, +0.10 and +0.23 on those regions. Plain pseudo-labels give −0.02 and −0.04 on regions 1 and 2."],
+ ["Route 1 with a better tracer (a network trained on real map pairs from seven other regions)", "+0.19 and +0.21 on regions 1 and 2, as much as ten hand-traced letters."],
+ ["Route 2, the gradient, with and without the diversity term", "Running."]
+], "note": "One seed per cell and three regions, so differences of a few hundredths are not reliable. On the weak map LetterSeg's traced ink was 60%, 61% and 43% real in regions 1, 2 and 7; region 7 is where the loop fades."}

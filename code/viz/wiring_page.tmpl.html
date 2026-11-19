@@ -1,0 +1,171 @@
+<title>Ink and Letter Model Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a bench notebook. One reading column; diagrams and shape tables break out to the full width and scroll sideways on a phone. Same palette and type as the project's ink-map page; tensor shapes are always set in the mono face. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --ink: #17202b; --muted: #5b6676; --line: #d4dae3; --rule: #aab3c0;
+  --accent: #2b59c3; --lab: #157a47; --train: #b25400; --frame: #0b0f14;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e1319; --surface: #161d27; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3441; --rule: #4a586a; --accent: #86a8ff; --lab: #4cc48b; --train: #ffa24d; --frame: #05080b; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0e1319; --surface: #161d27; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3441; --rule: #4a586a; --accent: #86a8ff; --lab: #4cc48b; --train: #ffa24d; --frame: #05080b; }
+
+body { background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--body); padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+header, section { display: flex; flex-direction: column; gap: 14px; }
+.prose { max-width: 68ch; }
+div.prose { display: flex; flex-direction: column; gap: 12px; }
+h1 { font: 600 32px/1.15 var(--display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font: 600 23px/1.2 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 600 16.5px/1.3 var(--display); margin: 0; }
+p, ol, ul { margin: 0; } ol, ul { padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.lede { color: var(--muted); font-size: 17px; }
+.note { color: var(--muted); font-size: 14px; }
+.shape { font: 500 12.5px/1.5 var(--mono); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+code { font: 500 12.5px var(--mono); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; color: var(--muted); }
+.key i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 7px; }
+.key .k-tr { border-color: var(--train); } .key .k-lab { border-color: var(--lab); } .key .k-grad { border-top: 2px dashed var(--accent); }
+
+/* diagrams */
+figure { margin: 0; }
+.dw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; }
+.dg { display: block; width: 100%; height: auto; margin: 0 auto; color: var(--ink); }
+.dg .bx { fill: var(--bg); stroke: var(--rule); stroke-width: 1.2; }
+.dg .bx.tr { stroke: var(--train); stroke-width: 2; } .dg .bx.lab { stroke: var(--lab); stroke-width: 1.6; } .dg .bx.grad { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 4; } .dg .bx.out { stroke: var(--ink); }
+.dg text { font-family: var(--body); fill: var(--ink); }
+.dg .tx-t { font-size: 13px; font-weight: 600; } .dg .tx-s { font-family: var(--mono); font-size: 11.5px; fill: var(--accent); } .dg .tx-n { font-size: 11.5px; fill: var(--muted); } .dg .tx-n-tr { font-size: 11.5px; font-weight: 600; fill: var(--train); }
+.dg .tx-a { font-size: 11.5px; fill: var(--muted); } .dg .tx-a-lab { fill: var(--lab); font-weight: 600; } .dg .tx-a-grad { fill: var(--accent); font-weight: 600; }
+.dg .ar { fill: none; stroke: var(--ink); stroke-width: 1.4; } .dg .ar-lab { stroke: var(--lab); stroke-width: 1.8; } .dg .ar-grad { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.dg .mk-ink { fill: var(--ink); } .dg .mk-lab { fill: var(--lab); } .dg .mk-grad { fill: var(--accent); }
+figcaption.cap { font-size: 13.5px; color: var(--muted); max-width: 80ch; margin-top: 8px; }
+
+/* tables */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 12px var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+table.wide { min-width: 860px; } table.wide td:nth-child(2) { min-width: 300px; } td:last-child { white-space: normal; }
+
+/* the frame strip */
+.strip { display: flex; flex-direction: column; gap: 10px; }
+.st { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.panels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.pn { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.imgw { background: var(--frame); border-radius: 4px; overflow: hidden; aspect-ratio: 1; max-width: 100%; }
+.imgw img { display: block; width: 100%; height: 100%; image-rendering: auto; }
+.pn figcaption { display: flex; flex-direction: column; gap: 1px; } .pt { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; }
+.route { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 2px solid var(--lab); }
+.route.g { border-top: 2px dashed var(--accent); }
+.files { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 760px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 26px; } }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Ink and Letter Model Wiring</h1>
+    <p class="lede prose">Two networks and the loop between them. The ink model turns CT of a papyrus surface into an ink map. The letter model reads a piece of that map and returns the ink pixels, the letters and where each letter sits. Those outputs go back to train the ink model.</p>
+    <p class="note prose">Tensors are written <span class="shape">[channels, height, width]</span>; a leading <span class="shape">B</span> is the batch. Counts and shapes were printed from the running code on 19 November 2026.</p>
+  </header>
+
+  <section>
+    <h2>The loop at a glance</h2>
+    <figure>
+      <div class="dw">{{LOOP}}</div>
+      <figcaption class="cap">Top row, left to right: the forward pass. Bottom: the two ways the letter model's outputs reach the ink model's weights. Only 35,073 of the ink model's 34.5 million weights are allowed to change; the letter model is never changed in this loop.</figcaption>
+    </figure>
+    <div class="key"><span><i class="k-tr"></i>weights that train</span><span><i class="k-lab"></i>route 1: traced pixels used as labels</span><span><i class="k-grad"></i>route 2: gradient through the letter model</span></div>
+  </section>
+
+  <section>
+    <h2>Scales</h2>
+    <p class="prose">The two networks work at different magnifications. The ink model looks at 1.2 mm of surface at full resolution; the letter model looks at a whole centimetre, shrunk about five times, so that two or three letters and parts of two lines fit in view.</p>
+    {{SCALES}}
+  </section>
+
+  <section>
+    <h2>One frame, followed through</h2>
+    <p class="prose">A real 1 cm frame from region 1 of Scroll 1. The first panel is the CT the ink model reads; the last two are what the letter model returns. Orange dots are the letter centres it found, with the letter it named.</p>
+    {{STRIP_GOOD}}
+    {{STRIP_WEAK}}
+  </section>
+
+  <section>
+    <h2>The ink model</h2>
+    <p class="prose">A 3-D front end that decides, for every pixel, which depth planes matter, followed by an ordinary 2-D U-shaped network. It has 34,546,498 weights and was trained for 1,200 steps on three other scrolls, so on Scroll 1 it is deliberately weak.</p>
+    <figure>
+      <div class="dw">{{INKDIAG}}</div>
+      <figcaption class="cap">Left column: the encoder halves the size at each stage. Right column: the decoder doubles it back and joins the encoder features of the same size. The orange box is the only block whose convolutions train during adaptation.</figcaption>
+    </figure>
+    {{INK_ROWS}}
+    <div class="prose">
+      <h3>What is allowed to change</h3>
+      <p>During adaptation to a new region 35,073 weights train and everything else is frozen: the 7,425 weights of the depth fusion, plus the scale and shift of every instance-normalisation layer in the encoder and decoder (27,648 numbers in 132 small tensors). That is enough to re-tune how the network reads depth and how strongly each feature fires on a new scan, and too little to memorise letters.</p>
+      <p>Each run is 100 steps of Adam at learning rate 0.001, with the gradient clipped to length 1. Only the left half of a region is used; the right half is kept for testing.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The letter models</h2>
+    <div class="prose">
+      <h3>LetterSeg: reads a whole frame, needs no letter positions</h3>
+      <p>A ResNet-18 encoder with a decoder on top and three outputs, 12,493,339 weights. Before it sees a frame, the frame is shrunk to 192 × 192 and ranked: 0 below the frame's top-28% value, 1 above its top-5% value, linear in between, so the input looks alike whether the ink model's probabilities are confident or timid.</p>
+    </div>
+    <figure>
+      <div class="dw">{{LSDIAG}}</div>
+      <figcaption class="cap">The ink output is at the input's size. The letter and centre outputs come from the quarter-size decoder level, so one of their cells covers 4 × 4 working pixels, or 0.2 mm of papyrus.</figcaption>
+    </figure>
+    {{LS_ROWS}}
+    <div class="prose">
+      <p>It was trained for 6,000 steps on photographs of other papyri (HomerComp, where every letter has a box and a name), blended into crops of the weak ink model's map at strengths from barely visible to dominant. It has seen no Scroll 1 labels.</p>
+      <h3>The single-letter classifier: names a letter, needs to be told where it is</h3>
+      <p>The earlier reader, a plain ResNet-18 with 11,189,337 weights. It takes a window already centred on one letter, which is why it has to be slid over a map or handed positions. LetterSeg's encoder starts from this network's weights.</p>
+    </div>
+    {{CLF_ROWS}}
+  </section>
+
+  <section>
+    <h2>Two ways the letter model trains the ink model</h2>
+    <div class="two">
+      <div class="route">
+        <h3>Route 1: its traced pixels become labels</h3>
+        <ol>
+          <li>Run the ink model over the region: ink map <span class="shape">[3072, 3072]</span>.</li>
+          <li>Run LetterSeg over overlapping 1 cm frames and average its ink output back to <span class="shape">[3072, 3072]</span>.</li>
+          <li>Make a label map: ink where that output is at least 0.6, background where it is at most 0.1, nothing in between.</li>
+          <li>Train the ink model's 35,073 weights on 32 labelled tiles per step, <span class="shape">[32, 1, 17, 128, 128]</span>, with the usual ink loss (half cross-entropy, half Dice) on labelled pixels only.</li>
+          <li>Make a new map and repeat from step 2.</li>
+        </ol>
+        <p class="note">No gradient passes through the letter model. It acts like a person tracing the strokes they believe in.</p>
+      </div>
+      <div class="route g">
+        <h3>Route 2: the gradient passes through it</h3>
+        <ol>
+          <li>Each step, the ink model computes one 1 cm frame with gradients on: 81 tiles, stitched to <span class="shape">[1024, 1024]</span>.</li>
+          <li>The frame is averaged down to <span class="shape">[1, 192, 192]</span> and ranked. Both steps let gradients through.</li>
+          <li>LetterSeg, frozen, turns it into letters <span class="shape">[25, 48, 48]</span> and centres <span class="shape">[1, 48, 48]</span>.</li>
+          <li>A loss on those outputs (table below) is pushed back through LetterSeg, the ranking and the stitching into the 35,073 weights.</li>
+        </ol>
+        <p class="note">Here the letter model acts as a critic: the ink model is changed in whatever direction makes the letter model see clearer letters.</p>
+      </div>
+    </div>
+    <h3>The loss in route 2</h3>
+    {{LOSS_ROWS}}
+    <p class="prose note">The diversity term compares against letter frequencies from a large body of classical Greek text, not from this scroll. The mix of letters read is a running average over frames (each new frame counts for a fifth), because a single frame holds only a handful of letters.</p>
+  </section>
+
+  <section>
+    <h2>What has been measured</h2>
+    <p class="prose">Agreement is the correlation, in 4.9 mm tiles, between a map and the standard model's map of the same place; it runs from 0 to 1. The untouched half is the half of a region the ink model never trained on.</p>
+    {{RES_ROWS}}
+    <p class="prose note">{{RES_NOTE}}</p>
+  </section>
+
+  <p class="files">Code: ink model <code>code/llm_labels/teacher_model.py</code> · LetterSeg <code>code/letters_truth/letterseg.py</code> · adaptation and both routes <code>code/scorer_loss/a2_adapt.py</code> (<code>--loss oracle --labfile</code> for route 1, <code>--loss ls</code> for route 2) · log <code>EXPERIMENTS.md</code>.</p>
+</div>
