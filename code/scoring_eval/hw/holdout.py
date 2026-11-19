@@ -12,13 +12,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pages, bench, hw_model as H
 from bench_arms import score_S
 R = pages.R; dev = torch.device("cuda"); A2 = f"{R}/outputs/scorer_loss/A2"
+A2_ORIG = ["none", "d2raw_s0", "d3_null_s0", "d3_s0", "d3_s1", "d3_s2", "d3_s3", "ent_s0", "oracle_s0", "pl_s0", "pl_s1", "pl_s2", "pl_s3", "post_s0"]
 def a2_data():
     FR = [(y, x) for y in range(0, 2049, 512) for x in (1536, 2048)]; S, ap, key, ref = [], [], [], []
     for d in sorted(glob.glob(f"{A2}/*/eval.json")):
         a = os.path.basename(os.path.dirname(d)); e = json.load(open(d))
         for k in sorted((k for k in e if k.isdigit()), key=int):
             f = f"{A2}/{a}/map{int(k):03d}.npy"
-            if not os.path.exists(f) or (k == "0" and a != "none") or a.startswith("i5") or a.endswith("R"): continue   # the original 53 checkpoints only
+            if not os.path.exists(f) or (k == "0" and a != "none") or a not in A2_ORIG: continue   # the original 53 checkpoints only (13 runs x 4 steps + the start)
             P = torch.from_numpy(np.load(f).astype(np.float32)).to(dev); fr = torch.stack([P[y:y + 1024, x:x + 1024] for y, x in FR])[:, None]
             S.append(pages.soft_rank(F.interpolate(fr, size=192, mode="area"))[:, 0].cpu().numpy()); ap.append(e[k]["HOLD"]["AP"]); key.append((a, int(k))); ref.append((e[k]["HOLD"]["V"], e[k]["HOLD"]["D2"]))
     return np.stack(S), np.array(ap), key, np.array(ref)

@@ -572,24 +572,95 @@ priors (the cleaner + coarse agreement is an informal version; not pursued furth
   and removing everything under ~170 um takes it to chance (0.27). So that scale cannot simply be removed.
 - Removing only the fibre-axis ridges costs little (region 2: -0.01 / -0.00; region 1: -0.02 / -0.03), about what the same
   filter at 45 degrees costs, for a model never trained on filtered input.
-- The fair test is to train on filtered input: `wtrain_prep.py` (fibre-ridge-filtered copy of the 1,800 training tiles,
-  axis tilt estimated per tile), `wtrain_run.sh`, `wtrain_eval.py`; running (two filtered seeds, two unfiltered seeds).
+- The fair test is to train on filtered input: see "Training on fibre-filtered CT" below.
 
-**Regulariser variants, first batch (2026-11-18).** `reg_matrix.sh`, summary `code/scorer_loss/reg_summary.py`.
-Label-AP change at step 100 on the untouched half (Scroll 1) or the 24 held-out frames (other scrolls), mean over seeds:
+**Training on fibre-filtered CT (2026-11-18, user idea): no benefit.** `code/scorer_loss/wtrain_prep.py` (filtered copy of the
+1,800 training tiles), `wtrain_run.sh`, `wtrain_all.sh`, `wtrain_eval.py`; table `outputs/scorer_loss/wtrain_results.md`.
+The weak model (HybridInk from scratch, 1,200 steps, three other scrolls) was trained twice on unfiltered tiles and twice on
+tiles with the fibre-axis ridges pulled down to the off-axis level (0.9% of CT variance removed). Label AP:
+
+| Model (trained on) | Input at test time | Other scrolls, 48 held-out frames | Scroll 1 region 1, left / right | Scroll 1 region 2, left / right |
+|---|---|---|---|---|
+| unfiltered, seed 0 | unfiltered | 0.594 | 0.727 / 0.652 | 0.744 / 0.612 |
+| unfiltered, seed 1 | unfiltered | 0.555 | 0.665 / 0.708 | 0.791 / 0.565 |
+| fibre-filtered, seed 0 | fibre-filtered | 0.589 | 0.720 / 0.698 | 0.788 / 0.620 |
+| fibre-filtered, seed 1 | fibre-filtered | 0.557 | 0.630 / 0.570 | 0.748 / 0.538 |
+| fibre-filtered, seed 0 | unfiltered | 0.593 | 0.731 / 0.719 | 0.797 / 0.623 |
+| fibre-filtered, seed 1 | unfiltered | 0.560 | 0.641 / 0.600 | 0.761 / 0.558 |
+
+- In domain the two treatments are the same (0.574 vs 0.573 mean); the seed matters more (0.04) than the filter (0.00).
+- Transfer to Scroll 1, mean of the four halves: unfiltered models 0.689 and 0.682; filtered models 0.707 and 0.622. The
+  best and the worst model are both filtered ones. With two seeds each, an effect under about 0.05 is not detectable, and
+  none that large is there.
+- The filtered models do slightly better on unfiltered input (+0.01 to +0.02), so the filter is a small cost at test time
+  even for a model trained with it.
+- Flaw found and fixed before these models were trained: the first set of filtered tiles estimated the fibre axes only
+  within 8 degrees of the image axes (true on Scroll 1); on the other-scroll tiles about 30-40% have their axes elsewhere.
+  `ct_prefilter_lib.py::fibre_tilt` now searches all angles; the tiles were regenerated.
+- Not tested: removing the ridges entirely (8-10% of variance; costs 0.04-0.08 without retraining), and a learned
+  separation. Given that the ink signal sits at the same scale, I do not expect much from either.
+
+**Regulariser variants, batches 1 and 2 (2026-11-18).** `reg_matrix.sh`, `reg_matrix2.sh`; summary `code/scorer_loss/reg_summary.py`
+-> `outputs/scorer_loss/reg_summary.md`. Label-AP change at step 100, mean over seeds (two seeds unless noted), on the
+untouched half (Scroll 1) or the 24 held-out frames (other scrolls):
 
 | Variant | Scroll 1 region 1 | Scroll 1 region 2 | Three other scrolls |
 |---|---|---|---|
-| Pseudo-labels (earlier) | -0.004 | -0.027 | +0.053 |
-| Idea 5 + coarse agreement (earlier) | +0.066 | -0.004 | +0.022 |
+| Real labels on the adapted half (ceiling, one seed) | +0.190 | -0.019 (best step +0.10) | not run |
+| Pseudo-labels (4 / 2 / 2 seeds) | -0.004 | -0.027 | +0.053 |
+| Idea 5 + coarse agreement (4 seeds) | +0.066 | -0.004 | +0.022 |
 | Pseudo-labels + spectral term | +0.006 | -0.214 | -0.080 |
 | Idea 5 + coarse agreement + spectral term | +0.073 | -0.042 | +0.030 |
-| Pseudo-labels + 0.3 x Idea 5 | +0.132 | -0.133 | pending |
-| Spectral term + coarse agreement only (one seed so far) | +0.006 | -0.079 | pending |
+| Pseudo-labels + 0.3 x Idea 5 | +0.132 | -0.133 | -0.170 |
+| Pseudo-labels + 0.3 x Idea 5 + coarse agreement | +0.008 | -0.024 | +0.019 |
+| Spectral term + coarse agreement only | +0.014 | -0.049 | +0.041 |
+| Pseudo-labels + total variation | -0.081 | -0.123 | rerunning |
+| Idea 5 + coarse agreement + fibre-scale penalty | +0.069 | -0.013 | rerunning |
 
-- The spectral term does not help: added to pseudo-labels it collapses region 2 and hurts on other scrolls; added to the
-  regularised Idea 5 gradient it changes little.
-- A small Idea 5 gradient on top of pseudo-labels is the best result yet on region 1 (+0.13 in both seeds) and one of the
-  worst on region 2 (-0.13): the handwriting gradient without the coarse-agreement anchor helps one region and breaks the other.
-- Second batch running (`reg_matrix2.sh`): pseudo-labels + 0.3 x Idea 5 + coarse agreement; pseudo-labels + total variation;
-  Idea 5 + coarse agreement + fibre-scale penalty.
+Same runs on the half the adaptation trained on (no labels are used there either, so this is the actual use case): real
+labels +0.129 / +0.178 (regions 1 / 2); Idea 5 + coarse agreement +0.019 / +0.005 / +0.023 (other scrolls); pseudo-labels
++0.002 / -0.017 / +0.060; everything else zero or negative on at least one testbed.
+
+- Clear effects: the spectral term and total variation added to pseudo-labels are harmful; a handwriting gradient without
+  the coarse-agreement anchor (pseudo-labels + 0.3 x Idea 5) helps region 1 (+0.13, both seeds) and breaks region 2 and the
+  other scrolls (-0.13, -0.17).
+- With the anchor, nothing added so far (spectral, fibre-scale penalty, pseudo-labels) is distinguishable from the plain
+  "Idea 5 + coarse agreement" recipe.
+- **Noise level of the testbed.** A rerun of "Idea 5 + coarse agreement" with the same seeds 0 and 1 gave -0.08 and +0.12 on
+  region 1 where the first runs gave +0.03 and +0.08 (the runs are not bit-reproducible on GPU, and each step trains on a
+  single 1 cm frame at learning rate 1e-3). Over the six runs the recipe gives +0.05, SD 0.07. So with two seeds a difference
+  under about 0.07 between variants means nothing; only the large effects above are established.
+- **Ceiling.** Real labels on the adapted half give +0.13 / +0.18 there and +0.19 on region 1's other half, but nothing
+  lasting on region 2's other half (+0.10 at the best step, -0.02 at step 100): on region 2, what is learned on the left
+  half does not carry to the right half even with real labels, so "no gain on region 2's untouched half" is not evidence
+  against a label-free method. On the adapted halves the best label-free recipe captures +0.02 of the +0.13 to +0.18 that
+  labels give. That gap, not the choice of regulariser, is the main finding so far.
+- Mistake along the way: an edit to `a3_adapt.py` (adding weight averaging) misplaced a line, and four queued runs on the
+  other scrolls (pseudo-labels + total variation, Idea 5 + coarse agreement + fibre-scale penalty) failed at step 1; fixed and
+  re-queued.
+- `holdout.py::a2_data` now names the original 13 runs explicitly (the newer pseudo-label variants were again leaking into
+  the "53 held-out checkpoints" set through the name filter). No reported number used the inflated set.
+
+**Weight averaging, post hoc (2026-11-18).** `code/scorer_loss/swa_posthoc.py`, `swa_run.sh`. Within a run, label AP on the
+untouched half swings by up to 0.08 between checkpoints. For 14 existing runs per region the weights at steps 25, 50 and 100
+were averaged and the averaged model evaluated. Change on the untouched half, mean over runs:
+
+| Runs | Region | Step 100 | Mean of steps 25/50/100 | Best single step | Averaged weights |
+|---|---|---|---|---|---|
+| Idea 5 + coarse agreement (4) | 1 | +0.066 | +0.044 | +0.079 | +0.064 |
+| Idea 5 + coarse agreement + fibre-scale penalty (2) | 1 | +0.069 | +0.069 | +0.090 | +0.091 |
+| Pseudo-labels (2) | 1 | -0.014 | +0.010 | +0.032 | +0.015 |
+| Pseudo-labels + 0.3 x Idea 5 (2) | 1 | +0.132 | +0.116 | +0.133 | +0.134 |
+| Idea 5 + coarse agreement (4) | 2 | -0.004 | -0.019 | -0.003 | -0.014 |
+| Pseudo-labels (2) | 2 | -0.027 | -0.026 | -0.020 | -0.022 |
+
+- The averaged model is about as good as the run's better checkpoints (it matches or beats the best single step in about
+  half of the region 1 runs) and is never a dip, so it removes the question of which step to stop at. It does not add gain
+  on average over step 100, does not rescue a collapsed run, and does not create a gain on region 2.
+- Third batch, running (`reg_matrix3.sh`, `reg_matrix3_a3.sh`; new options in `a2_adapt.py`): moving average of the weights
+  during training (`--ema 0.9`), four frames per step (`--nfr 4`), learning rate 3e-4, agreement with the map of a turned or
+  mirrored copy of the same CT (`--eqv`), the coarse-agreement anchor computed through the same tiling (`--same`), the
+  plug-and-play form (`--loss pplf`: pseudo-labels filtered by the handwriting cleaner), and the user's patch-versus-gestalt
+  agreement taken literally (`--gest`: 1.5 cm frames; only the lesser of the two improvements, Idea 5 on 1 cm crops and the
+  gestalt scorer on the whole frame, is pushed up; both scorers have the same spread, about 0.6, over frames of one map,
+  `gest_units.py`).

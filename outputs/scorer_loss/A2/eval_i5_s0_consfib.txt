@@ -1,0 +1,5 @@
+i5_s0_consfib 0 {'ADAPT': {'AP': 0.726, 'corr_canon': 0.416, 'ink': 0.201, 'L': -4.538, 'V': -3.843}, 'HOLD': {'AP': 0.652, 'corr_canon': 0.369, 'ink': 0.258, 'L': -4.323, 'V': -3.856}}
+i5_s0_consfib 10 {'ADAPT': {'AP': 0.736, 'corr_canon': 0.393, 'ink': 0.329, 'L': -4.61, 'V': -4.247}, 'HOLD': {'AP': 0.656, 'corr_canon': 0.375, 'ink': 0.366, 'L': -4.342, 'V': -3.937}}
+i5_s0_consfib 25 {'ADAPT': {'AP': 0.718, 'corr_canon': 0.419, 'ink': 0.279, 'L': -4.676, 'V': -3.876}, 'HOLD': {'AP': 0.698, 'corr_canon': 0.408, 'ink': 0.304, 'L': -4.18, 'V': -3.735}}
+i5_s0_consfib 50 {'ADAPT': {'AP': 0.759, 'corr_canon': 0.454, 'ink': 0.206, 'L': -4.425, 'V': -3.673}, 'HOLD': {'AP': 0.72, 'corr_canon': 0.427, 'ink': 0.234, 'L': -4.226, 'V': -3.773}}
+i5_s0_consfib 100 {'ADAPT': {'AP': 0.752, 'corr_canon': 0.422, 'ink': 0.243, 'L': -4.463, 'V': -3.734}, 'HOLD': {'AP': 0.711, 'corr_canon': 0.385, 'ink': 0.283, 'L': -4.426, 'V': -3.847}}

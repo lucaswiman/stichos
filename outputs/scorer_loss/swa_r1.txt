@@ -1,0 +1,32 @@
+saved i5_s0_cons_avg
+done r1 i5_s0_cons_avg 20:38
+saved i5_s1_cons_avg
+done r1 i5_s1_cons_avg 20:39
+saved i5_s2_cons_avg
+done r1 i5_s2_cons_avg 20:40
+saved i5_s3_cons_avg
+done r1 i5_s3_cons_avg 20:41
+saved pl_s0_avg
+done r1 pl_s0_avg 20:42
+saved pl_s1_avg
+done r1 pl_s1_avg 20:43
+saved i5_s0_avg
+done r1 i5_s0_avg 20:44
+saved i5_s1_avg
+done r1 i5_s1_avg 20:45
+saved i5_s2_avg
+done r1 i5_s2_avg 20:46
+saved i5_s3_avg
+done r1 i5_s3_avg 20:46
+saved pl_s0_i5w_avg
+done r1 pl_s0_i5w_avg 20:47
+saved pl_s1_i5w_avg
+done r1 pl_s1_i5w_avg 20:48
+saved pl_s0_i5wcons_avg
+done r1 pl_s0_i5wcons_avg 20:49
+saved pl_s1_i5wcons_avg
+done r1 pl_s1_i5wcons_avg 20:50
+saved i5_s0_consfib_avg
+done r1 i5_s0_consfib_avg 20:51
+saved i5_s1_consfib_avg
+done r1 i5_s1_consfib_avg 20:52

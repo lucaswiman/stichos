@@ -1,0 +1,29 @@
+1 loss -0.084 gnorm 31.222 7s
+2 loss +1.856 gnorm 144.742 12s
+5 loss +0.685 gnorm 113.061 27s
+10 loss +5.042 gnorm 241.649 51s
+/home/lucaswiman/personal/scrollprize/code/scoring_eval/e6_infer.py:36: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  dev = "cuda"; v = torch.from_numpy(reg).to(dev).permute(2, 0, 1).float()  # (16,H,W)
+15 loss +1.049 gnorm 130.962 273s
+20 loss +0.796 gnorm 114.097 298s
+25 loss +0.368 gnorm 46.489 323s
+30 loss +6.535 gnorm 431.600 555s
+35 loss +0.446 gnorm 32.928 580s
+40 loss +0.481 gnorm 110.979 604s
+45 loss -0.984 gnorm 21.340 629s
+50 loss -0.011 gnorm 51.755 654s
+55 loss +0.259 gnorm 37.770 855s
+60 loss -0.656 gnorm 21.282 868s
+65 loss +1.473 gnorm 205.360 880s
+70 loss -0.885 gnorm 52.781 892s
+75 loss -0.945 gnorm 24.194 905s
+80 loss -1.412 gnorm 20.773 917s
+85 loss +1.511 gnorm 186.960 929s
+90 loss +2.547 gnorm 193.610 942s
+95 loss -0.682 gnorm 81.342 954s
+100 loss +1.446 gnorm 130.194 967s
+{'step': 0, 'ink': 0.11801594495773315, 'hold': 0.6058399290143105, 'adapt': 0.5711686097712557, 'hold_improved': 0, 'hold_0814': 0.580646357430226, 'adapt_0814': 0.5909962677606576, 'improved_0814': 0, 'hold_0841': 0.6227970313938612, 'adapt_0841': 0.6225469124377354, 'improved_0841': 0, 'hold_0009B': 0.6140763982188446, 'adapt_0009B': 0.4999626491153742, 'improved_0009B': 0}
+{'step': 10, 'ink': 0.13902626434961954, 'hold': 0.6275419509673104, 'adapt': 0.5949900865822718, 'hold_improved': 15, 'hold_0814': 0.5829456163036502, 'adapt_0814': 0.5727410456736236, 'improved_0814': 3, 'hold_0841': 0.6549025064419862, 'adapt_0841': 0.6914928057655658, 'improved_0841': 6, 'hold_0009B': 0.6447777301562947, 'adapt_0009B': 0.520736408307626, 'improved_0009B': 6}
+{'step': 25, 'ink': 0.06475528081258138, 'hold': 0.599264707276565, 'adapt': 0.57609035645929, 'hold_improved': 10, 'hold_0814': 0.5675913377220195, 'adapt_0814': 0.545409363803651, 'improved_0814': 3, 'hold_0841': 0.6057205008991449, 'adapt_0841': 0.6507593431626613, 'improved_0841': 3, 'hold_0009B': 0.6244822832085305, 'adapt_0009B': 0.532102362411558, 'improved_0009B': 4}
+{'step': 50, 'ink': 0.05579286813735962, 'hold': 0.6302689789297844, 'adapt': 0.6139491539786311, 'hold_improved': 15, 'hold_0814': 0.5633864099390075, 'adapt_0814': 0.5781869593300956, 'improved_0814': 4, 'hold_0841': 0.6672999561309063, 'adapt_0841': 0.6840597489990088, 'improved_0841': 5, 'hold_0009B': 0.6601205707194395, 'adapt_0009B': 0.5796007536067891, 'improved_0009B': 6}
+{'step': 100, 'ink': 0.037072439988454185, 'hold': 0.6528876995354954, 'adapt': 0.6332001580467549, 'hold_improved': 18, 'hold_0814': 0.5780861133221162, 'adapt_0814': 0.5878081476796124, 'improved_0814': 4, 'hold_0841': 0.7027100323699379, 'adapt_0841': 0.7080294697740612, 'improved_0841': 7, 'hold_0009B': 0.6778669529144323, 'adapt_0009B': 0.6037628566865911, 'improved_0009B': 7}

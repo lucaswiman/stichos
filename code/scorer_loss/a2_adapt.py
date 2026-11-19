@@ -6,13 +6,20 @@ generated degradation ordering; code/scoring_eval/hw/idea5), same recipe as the 
 pplf / pplp (added 2026-11-18): pseudo-labels passed through the handwriting cleaner (code/scoring_eval/hw/idea4). pplf = the plain
 pseudo-labels, but confident ink the cleaner rejects becomes background and only ink it accepts stays ink; pplp = labels taken from the
 cleaned map alone.
+Stabilisers (2026-11-18, third batch): --ema D also saves an exponential moving average of the trainable weights (decay D) as run <arm>_ema;
+--nfr N averages the gradient over N frames per step; --eqv W adds W x the squared difference between the frame's map and the map from a
+turned / mirrored copy of the same CT (turned back), relative to the starting map's variance; --gest W (with --loss i5) works on 1.5 cm
+frames and ascends the lesser of the two standardised improvements, Idea 5 on 1 cm crops and the gestalt scorer on the whole frame
+("patch and gestalt must agree"), W = softness of the minimum; --same makes the coarse-agreement anchor the starting MODEL's map of the
+same frame through the same tiling (zero at step 0) instead of the blended starting map (which differs from any tiled frame by a 1.2 mm tile grid).
 Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
 import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0); a = ap.parse_args()
+ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
+ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -39,6 +46,19 @@ if a.loss == "i5" or a.i5w > 0:
             m.fc = nn.Identity(); s_.m = m; s_.h = nn.Linear(512, 1); s_.h.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/idea5/{a.i5tag}_head{f}.pt"))
         def forward(s_, x): return s_.h(s_.m((x.repeat(1, 3, 1, 1) - 0.45) / 0.25))
     I5E = Ens("D2", [I5(f, ck).to(dev) for f, ck in enumerate(HW.LETTER)]); torch.manual_seed(a.seed)
+if a.gest > 0:
+    # gestalt scorer (code/scoring_eval/hw/gestalt): same frozen letter backbones, heads trained on 1.5-2.2 cm frames; input rank-normalised at 384 px, halved to 192 px
+    FS = 1536
+    class GST(nn.Module):
+        def __init__(s_, f, ck):
+            super().__init__(); m = torchvision.models.resnet18(weights=None); c = torch.load(HW.run_path(ck), map_location="cpu", weights_only=False); m.fc = nn.Linear(512, len(c["letters"])); m.load_state_dict(c["model"])
+            m.fc = nn.Identity(); s_.m = m; s_.h = nn.Linear(512, 1); s_.h.load_state_dict(torch.load(f"{R}/outputs/scoring_eval/HW/gestalt/gestalt_letter_head{f}.pt", map_location="cpu"))
+        def forward(s_, x): return s_.h(s_.m((F.avg_pool2d(x, 2).repeat(1, 3, 1, 1) - 0.45) / 0.25))
+    GE = Ens("D2", [GST(f, ck).to(dev) for f, ck in enumerate(HW.LETTER)], size=384); torch.manual_seed(a.seed)
+    def frame_logits_n(model, v, fy, fx, ph, n):
+        y0 = fy + 128 - int(ph[0]); x0 = fx + 128 - int(ph[1]); k = n // 128 + 1; reg = v[:, y0:y0 + k * 128, x0:x0 + k * 128]; pos = [(y, x) for y in range(0, k * 128, 128) for x in range(0, k * 128, 128)]
+        return fwd(model, reg, pos).view(k, k, 128, 128).permute(0, 2, 1, 3).reshape(k * 128, k * 128)[int(ph[0]):int(ph[0]) + n, int(ph[1]):int(ph[1]) + n]
+    SD5 = SDG = 0.6   # spread of either scorer over frames of one map (gest_units.py: 0.55-0.7 for Idea 5, 0.5-0.65 for gestalt, on both regions): the unit in which improvement is compared
 if a.loss in ("pplf", "pplp"):
     sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw/idea4")
     import pages; from cleaner import Cleaner
@@ -55,15 +75,20 @@ if a.loss in ("pplf", "pplp"):
 y_lab = torch.from_numpy(np.where(sup > 0, np.where(ink > 0, 2, 1), 0).astype(np.uint8)).cuda()
 if a.loss == "oracle":
     cand = np.array([(y, x) for y in range(0, 3072 - 127, 64) for x in range(0, HALF - 127, 64) if (sup[y:y + 128, x:x + 128] > 0).sum() >= 600]); print("oracle cands", len(cand))
-opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0
+model0 = load_model(train=False)[0] if (a.same or a.gest > 0) else None
+opt = torch.optim.Adam(train_p, lr=a.lr); log = []; t0 = time.time(); skipped = 0; rng2 = np.random.default_rng(5000 + a.seed)
+ema = {n_: p.detach().clone() for n_, p in tp} if a.ema > 0 else None
+if ema is not None: os.makedirs(od.replace(arm, arm + "_ema"), exist_ok=True)
 def penalty(P, Pmean_src): return 10 * F.relu((P.mean() - Pmean_src).abs() - 0.05) ** 2
 def cons_term(P, Ps, sig=20.0):
     """Coarse agreement (--cons): at a scale of about a third of a letter the adapted map must keep its ink where the starting map had it.
     Both frames are reduced to 192 px, their difference is low-passed (sigma 20 px, about 1 mm) and its mean square is divided by the
     variance of the low-passed starting map. Detail inside that envelope (stroke shape) is free; new ink in empty areas is not."""
-    d = F.adaptive_avg_pool2d(P[None, None], 192) - F.adaptive_avg_pool2d(Ps[None, None], 192); b = F.adaptive_avg_pool2d(Ps[None, None], 192)
+    n = round(192 * P.shape[-1] / 1024); d = F.adaptive_avg_pool2d(P[None, None], n) - F.adaptive_avg_pool2d(Ps[None, None], n); b = F.adaptive_avg_pool2d(Ps[None, None], n)   # 52.5 um per pixel at any frame size
     return lowpass(d, sig).pow(2).mean() / lowpass(b - b.mean(), sig).pow(2).mean().clamp(min=1e-6)
 for step in range(1, a.steps + 1):
+  opt.zero_grad(); tot = 0.0
+  for _f in range(a.nfr):
     fy, fx, ph = frame_plan(rng)                      # same frame sequence in every arm (same seed)
     if a.loss == "oracle":
         sel = cand[rng.integers(0, len(cand), 32)]; xs, ys = [], []
@@ -77,13 +102,25 @@ for step in range(1, a.steps + 1):
         loss = l3_train.loss_fn(z, torch.stack(ys))
     else:
         rot, flip = (int(rng.integers(0, 4)), bool(rng.integers(0, 2))) if a.loss in ("pl", "pplf", "pplp") else (0, False)
-        z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]
-        if a.loss in ("d3", "d2raw", "i5"):
+        if a.gest > 0:
+            fy = int(rng2.integers(0, 3072 - FS + 1)); fx = 0; z = frame_logits_n(model, v, fy, fx, ph, FS); P = z.sigmoid(); Ps = Psrc_t[fy:fy + FS, fx:fx + FS]
+            cr = [(int(rng2.integers(0, FS - 1023)), int(rng2.integers(0, FS - 1023))) for _ in range(2)]; g = rand_aff(2, smin=0.85, smax=1.0, shift=0.08, g=trng)
+            Pa = affine(torch.stack([P[y:y + 1024, x:x + 1024] for y, x in cr])[:, None], **g)[:, 0]
+            with torch.no_grad(): P0f = frame_logits_n(model0, v, fy, fx, ph, FS).sigmoid(); b5 = I5E.value(affine(torch.stack([P0f[y:y + 1024, x:x + 1024] for y, x in cr])[:, None], **g)[:, 0]).mean(); bg = GE.value(P0f[None])[0]   # starting model, same tiling, crops and random turn
+            d5 = (I5E.value(Pa).mean() - b5) / SD5; dg = (GE.value(P[None])[0] - bg) / SDG            # improvement over the starting map, in units of each scorer's spread
+            ct_ = cons_term(P, P0f if a.same else Ps) if a.cons > 0 else P.sum() * 0; pn_ = penalty(P, Ps.mean()); loss = a.gest * torch.logsumexp(torch.stack([-d5, -dg]) / a.gest, 0) + pn_ + a.cons * ct_
+            if step <= 3 or step % 10 == 0: print('  d5 %+.2f dg %+.2f cons %.3f pen %.3f' % (float(d5.detach()), float(dg.detach()), float(ct_.detach()), float(pn_.detach())), flush=True)
+        else:
+            z = frame_logits(model, v, fy, fx, ph, rot, flip); P = z.sigmoid(); Ps = Psrc_t[fy:fy + 1024, fx:fx + 1024]; Pc = Ps
+            if a.same:
+                with torch.no_grad(): Pc = frame_logits(model0, v, fy, fx, ph, rot, flip).sigmoid()
+        if a.gest > 0: pass
+        elif a.loss in ("d3", "d2raw", "i5"):
             g = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); Pa = affine(P[None, None], **g)[:, 0]
             ens = L if a.loss == "d3" else (I5E if a.loss == "i5" else D2)
             bad = invalid_frames(F.adaptive_avg_pool2d(Pa[None], 192)[0])[0] if a.loss in ("d3", "i5") else torch.zeros((), dtype=torch.bool)
             if bool(bad): skipped += 1; loss = (P.mean() * 0)
-            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0) + (a.cons * cons_term(P, Ps) if a.cons > 0 else 0)
+            else: loss = -ens.value(Pa)[0] + (penalty(P, Ps.mean()) if a.loss in ("d3", "i5") else 0) + (a.cons * cons_term(P, Pc) if a.cons > 0 else 0)
         elif a.loss == "ent": loss = -(P * torch.log(P + 1e-6) + (1 - P) * torch.log(1 - P + 1e-6)).mean() + 10 * (P.mean() - Ps.mean()) ** 2
         elif a.loss == "pl":
             q = torch.quantile(Ps.flatten()[::7], torch.tensor([0.60, 0.88], device="cuda")); yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[Ps <= q[0]] = 1; yl[Ps >= q[1]] = 2
@@ -95,14 +132,24 @@ for step in range(1, a.steps + 1):
             loss = l3_train.loss_fn(z[None, None], yl[None]); log_extra = dict(ink_frac=float((yl == 2).float().mean()), bg_frac=float((yl == 1).float().mean()))
         elif a.loss == "spec": loss = penalty(P, Ps.mean())
         if a.spec > 0: loss = loss + a.spec * RT.spec_term(P)
+        if a.eqv > 0:
+            while True:
+                r2, f2 = int(rng2.integers(0, 4)), bool(rng2.integers(0, 2))
+                if (r2, f2) != (rot, flip): break
+            P2 = frame_logits(model, v, fy, fx, ph, r2, f2).sigmoid(); loss = loss + a.eqv * (P - P2).pow(2).mean() / Ps.var().clamp(min=1e-4)
         if a.tv > 0: loss = loss + a.tv * RT.tv_term(P, Ps)
         if a.fib > 0: loss = loss + a.fib * RT.fib_term(P, Ps)
-        if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P, Ps)
+        if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P, Pc)
         if a.i5w > 0 and a.loss != "i5":
             g_ = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); loss = loss + a.i5w * (-I5E.value(affine(P[None, None], **g_)[:, 0])[0])
-    opt.zero_grad(); loss.backward(); gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
-    log.append(dict(step=step, loss=float(loss.detach()), gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
-    if step % 5 == 0 or step < 3: print(step, f"loss {float(loss.detach()):+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)
-    if step in CK: torch.save({n_: p.detach().cpu() for n_, p in tp}, f"{od}/step{step:03d}.pt")
+    (loss / a.nfr).backward(); tot += float(loss.detach()) / a.nfr
+  gn = float(torch.nn.utils.clip_grad_norm_(train_p, 1.0)); opt.step()
+  if ema is not None:
+    for n_, p_ in tp: ema[n_].mul_(a.ema).add_(p_.detach(), alpha=1 - a.ema)
+  log.append(dict(step=step, loss=tot, gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
+  if step % 5 == 0 or step < 3: print(step, f"loss {tot:+.3f} gnorm {gn:.3f} {time.time()-t0:.0f}s", flush=True)
+  if step in CK:
+    torch.save({n_: p.detach().cpu() for n_, p in tp}, f"{od}/step{step:03d}.pt")
+    if ema is not None: torch.save({n_: e_.cpu() for n_, e_ in ema.items()}, f"{od.replace(arm, arm + '_ema')}/step{step:03d}.pt")
 json.dump(dict(arm=arm, args=vars(a), skipped_invalid=skipped, log=log, peak_gb=torch.cuda.max_memory_allocated() / 2**30, secs=time.time() - t0), open(f"{od}/train.json", "w"), indent=1)
 print("peak GB", torch.cuda.max_memory_allocated() / 2**30, "skipped", skipped)
