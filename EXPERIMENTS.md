@@ -1119,3 +1119,18 @@ collapsed, version-2 loop): region 1 +0.97 (11 maps), region 2 +0.97 (9), region
 As a stopping rule for the loop it picks rounds 3 / 2 / 0 (true best 3 / 2 / 1): right in regions 1 and 2, and in region 7 it rejects every
 round, giving up the +0.07 of round 1 but avoiding the later collapse. Benchmark scores (`ls_bench.py`) and its use as a training term
 (`--lsfdiv`) are running.
+
+**More read text in training, three seeds and a dose arm (finished 2026-11-19).** `bl_seeds.sh`, `bl_eval.py`, `outputs/scorer_loss/bl_results.md`.
+Replaces the "one seed, suggestive only" statement above. Each held-out scroll is never trained on; label AP on it, same seed with minus without
+Scroll 1 text:
+
+| Held-out scroll | Without Scroll 1 (3 seeds) | + 2 Scroll 1 regions, gain per seed | + 9 regions, gain per seed |
+|---|---|---|---|
+| PHerc 0814 | 0.463, 0.465, 0.452 | +0.014, +0.012, +0.017 | +0.026, +0.020, +0.007 |
+| PHerc 0841 | 0.528, 0.506, 0.530 | +0.060, +0.046, +0.025 | +0.070, +0.093, +0.074 |
+| PHerc 0009B | 0.534, 0.533, 0.524 | +0.036, +0.046, +0.071 | +0.015, +0.055, +0.056 |
+
+All 18 paired gains are positive (means +0.014 / +0.044 / +0.051 with two regions, +0.018 / +0.079 / +0.042 with nine). Text read on one
+scroll helps an unseen scroll, by 0.01-0.09 label AP. Nine regions beat two only for PHerc 0841, so the amount added matters less than
+having some. Scroll 1 as the unseen scroll: removing any one other scroll lowers its agreement from 0.43 / 0.34 to 0.32-0.39 / 0.24-0.30
+(three seeds each).
