@@ -23,6 +23,9 @@ region 2's left half, where half the frames of the starting map are noise, leads
 the weave as strokes; such maps correlate 0.3-0.6 with band-passed CT, starting maps and the standard model's map under 0.1. Per frame the
 map (4x4 pooled) is correlated with the 12 weave images of that frame; penalty = W x 30 x sum of relu(|corr| - allowed)^2, where allowed
 is the starting map's own |corr| on that frame (at least 0.10): only growth of weave-copying is charged.
+--loss oracle --nlet K (bitter-lesson batch): simulated labels. K letter-sized boxes (4 mm) are placed on text in the adapted half and labelled
+from the standard model's map (ink where it is above 0.5, background below 0.2), standing in for a person confirming K letters. --nlet -1 =
+the whole half labelled this way. Without --nlet the oracle uses the real hand labels (3-5 letters per half). Arm name oracle_s<seed>_n<K>.
 Saves trainable state at steps 10,25,50,100 to outputs/scorer_loss/A2/<arm>/stepNNN.pt (maps/metrics: a2_eval.py).  Trains on ADAPT (cols 0..1535) only."""
 import sys, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
@@ -30,13 +33,23 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); a = ap.parse_args()
+ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); a = ap.parse_args()
 if a.smoke: a.steps = 2
-arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}"; od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
+arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
 torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); trng = torch.Generator(device="cuda"); trng.manual_seed(1000 + a.seed)
 ct, ink, sup, canon, pub = load_data(); SL = slice(0, HALF) if a.side == "left" else slice(HALF, 2 * HALF)   # --side right: adapt on the right half instead (swapped-halves check)
 ct = ct[:, SL].copy(); ink, sup = ink[:, SL], sup[:, SL]
+if a.nlet:
+    ch = canon[:, SL]; ink = ch > 0.5; conf = (ch > 0.5) | (ch < 0.2); B = 416; nonempty = np.asarray(ct).max(-1) > 0
+    if a.nlet < 0: sup = conf & nonempty
+    else:
+        r_ = np.random.default_rng(100 + a.seed); ii = np.cumsum(np.cumsum(ink.astype(np.float32), 0), 1); box = lambda y, x: (ii[y + B - 1, x + B - 1] - (ii[y - 1, x + B - 1] if y else 0) - (ii[y + B - 1, x - 1] if x else 0) + (ii[y - 1, x - 1] if y and x else 0)) / B ** 2
+        cands = [(y, x) for y in range(0, 3072 - B, 52) for x in range(0, HALF - B, 52) if 0.15 <= box(y, x) <= 0.6 and nonempty[y:y + B:8, x:x + B:8].mean() > 0.98]; r_.shuffle(cands); chosen = []
+        for y, x in cands:
+            if all(abs(y - yy) >= B or abs(x - xx) >= B for yy, xx in chosen): chosen.append((y, x))
+            if len(chosen) == a.nlet: break
+        sup = np.zeros_like(ink); [sup.__setitem__((slice(y, y + B), slice(x, x + B)), conf[y:y + B, x:x + B]) for y, x in chosen]; print("simulated labels:", len(chosen), "boxes at", chosen, "labelled share of the half %.4f" % sup.mean(), flush=True)
 if a.null: ct, ink, sup = shuf64(ct), shuf64(ink), shuf64(sup)
 v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("trainable", sum(p.numel() for p in train_p), flush=True)
 # source (step-0) map of ADAPT, computed once with the source weights (same for null arm on its own shuffled input)

@@ -8,3 +8,12 @@ idea7_weave head 0 step 999 window 0.422 ladder 0.671 weave-alone 0.141 mixed 0.
 idea7_weave head 1 step 0 window 0.620 ladder 1.333 weave-alone 0.834 mixed 1.408 724s
 idea7_weave head 1 step 250 window 0.422 ladder 0.730 weave-alone 0.150 mixed 0.576 876s
 idea7_weave head 1 step 500 window 0.363 ladder 0.991 weave-alone 0.121 mixed 0.571 1258s
+idea7_weave head 1 step 750 window 0.338 ladder 0.963 weave-alone 0.054 mixed 0.416 1490s
+idea7_weave head 1 step 999 window 0.333 ladder 0.710 weave-alone 0.075 mixed 0.424 1572s
+idea7_weave head 2 step 0 window 0.589 ladder 1.389 weave-alone 0.831 mixed 1.371 1573s
+idea7_weave head 2 step 250 window 0.415 ladder 0.524 weave-alone 0.166 mixed 0.639 1694s
+idea7_weave head 2 step 500 window 0.369 ladder 0.998 weave-alone 0.179 mixed 0.591 1864s
+idea7_weave head 2 step 750 window 0.359 ladder 0.888 weave-alone 0.122 mixed 0.449 1958s
+idea7_weave head 2 step 999 window 0.431 ladder 1.142 weave-alone 0.104 mixed 0.630 2056s
+idea7_weave head 3 step 0 window 0.746 ladder 1.410 weave-alone 0.543 mixed 1.412 2057s
+idea7_weave head 3 step 250 window 0.421 ladder 0.715 weave-alone 0.180 mixed 0.629 2272s

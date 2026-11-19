@@ -27,6 +27,14 @@ def main():
     torch.backends.cudnn.benchmark = True
     import os; ct = np.load(os.environ.get('L3_CT', str(C / 'ct.npy')), mmap_mode='r'); lab = np.load(C / 'lab.npy'); N = len(lab)   # L3_CT: alternative (e.g. fibre-filtered) training tiles
     tiles = np.arange(N)
+    # bitter-lesson options (2026-11-18): L3_EXCLUDE=0814|0841|0009B drops that scroll's tiles (leave-one-scroll-out); L3_EXTRA=<prefix> appends
+    # tiles from <prefix>_ct.npy / <prefix>_lab.npy (Scroll 1 text labelled by the standard model's map, s1_tiles.py); L3_ONLY_EXTRA=1 trains on those alone
+    ex = os.environ.get('L3_EXCLUDE', ''); extra = os.environ.get('L3_EXTRA', '')
+    if ex:
+        meta = json.load(open(C / 'meta.json')); key = lambda q: '0814' if '814' in q else '0841' if '841' in q else '0009B'; tiles = np.array([i for i in range(N) if key(meta[i][0]) != ex])
+    if os.environ.get('L3_ONLY_EXTRA'): tiles = tiles[:0]
+    if extra:
+        ect = np.load(extra + '_ct.npy', mmap_mode='r'); elab = np.load(extra + '_lab.npy'); ct = np.concatenate([np.asarray(ct[tiles]), np.asarray(ect)]); lab = np.concatenate([lab[tiles], elab]); print('extra tiles', len(elab), 'base tiles', len(tiles), flush=True); tiles = np.arange(len(lab))
     if a.arm == 'frac10': tiles = np.random.default_rng(123).permutation(N)[:max(1, N // 10)]
     if a.arm == 'noise25':
         lab = lab.copy(); nz = (np.random.default_rng(321).random(lab.shape) < 0.25) & (lab > 0); lab[nz] = 3 - lab[nz]

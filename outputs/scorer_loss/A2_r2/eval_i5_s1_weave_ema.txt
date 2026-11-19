@@ -1,2 +1,5 @@
 i5_s1_weave_ema 0 {'ADAPT': {'AP': 0.744, 'corr_canon': 0.274, 'ink': 0.157, 'L': -4.707, 'V': -4.213}, 'HOLD': {'AP': 0.612, 'corr_canon': 0.384, 'ink': 0.208, 'L': -4.41, 'V': -3.702}}
 i5_s1_weave_ema 10 {'ADAPT': {'AP': 0.729, 'corr_canon': 0.244, 'ink': 0.209, 'L': -4.786, 'V': -4.037}, 'HOLD': {'AP': 0.611, 'corr_canon': 0.369, 'ink': 0.242, 'L': -4.501, 'V': -3.955}}
+i5_s1_weave_ema 25 {'ADAPT': {'AP': 0.652, 'corr_canon': 0.185, 'ink': 0.252, 'L': -4.896, 'V': -4.15}, 'HOLD': {'AP': 0.568, 'corr_canon': 0.327, 'ink': 0.288, 'L': -4.522, 'V': -4.08}}
+i5_s1_weave_ema 50 {'ADAPT': {'AP': 0.713, 'corr_canon': 0.178, 'ink': 0.179, 'L': -4.832, 'V': -4.423}, 'HOLD': {'AP': 0.538, 'corr_canon': 0.333, 'ink': 0.215, 'L': -4.513, 'V': -4.063}}
+i5_s1_weave_ema 100 {'ADAPT': {'AP': 0.516, 'corr_canon': 0.178, 'ink': 0.074, 'L': -4.935, 'V': -4.484}, 'HOLD': {'AP': 0.531, 'corr_canon': 0.319, 'ink': 0.117, 'L': -4.854, 'V': -4.626}}

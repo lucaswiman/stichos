@@ -790,3 +790,29 @@ gradient is usually steered away from it; on region 2 it scores the same.
   anchor -0.14, -0.09; with anchor -0.05, -0.03. Top third of frames by starting score (`--sel 0.33`), region 2, with anchor:
   +0.02, +0.01, +0.00 (no selection: -0.02, -0.01, +0.02, +0.02). Which frames are trained on is not what matters.
 - **Weave penalty, two seeds, no anchor:** region 1 +0.07, +0.09; region 2 -0.24, -0.05. It does not prevent the collapse.
+
+**Change of direction: the bitter lesson (2026-11-18, user).** The user's reading: trained against sections with little text,
+the handwriting gradient will hallucinate letters from whatever is available; the weave may be a red herring (some other
+structure would serve as well); think through the bitter lesson. What our numbers already say:
+- Three hand-labelled letters beat every hand-built prior by about four times (+0.16 on their region, +0.19 on another;
+  best label-free recipe +0.05 on one region, 0 on the other).
+- A critic that sees only the map cannot tell a real letter from a well-drawn phony one; only the CT can, and the component
+  that checks a map against the CT is an ink detector. "A stronger critic" converges on "a better ink model trained on more data".
+- Every hand-built fix was worked around: coarse-agreement anchor (holds the map still), weave penalty, and now the input
+  filter: with everything coarser than 0.08 mm removed from the CT (`A2_CTF=high8`), the handwriting gradient still collapses
+  on region 2 (-0.22, seed 0) and the collapsed map still correlates 0.35 with the original lattice images (rebuilt from the
+  fine texture; the user's caveat that the stroke sits on the weave).
+- Decision: stop using the handwriting score as a free-running gradient; keep it for rating finished models, choosing where
+  to look, and stopping. Put the effort into data.
+
+**More data: seven more Scroll 1 regions (2026-11-18, user: "try downloading a few more patches").** `code/scorer_loss/more_regions.sh`,
+`rn_make.py`, list in `outputs/scorer_loss/more_regions.json` (r3-r9; 16.5 GB each from the public bucket; 3 cm each, segment
+20230702185753; r3-r6 and r8-r9 include 10-34% empty margin at the segment edge). With r1, r2: nine regions, about 300 letters
+of dense reference. `dense_lib.py`: the dense measure now skips tiles with empty CT or no ink in the standard map.
+Queued on them:
+- `nine_run.sh` -> `outputs/scorer_loss/apply/<region>.json`: (A) region 1's hand-label weights, handwriting-gradient weights and
+  pseudo-label weights applied to every region; (B) simulated confirmed letters (`a2_adapt.py --loss oracle --nlet K`: K letter
+  boxes of 4 mm labelled from the standard map; K = 1, 3, 10, whole half); (C) the label-free recipes on every region.
+- `bl_run.sh`, `bl_eval.py`, `s1_tiles.py`, `l3_train.py` options `L3_EXCLUDE` / `L3_EXTRA` / `L3_ONLY_EXTRA`: the weak model
+  retrained with Scroll 1 text (labelled by the standard map) added, including leave-one-scroll-out among the three other
+  scrolls: does read text from another scroll help a scroll that was never trained on, with no adaptation?
