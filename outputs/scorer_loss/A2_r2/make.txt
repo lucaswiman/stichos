@@ -1,0 +1,19 @@
+(109, 12288, 12288) nonzero frac of layer 50: 1.0
+0 2
+1 4
+2 5
+3 7
+4 9
+5 11
+6 12
+7 14
+8 16
+9 18
+10 19
+11 21
+12 23
+13 25
+14 26
+15 28
+supervised frac left/right half 0.058 0.207 ink share of supervised 0.267
+done 30

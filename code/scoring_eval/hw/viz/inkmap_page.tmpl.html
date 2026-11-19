@@ -1,0 +1,108 @@
+<title>Ink maps against hand labels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a light-table for greyscale ink maps. One column of text, then grids of square panels on a dark frame so the maps read the same in either theme. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --ink: #17202b; --muted: #5b6676; --line: #d4dae3;
+  --accent: #2b59c3; --up: #157a47; --down: #b23a2e; --frame: #0b0f14; --label: #ff8a1f; --split: #ff5a3c;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e1319; --surface: #161d27; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3441; --accent: #86a8ff; --up: #4cc48b; --down: #f08a7f; --frame: #05080b; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0e1319; --surface: #161d27; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3441; --accent: #86a8ff; --up: #4cc48b; --down: #f08a7f; --frame: #05080b; }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+h1 { font: 600 30px/1.15 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 22px/1.2 var(--display); margin: 0; }
+h3 { font: 600 16px/1.3 var(--display); margin: 14px 0 0; }
+p { margin: 0; }
+.lede { color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); }
+.key b { color: var(--ink); font-weight: 600; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--line); }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.tabs button { font: 500 14px var(--body); color: var(--muted); background: transparent; border: 0; padding: 7px 14px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tabs button:focus-visible, .wrap:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.hint { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+.region { display: flex; flex-direction: column; gap: 8px; }
+.rhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.where { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.blurb { max-width: 80ch; }
+.gnote { font-size: 13.5px; color: var(--muted); max-width: 80ch; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 4px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+figure.zoom { grid-column: 1 / -1; }
+.wrap { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--frame); border-radius: 4px; overflow: hidden; cursor: zoom-in; aspect-ratio: 1; }
+figure.zoom .wrap { cursor: zoom-out; max-width: min(100%, 92vh); margin: 0 auto; }
+.wrap img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.wrap .ov { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+body.show-ov .wrap .ov { opacity: 1; }
+.grid.whole .wrap::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--split); opacity: .85; }
+figcaption { display: flex; flex-direction: column; gap: 3px; }
+.t { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.n { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.aps { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.side { color: var(--muted); }
+.up { color: var(--up); font-weight: 600; } .down { color: var(--down); font-weight: 600; } .flat { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .wrap .ov { transition: opacity .12s; } }
+@media (max-width: 520px) { h1 { font-size: 24px; } .hint { margin-left: 0; } .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Ink maps against hand labels</h1>
+    <p class="lede">A weak ink model, trained only on other scrolls, is adapted to two 3 cm regions of Scroll 1 without labels. Each panel is its ink map after one kind of adaptation, next to the hand-painted labels for the same place.</p>
+    <div class="key">
+      <span><span class="sw" style="background:#fff"></span><b>White</b> in a map: the model says ink.</span>
+      <span><span class="sw" style="background:var(--label)"></span><b>Orange outline</b>: hand-labelled ink.</span>
+      <span><b>left / right</b>: label AP on each half (1 is perfect, about 0.27 is chance), with the change from the starting model.</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Region">
+      <button type="button" id="tab-r1" data-tab="r1" aria-pressed="true">Region 1</button>
+      <button type="button" id="tab-r2" data-tab="r2" aria-pressed="false">Region 2</button>
+    </div>
+    <label class="check" for="ov"><input type="checkbox" id="ov"> Outline the labelled ink on every map</label>
+    <span class="hint">Click a panel to enlarge it.</span>
+  </div>
+
+{{SECTIONS}}
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tabs button'), regions = document.querySelectorAll('.region');
+  function show(key) {
+    regions.forEach(function (r) { r.hidden = r.dataset.region !== key; });
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.tab === key ? 'true' : 'false'); });
+    try { localStorage.setItem('inkmaps-region', key); } catch (e) {}
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); }); });
+  var start = 'r1'; try { start = localStorage.getItem('inkmaps-region') || 'r1'; } catch (e) {}
+  show(document.getElementById(start) ? start : 'r1');
+  var ov = document.getElementById('ov');
+  ov.addEventListener('change', function () { document.body.classList.toggle('show-ov', ov.checked); });
+  document.body.classList.toggle('show-ov', ov.checked);
+  document.querySelectorAll('.wrap').forEach(function (w) {
+    w.addEventListener('click', function () {
+      var f = w.parentElement, on = !f.classList.contains('zoom');
+      f.parentElement.querySelectorAll('figure.zoom').forEach(function (z) { z.classList.remove('zoom'); });
+      if (on) { f.classList.add('zoom'); f.scrollIntoView({ block: 'nearest' }); }
+    });
+  });
+})();
+</script>
