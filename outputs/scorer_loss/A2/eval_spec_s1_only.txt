@@ -1,0 +1,4 @@
+spec_s1_only 0 {'ADAPT': {'AP': 0.726, 'corr_canon': 0.416, 'ink': 0.201, 'L': -4.538, 'V': -3.843}, 'HOLD': {'AP': 0.652, 'corr_canon': 0.369, 'ink': 0.258, 'L': -4.323, 'V': -3.856}}
+spec_s1_only 10 {'ADAPT': {'AP': 0.715, 'corr_canon': 0.389, 'ink': 0.285, 'L': -4.384, 'V': -3.895}, 'HOLD': {'AP': 0.615, 'corr_canon': 0.349, 'ink': 0.324, 'L': -4.369, 'V': -4.053}}
+spec_s1_only 25 {'ADAPT': {'AP': 0.721, 'corr_canon': 0.421, 'ink': 0.23, 'L': -4.424, 'V': -3.812}, 'HOLD': {'AP': 0.675, 'corr_canon': 0.375, 'ink': 0.275, 'L': -4.399, 'V': -3.975}}
+spec_s1_only 50 {'ADAPT': {'AP': 0.73, 'corr_canon': 0.428, 'ink': 0.243, 'L': -4.346, 'V': -3.544}, 'HOLD': {'AP': 0.68, 'corr_canon': 0.409, 'ink': 0.258, 'L': -4.243, 'V': -3.721}}

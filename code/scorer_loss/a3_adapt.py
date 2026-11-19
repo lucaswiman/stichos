@@ -5,7 +5,7 @@ sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scorer_loss")
 from a3_common import *
 import l3_train, torchvision, torch.nn as nn
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--null", action="store_true")
-ap.add_argument("--seed", type=int, default=0); ap.add_argument("--steps", type=int, default=100); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tag", default=""); a = ap.parse_args()
+ap.add_argument("--seed", type=int, default=0); ap.add_argument("--steps", type=int, default=100); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0); ap.add_argument("--tag", default=""); a = ap.parse_args()
 if a.smoke: a.steps = 2
 name = ("i5cons" if a.cons > 0 else "i5") if a.loss == "i5" else a.loss
 run = f"{name}{a.tag}{'_null' if a.null else ''}_s{a.seed}" + ("_smoke" if a.smoke else ""); od = f"{A3}/{run}"; os.makedirs(od, exist_ok=True)
@@ -49,6 +49,8 @@ for step in range(1, a.steps + 1):
         loss = l3_train.loss_fn(z[None, None], yl[None])
     else: loss = 10 * F.relu((P[M].mean() - Ps[M].mean()).abs() - 0.05) ** 2        # --loss spec: only the mean-probability penalty, plus the options below
     if a.spec > 0: loss = loss + a.spec * RT.spec_term(P * M, M)
+    if a.tv > 0: loss = loss + a.tv * RT.tv_term(P, Ps)
+    if a.fib > 0: loss = loss + a.fib * RT.fib_term(P, Ps)
     if a.cons > 0 and a.loss != "i5": loss = loss + a.cons * cons_term(P * M, Ps * M)
     if a.i5w > 0 and a.loss != "i5":
         g_ = rand_aff(1, smin=0.85, smax=1.0, shift=0.08, g=trng); loss = loss + a.i5w * (-I5E.value(affine(P[None, None], **g_)[:, 0], affine(M[None, None].float(), **g_)[:, 0] > 0.5)[0])

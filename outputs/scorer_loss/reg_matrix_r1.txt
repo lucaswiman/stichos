@@ -3,3 +3,5 @@ done r1 pl_s1_spec 18:25
 done r1 i5_s0_consspec 18:34
 done r1 i5_s1_consspec 18:43
 done r1 pl_s0_i5w 18:51
+done r1 pl_s1_i5w 19:00
+done r1 spec_s0_only 19:10

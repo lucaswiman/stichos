@@ -25,7 +25,7 @@ def main():
     ap.add_argument('--lr', type=float, default=3e-4); ap.add_argument('--seed', type=int, default=0); ap.add_argument('--tag', default='')
     a = ap.parse_args(); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
     torch.backends.cudnn.benchmark = True
-    ct = np.load(C / 'ct.npy', mmap_mode='r'); lab = np.load(C / 'lab.npy'); N = len(lab)
+    import os; ct = np.load(os.environ.get('L3_CT', str(C / 'ct.npy')), mmap_mode='r'); lab = np.load(C / 'lab.npy'); N = len(lab)   # L3_CT: alternative (e.g. fibre-filtered) training tiles
     tiles = np.arange(N)
     if a.arm == 'frac10': tiles = np.random.default_rng(123).permutation(N)[:max(1, N // 10)]
     if a.arm == 'noise25':

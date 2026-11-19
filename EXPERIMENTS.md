@@ -551,3 +551,45 @@ much of that band's power is axis-aligned excess (+-5 degrees):
 - The amount is not a sufficient quality signal (the entropy-collapsed map has little fine-scale power and is useless), and
   it is under 1% of the map's variance, which is why removing it does not move label AP.
 - Real labels and pseudo-labels both reduce fibre-scale structure; the Idea 5 gradient does not.
+
+**Ideas queued after the user's compressive-sensing question (2026-11-18).** Total variation as a training penalty (added:
+`reg_terms.py::tv_term`); separating fibre texture from the CT input before the ink model sees it (below); plug-and-play
+priors (the cleaner + coarse agreement is an informal version; not pursued further yet).
+
+**Removing fibre-scale structure from the CT input, without retraining (2026-11-18, user idea).** `code/scorer_loss/ct_prefilter.py`,
+`ct_prefilter_lib.py`; tables `outputs/scorer_loss/ct_prefilter_r1.md`, `_r2.md`. The weak model is run on filtered CT; label AP left / right:
+
+| CT filter | CT variance removed | Region 1 | Region 2 |
+|---|---|---|---|
+| none | 0 | 0.727 / 0.652 | 0.744 / 0.612 |
+| fibre ridges pulled down to the off-axis level | 1.4-2.0% | 0.710 / 0.623 | 0.737 / 0.609 |
+| fibre ridges removed entirely | 8-10% | 0.683 / 0.570 | 0.704 / 0.585 |
+| same wedges rotated 45 degrees (control) | 2.7-2.8% | 0.711 / 0.600 | 0.746 / 0.579 |
+| low-pass, 19 um (removes most structure under ~70 um in every direction) | 13-14% | 0.517 / 0.386 | 0.548 / 0.458 |
+| low-pass, 48 um (removes most structure under ~170 um) | 33-35% | 0.275 / 0.256 | 0.336 / 0.307 |
+
+- The ink signal itself lives at fibre scale: removing everything under ~70 um halves the model's advantage over chance,
+  and removing everything under ~170 um takes it to chance (0.27). So that scale cannot simply be removed.
+- Removing only the fibre-axis ridges costs little (region 2: -0.01 / -0.00; region 1: -0.02 / -0.03), about what the same
+  filter at 45 degrees costs, for a model never trained on filtered input.
+- The fair test is to train on filtered input: `wtrain_prep.py` (fibre-ridge-filtered copy of the 1,800 training tiles,
+  axis tilt estimated per tile), `wtrain_run.sh`, `wtrain_eval.py`; running (two filtered seeds, two unfiltered seeds).
+
+**Regulariser variants, first batch (2026-11-18).** `reg_matrix.sh`, summary `code/scorer_loss/reg_summary.py`.
+Label-AP change at step 100 on the untouched half (Scroll 1) or the 24 held-out frames (other scrolls), mean over seeds:
+
+| Variant | Scroll 1 region 1 | Scroll 1 region 2 | Three other scrolls |
+|---|---|---|---|
+| Pseudo-labels (earlier) | -0.004 | -0.027 | +0.053 |
+| Idea 5 + coarse agreement (earlier) | +0.066 | -0.004 | +0.022 |
+| Pseudo-labels + spectral term | +0.006 | -0.214 | -0.080 |
+| Idea 5 + coarse agreement + spectral term | +0.073 | -0.042 | +0.030 |
+| Pseudo-labels + 0.3 x Idea 5 | +0.132 | -0.133 | pending |
+| Spectral term + coarse agreement only (one seed so far) | +0.006 | -0.079 | pending |
+
+- The spectral term does not help: added to pseudo-labels it collapses region 2 and hurts on other scrolls; added to the
+  regularised Idea 5 gradient it changes little.
+- A small Idea 5 gradient on top of pseudo-labels is the best result yet on region 1 (+0.13 in both seeds) and one of the
+  worst on region 2 (-0.13): the handwriting gradient without the coarse-agreement anchor helps one region and breaks the other.
+- Second batch running (`reg_matrix2.sh`): pseudo-labels + 0.3 x Idea 5 + coarse agreement; pseudo-labels + total variation;
+  Idea 5 + coarse agreement + fibre-scale penalty.

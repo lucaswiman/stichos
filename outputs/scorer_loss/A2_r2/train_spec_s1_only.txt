@@ -1,0 +1,27 @@
+trainable 35073
+/home/lucaswiman/personal/scrollprize/code/scorer_loss/a2_adapt.py:102: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log.append(dict(step=step, loss=float(loss.detach()), gnorm=gn, meanP=float(torch.sigmoid(z).mean()) if a.loss != "oracle" else None))
+1 loss +3.973 gnorm 354.271 6s
+2 loss +7.864 gnorm 325.719 11s
+5 loss +0.157 gnorm 69.322 24s
+10 loss +7.947 gnorm 431.511 43s
+15 loss +13.322 gnorm 359.734 66s
+20 loss +1.717 gnorm 112.452 89s
+25 loss +0.800 gnorm 64.820 110s
+30 loss +1.223 gnorm 85.722 135s
+35 loss +0.505 gnorm 54.190 155s
+40 loss +2.682 gnorm 156.230 173s
+45 loss +0.650 gnorm 77.207 196s
+50 loss +1.865 gnorm 54.828 220s
+55 loss +0.733 gnorm 112.434 244s
+60 loss +0.127 gnorm 52.381 268s
+65 loss +5.156 gnorm 482.738 286s
+70 loss +1.303 gnorm 52.106 305s
+75 loss -0.848 gnorm 57.318 328s
+80 loss +0.495 gnorm 49.438 351s
+85 loss +0.997 gnorm 45.504 373s
+90 loss +1.823 gnorm 106.628 396s
+95 loss +0.400 gnorm 38.168 417s
+100 loss +1.285 gnorm 46.877 442s
+peak GB 6.535003185272217 skipped 0
