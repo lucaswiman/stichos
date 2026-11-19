@@ -33,9 +33,9 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); a = ap.parse_args()
+ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
 if a.smoke: a.steps = 2
-arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
+arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_p{a.place}" if a.place != "oracle" else "") + (f"_l{a.lab}" if a.lab != "trace" else "") + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
 torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); trng = torch.Generator(device="cuda"); trng.manual_seed(1000 + a.seed)
 ct, ink, sup, canon, pub = load_data(); SL = slice(0, HALF) if a.side == "left" else slice(HALF, 2 * HALF)   # --side right: adapt on the right half instead (swapped-halves check)
@@ -54,6 +54,20 @@ if a.null: ct, ink, sup = shuf64(ct), shuf64(ink), shuf64(sup)
 v = to_vol(ct); model, tp = load_model(); train_p = [p for _, p in tp]; print("trainable", sum(p.numel() for p in train_p), flush=True)
 # source (step-0) map of ADAPT, computed once with the source weights (same for null arm on its own shuffled input)
 Psrc, Zsrc = full_map(model, v, True); Psrc_t = torch.from_numpy(Psrc).cuda()
+if a.nlet and (a.place != "oracle" or a.lab != "trace"):
+    # where-to-look batch (2026-11-19). --place score: boxes chosen from the starting map alone by the handwriting scorer (wtl_lib.pick_boxes);
+    # --place rand: boxes anywhere on non-empty CT. --lab confirm: the person only says yes/no to what the starting map already shows, so labels
+    # exist only where the starting map is above 0.5 (true strokes confirmed, false ones rejected; nothing about ink the map missed).
+    import wtl_lib as WL
+    if a.nlet > 0:
+        if a.place != "oracle":
+            fn = None
+            if a.place == "score": sys.path.insert(0, "/home/lucaswiman/personal/scrollprize/code/scoring_eval/hw"); import holdout as Ho; fn = Ho.idea5_fn("idea5_linear"); torch.manual_seed(a.seed)
+            chosen, vals = WL.pick_boxes(Psrc, nonempty, a.nlet, a.place, a.seed, fn); del fn
+        bm = np.zeros(ink.shape, bool); [bm.__setitem__((slice(y, y + B), slice(x, x + B)), True) for y, x in chosen]
+    else: bm = nonempty
+    sup = bm & conf & ((Psrc > 0.5) if a.lab == "confirm" else True)
+    print(f"placement {a.place}, labels {a.lab}:", (len(chosen), chosen) if a.nlet > 0 else "whole half", "| labelled share of the half %.4f, ink share of labels %.3f, true-ink share inside boxes %.3f" % (sup.mean(), ink[sup].mean() if sup.any() else 0, ink[bm].mean()), flush=True)
 L = load_ens("L", [f"{D3}/L{i}.pt" for i in range(3)]) if a.loss in ("d3",) else None
 D2 = load_d2("a", (0, 1, 2)) if a.loss == "d2raw" else None
 import reg_terms as RT

@@ -3,3 +3,23 @@ arm main tiles 1200 cands 13844
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
   log.append((step, float(loss), time.time() - t0)); print(step, f'{float(loss):.4f}', f'{time.time()-t0:.0f}s', flush=True)
 25 0.7115 68s
+50 0.6870 110s
+75 0.6534 151s
+100 0.6790 193s
+125 0.6658 223s
+150 0.6812 268s
+175 0.6861 317s
+200 0.7034 367s
+225 0.6782 416s
+250 0.6584 465s
+275 0.6368 510s
+300 0.6754 561s
+325 0.6558 611s
+350 0.6721 661s
+375 0.6759 711s
+400 0.6520 761s
+425 0.6330 812s
+450 0.6890 854s
+475 0.6956 898s
+500 0.6495 946s
+525 0.6570 994s

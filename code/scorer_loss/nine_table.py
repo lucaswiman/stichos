@@ -27,4 +27,9 @@ T += table("**A. Region 1's weights applied unchanged to every region (whole reg
 T += table("**B. Labels in the region itself: letter-sized boxes of the standard map on the left half; change on the untouched right half**", [("own_1_letter", "1 letter (2 draws)"), ("own_3_letters", "3 letters (2 draws)"), ("own_10_letters", "10 letters"), ("own_whole_half", "the whole left half")], "right") + [""]
 T += table("**C. No labels, adapted in the region itself (left half); change on the untouched right half**", [("own_i5", "handwriting gradient, no anchor"), ("own_i5cons", "handwriting gradient + anchor"), ("own_pl", "pseudo-labels")], "right") + [""]
 T += table("**C2. The same, whole region**", [("own_i5", "handwriting gradient, no anchor"), ("own_i5cons", "handwriting gradient + anchor"), ("own_pl", "pseudo-labels")], "all")
+D_ROWS = [("own_10_letters", "10 boxes placed on known text, traced (from B)"), ("wtl_score_trace_10", "10 boxes chosen by the handwriting scorer, traced"), ("wtl_rand_trace_10", "10 boxes at random, traced"),
+          ("wtl_score_confirm_10", "10 boxes chosen by the scorer, yes/no on the map's strokes"), ("wtl_rand_confirm_10", "10 boxes at random, yes/no on the map's strokes"),
+          ("own_3_letters", "3 boxes placed on known text, traced (from B)"), ("wtl_score_trace_3", "3 boxes chosen by the scorer, traced"), ("wtl_score_confirm_3", "3 boxes chosen by the scorer, yes/no"),
+          ("own_whole_half", "whole left half, traced (from B)"), ("wtl_all_confirm", "whole left half, yes/no on the map's strokes")]
+if any("wtl_score_trace_10" in D[r] for r in D): T += [""] + table("**D. Where to look, and what kind of label: change on the untouched right half (one seed)**", D_ROWS, "right")
 open(f"{R}/nine_table.md", "w").write("\n".join(T) + "\n"); print("\n".join(T))

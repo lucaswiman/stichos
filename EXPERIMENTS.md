@@ -906,3 +906,25 @@ Bold = held-out scroll (zero-shot).
   all six cells (region 1: 0.43 -> 0.39, 0.35, 0.33; region 2: 0.34 -> 0.29, 0.26, 0.26; two seeds of the full recipe differ
   by 0.01 here).
 - Running (`bl_seeds.sh`): seeds 1-2 of the leave-one-scroll-out arms and a dose arm (Scroll 1 regions 1-2 only, 72 tiles).
+
+**Where to look: can the scorer point a person at readable frames? (2026-11-19).** `where_to_look.py`, `wtl_lib.py` ->
+`outputs/scorer_loss/where_to_look.md`, `wtl/frames.json`. The unadapted weak model's map on all nine regions, cut into 466
+frames of 1 cm; truth per frame from the standard map (text present; agreement of the weak map with it).
+
+| Frames ranked by | Spearman with agreement | top 20 frames: mean agreement | text vs blank papyrus (AUROC, 28 blank frames) |
+|---|---|---|---|
+| Idea 5 | +0.35 | 0.42 | 0.55 |
+| current scorer | +0.34 | 0.40 | 0.51 |
+| how much ink the map shows | +0.11 | 0.27 | 0.31 |
+| contrast of the map | +0.17 | 0.33 | 0.29 |
+| all frames / best possible | | 0.30 / 0.55 | |
+
+- The scorer's top 20 frames are better than average (0.42 against 0.30; about half of the possible lift) and it beats the two
+  simple baselines. By region means it puts regions 1 and 2 first, which are the two the weak model reads best.
+- It does not separate blank papyrus from text on the weak model's map (0.55; in region 8 blank frames score higher than text
+  frames, 0.84 against 0.31; in region 9 the reverse). The weak model draws more "ink" on blank papyrus than on text (the
+  baselines are below 0.5), and the scorer accepts it. Few blank frames (28, from regions 3, 8, 9), so this is a weak estimate.
+- Running (`wtl_run.sh`; `a2_adapt.py --place score|rand --lab confirm`): the closed loop on six regions. Boxes chosen by the
+  scorer or at random; labels traced from the standard map, or "confirm-only" (yes/no on the strokes the weak map already
+  shows: what a person can do on an unread scroll). First look, region 3's left half (4% ink): the scorer's ten boxes hold
+  2.3% real ink, ten random boxes 4.8%.
