@@ -3,3 +3,8 @@ idea7_weave weave frames (576, 192, 192)
 idea7_weave head 0 step 0 window 0.741 ladder 1.182 weave-alone 0.559 mixed 1.380 3s
 idea7_weave head 0 step 250 window 0.328 ladder 0.551 weave-alone 0.110 mixed 0.581 201s
 idea7_weave head 0 step 500 window 0.364 ladder 1.217 weave-alone 0.114 mixed 0.579 440s
+idea7_weave head 0 step 750 window 0.230 ladder 0.636 weave-alone 0.250 mixed 0.597 608s
+idea7_weave head 0 step 999 window 0.422 ladder 0.671 weave-alone 0.141 mixed 0.572 724s
+idea7_weave head 1 step 0 window 0.620 ladder 1.333 weave-alone 0.834 mixed 1.408 724s
+idea7_weave head 1 step 250 window 0.422 ladder 0.730 weave-alone 0.150 mixed 0.576 876s
+idea7_weave head 1 step 500 window 0.363 ladder 0.991 weave-alone 0.121 mixed 0.571 1258s

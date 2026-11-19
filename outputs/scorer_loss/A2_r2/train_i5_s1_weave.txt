@@ -25,3 +25,16 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
 55 loss -1.628 gnorm 26.878 357s
   weave: largest |corr| 0.174, penalty 0.281
 60 loss -0.513 gnorm 98.132 387s
+65 loss -2.090 gnorm 27.255 1291s
+  weave: largest |corr| 0.069, penalty 0.000
+70 loss -0.747 gnorm 33.353 1321s
+75 loss -1.549 gnorm 22.480 1354s
+  weave: largest |corr| 0.104, penalty 0.001
+80 loss +0.026 gnorm 27.117 1388s
+85 loss -0.647 gnorm 21.836 1421s
+  weave: largest |corr| 0.142, penalty 0.045
+90 loss -1.301 gnorm 24.811 1454s
+95 loss -0.959 gnorm 33.293 1487s
+  weave: largest |corr| 0.061, penalty 0.000
+100 loss -0.471 gnorm 17.458 1520s
+peak GB 6.916390895843506 skipped 0

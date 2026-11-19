@@ -1,0 +1,5 @@
+none 0 {'ADAPT': {'AP': 0.693, 'corr_canon': 0.446, 'ink': 0.159, 'L': -4.442, 'V': -3.83}, 'HOLD': {'AP': 0.755, 'corr_canon': 0.414, 'ink': 0.231, 'L': -4.217, 'V': -3.552}}
+missing /home/lucaswiman/personal/scrollprize/outputs/scorer_loss/A2_high8/none/step010.pt
+missing /home/lucaswiman/personal/scrollprize/outputs/scorer_loss/A2_high8/none/step025.pt
+missing /home/lucaswiman/personal/scrollprize/outputs/scorer_loss/A2_high8/none/step050.pt
+missing /home/lucaswiman/personal/scrollprize/outputs/scorer_loss/A2_high8/none/step100.pt

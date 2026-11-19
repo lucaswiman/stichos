@@ -1,3 +1,4 @@
 paused 587100 (r1 lr3 seed 0), 580658 (r2 n4 seed 1), 584974 (a3 consfib seed 1)
 paused weave-penalty runs: 591228
 591293
+stopped frame-selection queue (584811); paused weave-penalty queues at shell level: 586528 586529 (resume with kill -CONT)

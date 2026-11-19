@@ -774,3 +774,19 @@ the contradiction between "removing the weave did not help" and "the model reads
   seed 0: +0.02.
 - **Idea 7** (running): the scorer trained on uninked weave from other-scroll CT (`idea7/idea7_weave.py`: weave alone = no
   text; text + weave below clean text), and on weave-copying maps picked by the index (`idea7/idea7_maze.py`).
+
+**Why region 2 collapses: the scorer rejects the maze on region 1 and is indifferent to it on region 2 (2026-11-18).**
+From `outputs/scoring_eval/HW/dense_holdout.json` (mean of 25 frames per map), score minus the starting map's score:
+
+| Checkpoints | Idea 5 | share above the starting map | ImageNet-backbone control | current scorer |
+|---|---|---|---|---|
+| Region 1, collapsed (34) | -0.72 | 3% | -1.24 | -0.08 |
+| Region 1, improved by > 0.05 (34) | +0.17 | 79% | +0.57 | +0.89 |
+| Region 2, collapsed (39) | +0.01 | 49% | -0.09 | -0.18 |
+
+Starting maps: Idea 5 +1.11 (region 1), +0.79 (region 2). On region 1 the maze scores well below the starting map, so the
+gradient is usually steered away from it; on region 2 it scores the same.
+- **Explanation "the training half is half noise": not supported.** Region 2 adapted on its better (right) half: without
+  anchor -0.14, -0.09; with anchor -0.05, -0.03. Top third of frames by starting score (`--sel 0.33`), region 2, with anchor:
+  +0.02, +0.01, +0.00 (no selection: -0.02, -0.01, +0.02, +0.02). Which frames are trained on is not what matters.
+- **Weave penalty, two seeds, no anchor:** region 1 +0.07, +0.09; region 2 -0.24, -0.05. It does not prevent the collapse.
