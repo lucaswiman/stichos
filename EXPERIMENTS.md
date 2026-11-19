@@ -1151,3 +1151,19 @@ having some. Scroll 1 as the unseen scroll: removing any one other scroll lowers
   sweep, a little ahead on the other-scroll sweep, and has no half-scale preference. It still prefers the scale-0.84 map in half the frames.
 - Averaging over the 8 orientations costs 0.05 on Scroll 1, because LetterSeg was trained on upright text only. For an orientation-free
   score it would have to be trained on all orientations or run in each and the best kept.
+
+**Follow-ups on the letter model in ink training (2026-11-19).**
+- **Refreshed traces, three seeds** (`online_seeds.sh`; whole-region change): region 1 +0.218 / +0.210 / +0.221; region 2 +0.045 / +0.024 /
+  -0.021; region 7 +0.068 / +0.081 / +0.044. Strong and repeatable in region 1, modest in region 7, nothing in region 2, where one static
+  round did better (+0.069 / +0.124 / +0.147 whole region).
+- **Shape diversity as a training term** (`--lsfdiv 2`, `LS_ARMS2=1 ls_run.sh`; untouched half): with the centre term -0.14 / -0.20 / -0.16;
+  with the refreshed traces instead -0.22 / -0.37 / -0.17. So every variant with a gradient through LetterSeg loses, in all three regions:
+  centre + naming entropy, + letter-mix diversity, + shape diversity, and each of them added to the traces.
+- **Shape diversity as a rating, against the earlier scorers on the same maps** (`ls_rate_cmp.py`; rank correlation with agreement over
+  the 9-11 maps of each region): shape diversity +0.97 / +0.97 / +0.60; Idea 5 +0.96 / +0.87 / +0.55; current scorer +0.95 / +0.97 / +0.80.
+  It is as good as the earlier scorers at rating adaptation checkpoints, not better; its advantage is only that it needed no real windows.
+- Two `apply_weights.py` processes writing the same `apply/<region>.json` at once lose each other's entries (seen for the seed-2 rows);
+  whole-region numbers above are from the run logs.
+- **AL-PUB v2 obtained** (user's Kaggle token in `~/.secrets/kaggle`, `kagglehub`): 205,797 letter crops, 70 x 70 px, 1,783 papyrus ids,
+  vote counts in the file names; 157,383 have at least 70% agreement. `code/greek_htr/prep_alpub.py` -> `data/greek_htr/alpub_crops128.npz`;
+  `train.py --extra`. First run: the curriculum + centre recipe (run F) with AL-PUB added, 190,333 training crops (`K_cc_alpub`).

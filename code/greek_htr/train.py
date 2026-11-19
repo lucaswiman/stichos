@@ -22,6 +22,8 @@ ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--out", default=None)
 ap.add_argument("--rot", type=float, default=45)
 ap.add_argument("--center", type=int, default=0)
+ap.add_argument("--extra", default="")          # extra letter crops in the same format (npz with X, Y and optionally V = vote fraction), e.g. data/greek_htr/alpub_crops128.npz
+ap.add_argument("--extra_minvote", type=float, default=0.7)
 args = ap.parse_args()
 torch.manual_seed(args.seed); np.random.seed(args.seed)
 dev = "cuda"
@@ -34,6 +36,9 @@ NC = 25
 d = np.load(f"{P}/data/greek_htr/homercomp_crops128.npz")
 LETTERS = list(d["letters"]) + ["∅"]
 Xtr = torch.from_numpy(d["Xtr"]).to(dev); Ytr = torch.from_numpy(d["Ytr"]).long().to(dev)
+for ex_ in [e for e in args.extra.split(",") if e]:
+    z_ = np.load(ex_); k_ = (z_["V"] >= args.extra_minvote) if "V" in z_.files else np.ones(len(z_["Y"]), bool)
+    Xtr = torch.cat([Xtr, torch.from_numpy(z_["X"][k_]).to(dev)]); Ytr = torch.cat([Ytr, torch.from_numpy(z_["Y"][k_]).long().to(dev)]); print("extra crops", ex_.split("/")[-1], int(k_.sum()), "-> training crops", len(Xtr), flush=True)
 Btr = torch.from_numpy(d["Btr"]).to(dev)
 Xva = torch.from_numpy(d["Xva"]).to(dev); Yva = torch.from_numpy(d["Yva"]).long().to(dev)
 Bva = torch.from_numpy(d["Bva"]).to(dev)
