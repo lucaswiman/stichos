@@ -1366,6 +1366,7 @@ of the Scroll 1 region; in brackets the change in label AP on 150 labelled tiles
 | gradient + ink anchor, weight 100 | -0.084 (-0.032) | -0.044 (-0.030) | -0.017 (-0.016) | -0.073 (-0.022) |
 | arrangement-contrast gradient alone / + anchor weight 1 | -0.324 (-0.244) / -0.282 (-0.142) | | | |
 | tracing refreshed, no anchor | +0.185 (-0.104) | +0.070 (-0.183) | +0.088 (-0.211) | -0.248 (-0.249) |
+| handwriting gradient + ink anchor, both normalised to equal length (user suggestion) | -0.018 (-0.041) | -0.066 (-0.044) | -0.105 (-0.025) | |
 | tracing refreshed + ink anchor, weight 3 | +0.107 (-0.016) | +0.040 (-0.021) | +0.022 (-0.031) | **+0.004** (-0.019) |
 
 - **With the handwriting gradient**: at weight 1 the anchor is outvoted and the map still collapses; at weight 100 the collapse is
@@ -1376,3 +1377,67 @@ of the Scroll 1 region; in brackets the change in label AP on 150 labelled tiles
   harmful case; the other scrolls keep their AP (-0.02 to -0.03 instead of -0.10 to -0.25).
 - The letter-reading anchor added nothing over the ink anchor (LetterSeg reads the clean hand labels of the other scrolls poorly:
   median centre response 0.37, letters often cut by the 5 mm tile).
+
+- **Normalising the two gradients to the same length** (user suggestion; `--anchbal 1`: each scaled to unit length, then added) does not
+  rescue the handwriting gradient: -0.02 / -0.07 / -0.11 on the untouched half (adapted half +0.00 / -0.05 / -0.15). Better than the
+  gradient alone (-0.26 to -0.36) and than weight 1, worse than weight 100. Equal size does not fix the direction.
+
+**8. Carrying tracing updates to regions that are never traced** (`xreg_run.sh r5 r8 r9`). Regions 5, 8 and 9 were not used in any
+tracing run. Change in agreement with the dense reference (whole region); in brackets the change in AP on the region's own hand labels
+(`round_eval.py`, ink against labelled background; a second truth).
+
+| Update applied | Region 5 | Region 8 | Region 9 |
+|---|---|---|---|
+| start (weak model), agreement | 0.188 | 0.235 | 0.270 |
+| region 1's tracing update | +0.295 | +0.262 | +0.218 |
+| region 2's tracing update | +0.093 | +0.105 | +0.043 |
+| mean of the six regions' updates | +0.194 (AP +0.096) | +0.179 (AP +0.154) | +0.143 (AP +0.220) |
+| first layer only, unit step 0.3 / 0.6 / 1.0 | +0.216 / +0.177 / +0.113 | +0.175 / +0.174 / +0.128 | +0.150 / +0.123 / +0.057 |
+| two most-agreeing regions, first layer, step 0.6 | +0.121 | +0.083 | +0.064 |
+
+The averaged label-free update helps every region it never saw, by both truths. The "most agreeing" choice is worse than the plain mean.
+
+**9. Unread-scroll test** (`loo_trace.py`, `loo_run.sh`). For each labelled scroll: the model trained without it (`no<X>_s0`), 16 held-out
+1 cm frames with hand labels, 100 steps of refreshed tracing on 6 of them (first layer only), label AP on the 10 frames not traced.
+`top` / `bottom` = the 6 frames with the highest / lowest arrangement contrast; `all` = all 16 (AP on the same 16); `oracle` = hand labels
+on the top 6 instead of tracing (ceiling). Change in label AP; in brackets the share of traced ink that is real ink.
+
+| Scroll (start AP) | top | all | bottom | oracle |
+|---|---|---|---|---|
+| PHerc 0814 (0.46) | -0.062 (0.35) | -0.080 (0.40) | -0.102 (0.38) | +0.002 |
+| PHerc 0841 (0.48-0.55) | -0.082 (0.70) | -0.106 (0.58) | -0.066 (0.48) | -0.018 |
+| PHerc 0009B (0.51-0.52) | -0.197 (0.54) | -0.028 (0.48) | -0.036 (0.39) | +0.044 |
+
+- Label-free tracing **hurts on all three scrolls** (-0.03 to -0.20). It does not turn helpful as the starting model improves:
+  0009B starts best and its top-6 run falls most.
+- **Caveat: the ceiling is near zero.** Hand labels on six frames give only +0.00 / -0.02 / +0.04 here (on Scroll 1, three hand-labelled
+  letters gave +0.22). So this test can show harm but cannot show much help: these scans need less first-layer change than Scroll 1.
+- Arrangement contrast did not pick better frames to trace (top vs bottom: better on 0814, worse on 0841 and 0009B).
+
+**10. Per-scroll first layers and context-prediction pretraining** (user questions; `l3_train_stems.py`, `ssl_ctx.py`, `ckpt_eval.sh`).
+Starting agreement on six Scroll 1 regions (no adaptation). One seed each.
+- `stem*`: weak model retrained (same data, steps, seed) with one first layer per labelled scroll and a shared body; Scroll 1 read
+  with one of them or with their average. The three first layers end 13-15% apart.
+- `ssl*`: 1,000 steps of context prediction on all four scrolls (3 x 3 block of tiles, middle blanked, predict its four depth-group
+  means; one first layer per scroll; correlation with the hidden tile about +0.3), then 1,200 steps of ink training on the labelled scrolls
+  with the first layers frozen; Scroll 1 read with its own pretrained first layer (`sslS1`), the labelled scrolls' average, or 0814's.
+
+| Model | r1 | r2 | r3 | r4 | r6 | r7 | mean |
+|---|---|---|---|---|---|---|---|
+| weak model (one shared first layer) | 0.423 | 0.345 | 0.336 | 0.269 | 0.300 | 0.303 | **0.329** |
+| per-scroll first layers, read with 0814's | 0.298 | 0.215 | 0.238 | 0.194 | 0.236 | 0.237 | 0.236 |
+| per-scroll first layers, read with 0841's | 0.328 | 0.226 | 0.177 | 0.185 | 0.209 | 0.207 | 0.222 |
+| per-scroll first layers, read with 0009B's | 0.246 | 0.155 | 0.143 | 0.118 | 0.079 | 0.081 | 0.137 |
+| per-scroll first layers, read with their average | 0.243 | 0.131 | 0.123 | 0.113 | 0.076 | 0.097 | 0.130 |
+| context-pretrained, frozen; Scroll 1's own first layer | 0.235 | 0.183 | 0.162 | 0.167 | 0.183 | 0.235 | 0.194 |
+| context-pretrained, frozen; labelled scrolls' average | 0.189 | 0.155 | 0.099 | 0.127 | 0.097 | 0.159 | 0.138 |
+| context-pretrained, frozen; 0814's | 0.165 | 0.122 | 0.112 | 0.109 | 0.066 | 0.144 | 0.120 |
+
+- **Separate first layers make the body worse at reading a new scan** (-0.09 to -0.20). A single first layer that must serve three scans
+  is pushed toward scan-independent features, which is what transfer needs; with one per scan the body can rely on scan-specific ones.
+  Averaging separately trained first layers is worse than any one of them.
+- **Scroll 1's own context-pretrained first layer beats borrowing another scroll's in all six regions** (+0.056 over the average,
+  +0.074 over 0814's). Label-free pretraining does capture something scan-specific that helps reading. But training the ink body on frozen
+  pretext first layers costs far more (-0.135 against the weak model).
+- Next (running): learn both at once, ink on the labelled scrolls and context prediction on all four, in one body (`l3_train_joint.py`),
+  with per-scroll first layers and with one shared first layer as control.
