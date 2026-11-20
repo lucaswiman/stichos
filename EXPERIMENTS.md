@@ -1638,3 +1638,24 @@ half and on other regions. If the ceiling rises, the next step is all-weight tra
   - So more capacity alone does not help at this amount of labelled area. What separates these maps from the standard model (hand-label AP
     0.885) is probably the AREA of supervision: the standard model learned from many segments. The label-free analogue: train on
     filtered tracing labels from all regions at once (pooled), not one region per run.
+
+**19. Pooled tracing over all six traced regions at once** (`pool_trace.py`, `pool_run.sh`). From the round-4 pick: frames drawn evenly
+from the left halves of r1 r2 r7 r3 r4 r6 (641 frames pass one global density gate, top 50% by the starting map's share > 0.5; r3 and r4
+contribute almost none), LetterSeg traces (cross-fitted fold), traced ink kept only where the map is >= 0.5, 2 frames per step, 300 steps.
+Change against the weak model:
+
+| Candidate | contrast, six | agreement, six | agreement, never-traced | hand-label AP, six | hand-label AP, never-traced | right halves of six |
+|---|---|---|---|---|---|---|
+| start (round-4 pick) | +0.054 | +0.310 | +0.284 | +0.233 | +0.154 | +0.297 |
+| round-6 mean | +0.054 | +0.324 | +0.302 | +0.234 | +0.163 | +0.310 |
+| **pooled, 35k weights, step 100** | **+0.057** | **+0.339** | **+0.314** | **+0.241** | **+0.190** | **+0.326** |
+| pooled, 35k weights, step 200 / 300 | +0.046 / +0.032 | +0.290 / +0.315 | +0.294 / +0.314 | +0.201 / +0.200 | +0.187 / +0.150 | +0.284 / +0.307 |
+| pooled, all 34.5M weights (lr 1e-4), step 100 / 300 | +0.018 / +0.018 | -0.111 / -0.199 | -0.049 / -0.120 | -0.132 / -0.221 | -0.032 / -0.048 | -0.115 / -0.209 |
+
+- Pooling helps at 100 steps (best label-free result so far, also on the never-traced regions: hand-label AP +0.19 against +0.15), then
+  drifts as training continues: self-training on the model's own filtered tracing slowly reinforces its errors.
+- **All weights collapse** (hand-label AP about 0.35 everywhere): with full capacity the model learns to produce what LetterSeg traces.
+  Contrast flags it (+0.018), as it flags the drift (+0.046, +0.032).
+- Contrast ranks the five pooled 35k / start candidates almost as the truth does, so it can serve as label-free early stopping.
+- Running (`pool_loop.sh`): pooled rounds of 100 steps with checkpoints every 25, the highest-contrast candidate (including the start)
+  becomes the next start; stops when the start wins.
