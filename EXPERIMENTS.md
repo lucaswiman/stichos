@@ -1446,7 +1446,10 @@ Starting agreement on six Scroll 1 regions (no adaptation). One seed each.
   first layer, agreement 0.063 / 0.041 / 0.010 / 0.020 / -0.020 / 0.059 (mean 0.029); through the labelled scrolls' average, mean 0.085.
   Ink loss at the end 0.650 (0.635 for the weak model). Context prediction alone does not make Scroll 1's first layer produce features
   the ink body can read; something would have to align them explicitly (matching feature statistics, or an adversarial domain loss).
-  Control with one shared first layer: running.
+  Control with one shared first layer (`--shared_stem`, context prediction on Scroll 1 through the same first layer as ink): 0.280 /
+  0.213 / 0.165 / 0.142 / 0.157 / 0.175, mean 0.189, also well below the weak model's 0.329 (ink loss 0.654). **Adding the context task
+  hurts transfer to Scroll 1 in every form tried**; it competes with ink for the body rather than teaching it scan-independent features.
+  (One seed each; the step budget was the same as the weak model's, so part of the loss may be under-training of the ink task.)
 
 **11. A second round of tracing** (`rounds.sh 2`, `mk_round.py`, `round_eval.py`). Round 1 = the six regions' refreshed-tracing runs from
 the weak model; its mean update (`rd1mean`) becomes the start of round 2 (`A2_CKPT`), each region is traced again for 100 steps (`rd2own`)
@@ -1503,6 +1506,11 @@ on regions 5, 8 and 9, which were never traced. Change against the weak model.
 - **Contrast needs a cross-fitted letter model.** On r5/r8/r9, whose weak maps were part of LetterSeg's background noise in both folds,
   contrast is negative even for the best candidates (u1_r1: -0.024 / -0.042 / -0.049). The selector works only on regions the letter model
   did not see during its training, so on a new scroll LetterSeg must be trained without that scroll's maps (or cross-fitted over regions).
-- Caveats: one seed per candidate; the good candidates all come from region 1 (why region 1's tracing works and others' do not is open).
+- **Fresh test** (`judge_pick2.sh`): six more candidates, seeds 1 and 2 of the round-1 runs on r1, r2, r7, scored the same way.
+  Region 1's other seeds are also among the best (+0.242 / +0.243 on the six, +0.247 / +0.249 never-traced), so region 1's tracing works
+  reliably, not by luck of one seed. Contrast ranks the six new candidates with Spearman 0.94 (agreement, six regions) and **0.89
+  (agreement, never-traced)**; over all 18 candidates 0.95 / 0.89 (hand-label AP: 0.92 on the six, 0.64 never-traced).
+- Caveat: the good candidates all come from region 1 (why region 1's tracing works and the others' do not is open; its weak-map contrast
+  at the start, +0.001, is not the highest: r4 +0.004).
 - Next (running): **round 3 from the selected update** (`rounds.sh 3 .../A2/ls_s0_rd2_foldA/step100.pt`): trace all six regions from u2_r1,
   score the new updates the same way, keep the highest-contrast candidate. A label-free generate-and-select loop.

@@ -36,15 +36,17 @@ def run(sd):
     for n, p in tp: p.data.copy_(base[n] if sd is None else sd[n].to(p.device))
     M = full_map(model, v).astype(np.float32); d = ref(M)
     return dict(all=float(d["all"]), left=float(d["left"]), right=float(d["right"]), contrast=contrast(M), lab_ap=lab_ap(M))
+def save(name):   # re-read before writing: several scripts may score the same region at once
+    cur = json.load(open(fn)) if os.path.exists(fn) else {}; cur[name] = res[name]; json.dump(cur, open(fn, "w"), indent=1)
 def show(name):
     r, s = res[name], res["start"]; c = "" if r["contrast"] is None else " | arrangement contrast %+.3f" % r["contrast"]
     print("%s %-14s agreement %.3f (%+.3f vs weak start; left %+.3f, right %+.3f) | AP on the region's hand labels %.3f (%+.3f)%s" % (reg, name, r["all"], r["all"] - s["all"], r["left"] - s["left"], r["right"] - s["right"], r["lab_ap"], r["lab_ap"] - s["lab_ap"], c), flush=True)
 if "start" not in res or (net is not None and res["start"]["contrast"] is None):
-    res["start"] = run(None); json.dump(res, open(fn, "w"), indent=1)
+    res["start"] = run(None); save("start")
 show("start")
 for a in sys.argv[2:]:
     name, path = a.split("=", 1)
     if name not in res or (net is not None and res[name]["contrast"] is None):
         if not os.path.exists(path): print("missing", name, path); continue
-        res[name] = run(torch.load(path, map_location="cpu")); json.dump(res, open(fn, "w"), indent=1)
+        res[name] = run(torch.load(path, map_location="cpu")); save(name)
     show(name)
