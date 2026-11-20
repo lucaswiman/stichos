@@ -1460,7 +1460,7 @@ and the label-free arrangement contrast (`c`, LetterSeg fold that did not use th
 | r9, never traced (0.270 / 0.489) | +0.143 (+0.220) | +0.079 (+0.209) | region 1's: **+0.234 (+0.271)**; region 3's: -0.107 | | |
 
 - **Rounds do not compound.** Tracing again from the better start loses most of the gain in five of six regions (rd2own below rd1mean;
-  -0.13 to -0.40 on r2, r3, r4, r6), and the round-2 mean is below the round-1 mean in 8 of 9 regions. Same pattern as the unread-scroll
+  -0.16 to -0.33 below rd1mean on r2, r3, r4, r6), and the round-2 mean is below the round-1 mean in 8 of 9 regions. Same pattern as the unread-scroll
   test: a better starting map does not make tracing in place safe.
 - **Region 1 is the exception**: its round-2 update is the best weights found label-free so far (agreement 0.661 on r1, +0.23 to +0.32 on
   the three never-traced regions, hand-label AP up on all three).
