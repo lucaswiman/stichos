@@ -1,0 +1,51 @@
+start 14:19
+pherc1447_ymn_w058 argus          contrast +0.0148 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.133
+pherc1447_ymn_w058 argus_rev      contrast -0.0152 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.230
+pherc1447_ymn_w058 tequila        contrast +0.0165 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.080
+pherc1447_ymn_w058 ink9um         contrast +0.0060 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.067
+pherc1447_ymn_w058 lr4reinforce0_050 contrast +0.0241 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.184
+pherc1447_ymn_w058 lr4reinforce0_100 contrast +0.0318 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.169
+pherc1447_ymn_w058 lr4reinforce0_150 contrast +0.0409 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.215
+pherc1447_ymn_w058 lr4extend0_050 contrast +0.0275 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.218
+pherc1447_ymn_w058 lr4extend0_100 contrast +0.0397 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.227
+pherc1447_ymn_w058 lr4extend0_150 contrast +0.0388 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.215
+pherc1447_ymn_w058 lr4null0_050   contrast +0.0265 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.230
+pherc1447_ymn_w058 lr4null0_100   contrast +0.0466 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.235
+pherc1447_ymn_w058 lr4null0_150   contrast +0.0532 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.229
+pherc1447_ymn_w058 extend1_050    contrast +0.0779 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.317
+pherc1447_ymn_w058 reinforce1_150 contrast +0.0504 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.216
+pherc1447_ymn_w058 null0_050      contrast +0.0283 over 961 frames | area 21.6 cm2 | share of map > 0.5: 0.160
+pherc1447_ymn_w060 argus          contrast -0.0220 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.078
+pherc1447_ymn_w060 argus_rev      contrast -0.0214 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.095
+pherc1447_ymn_w060 tequila        contrast -0.0063 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.061
+pherc1447_ymn_w060 ink9um         contrast -0.0083 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.053
+pherc1447_ymn_w060 lr4reinforce0_050 contrast -0.0121 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.126
+pherc1447_ymn_w060 lr4reinforce0_100 contrast -0.0042 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.116
+pherc1447_ymn_w060 lr4reinforce0_150 contrast +0.0088 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.160
+pherc1447_ymn_w060 lr4extend0_050 contrast -0.0149 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.159
+pherc1447_ymn_w060 lr4extend0_100 contrast -0.0044 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.177
+pherc1447_ymn_w060 lr4extend0_150 contrast +0.0041 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.168
+pherc1447_ymn_w060 lr4null0_050   contrast -0.0109 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.167
+pherc1447_ymn_w060 lr4null0_100   contrast +0.0030 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.185
+pherc1447_ymn_w060 lr4null0_150   contrast +0.0162 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.183
+pherc1447_ymn_w060 extend1_050    contrast +0.0653 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.301
+pherc1447_ymn_w060 reinforce1_150 contrast +0.0305 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.199
+pherc1447_ymn_w060 null0_050      contrast +0.0202 over 998 frames | area 22.4 cm2 | share of map > 0.5: 0.139
+== frame-weighted mean contrast over all segments
+argus          -0.0039  (1959 frames)
+argus_rev      -0.0183  (1959 frames)
+tequila        +0.0048  (1959 frames)
+ink9um         -0.0013  (1959 frames)
+lr4reinforce0_050 +0.0056  (1959 frames)
+lr4reinforce0_100 +0.0134  (1959 frames)
+lr4reinforce0_150 +0.0245  (1959 frames)
+lr4extend0_050 +0.0059  (1959 frames)
+lr4extend0_100 +0.0172  (1959 frames)
+lr4extend0_150 +0.0211  (1959 frames)
+lr4null0_050   +0.0075  (1959 frames)
+lr4null0_100   +0.0244  (1959 frames)
+lr4null0_150   +0.0344  (1959 frames)
+extend1_050    +0.0715  (1959 frames)
+reinforce1_150 +0.0403  (1959 frames)
+null0_050      +0.0242  (1959 frames)
+done 14:38

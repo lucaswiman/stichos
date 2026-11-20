@@ -2054,3 +2054,66 @@ ink. Code: `unread/argus_adapt_prep.py` (sections), `unread/argus1447_adapt.sh` 
   highest for extend at step 150 (+0.050; start -0.001, original +0.120), where agreement is already falling, the same model scores
   +0.036 on depth-reversed input, and the ceiling's letter score (+0.044) is no higher than tracing's. Same shape as on Scroll 1
   (section 19): a small early gain, then drift. One seed.
+
+**35. Human labels on PHerc. 1447: is there ink where argus finds no letters, and does the handwriting model add anything? (2026-11-20).**
+**Correction to section 34:** "no ground truth on this scroll" and "w060 looks blank" were wrong. Refined human ink labels with certainty
+masks exist for windings w058 and w060 (Hugging Face `YoussefMoNader/ink-8um-pherc1447-surfaces`, CC BY-NC 4.0; the argus-v3 card scores
+against them). Used here for **evaluation only**. They are drawn on that dataset's own render, not the open-data render used in section
+34, so the models were rerun on it. Code: `unread/argus1447_labels_prep.py` (inputs + labels at 9.6 um), `argus1447_labels_maps.sh`,
+`a1447_lib.py`, `argus1447_labels.py`, `argus1447_labels_trace.py`, `argus1447_labels_trace_ci.py`, `argus1447_labels_rankctl.py`,
+`argus1447_labels_pubpred.py`, `argus1447_labels_pictures.py`; results `outputs/scorer_loss/argus1447_labels*.md/json`; picture
+`outputs/viz/argus1447/labels_noletters.png`. Data in `data/pherc1447_ymn_w058|w060`, `data/pherc1447_labels` (not in git).
+- **How argus-v3 was trained** (its card, its parents' cards, the config inside the checkpoint): labels are the team's ink maps from
+  finer scans (2.2-2.4 um) of the same segments, resampled onto the 8-9 um scans (`domenicor046/reader-v2-labels`, 70 segments of six
+  scrolls; model outputs, not human annotation); Reader v2 -> Reader V3 (team `ink_9um` network) trained on them; argus-v3 = uniform
+  weight average of four 12,000-step fine-tunes of Reader V3 on random 30% shares of those segments (256 px tiles, BCE + Dice, SGD),
+  one run also on 2.4 um renders converted to the native look. PHerc. 841 and 1447 never used. No letter prior anywhere.
+- **Alignment check.** Our argus inference (128 px tiles, no test-time augmentation) scores AUC 0.856 / 0.760 on w058 / w060 against the
+  labels (card, 256 px tiles + 8x augmentation: 0.860 / 0.791); depth order reversed 0.468 / 0.497. The label author's base model
+  prediction (`v8in.png`) scores 0.863 / 0.810 on our grid (his card: 0.862 / 0.810).
+- **(1) Is there labelled ink where argus finds no letters?** 256 px cells grouped by the baseline argus letter score of the 1 cm frame
+  centred on them (fold A, mean of 4 shuffles):
+
+  | Cells (both windings) | area, cm2 | of which inside the certainty mask | argus AUC / AP there | labelled ink above 0.5 |
+  |---|---|---|---|---|
+  | no letters (score <= 0) | 16.4 | 0.69 cm2 (4%) | 0.680 / 0.482 | 19% |
+  | between | 10.3 | 2.23 cm2 (22%) | 0.833 / 0.705 | 52% |
+  | letters (score >= 0.10) | 3.0 | 1.37 cm2 (46%) | 0.860 / 0.719 | 62% |
+
+  The labeller marked almost nothing where our score finds no letters (4% of that area; on w058 0.6%, on w060 7%), against 46% where
+  it finds letters. So mostly there is little to find there, by the labels too. But the 0.69 cm2 that is labelled (nearly all on w060)
+  holds drawn letters (picture) of which argus puts only 19% above 0.5. Unlabelled is not "no ink": the mask marks where the labeller
+  was sure. On 9 frames that are >= 90% labelled, the label drawing itself gets letter score +0.18 / +0.19 (folds A / B; all >= 0.10)
+  and the argus map +0.09 / +0.08.
+- **(2) Did the label-free adaptation of section 34 find more labelled ink?** No. Whole mask: argus AUC 0.810 / AP 0.670; the best
+  adapted checkpoints 0.808 / 0.654 (null arm, lr 1e-4, step 50) and 0.805 / 0.650 (extend, step 50); all lower with more steps
+  (0.776-0.779 at step 150); lr 1e-3 checkpoints 0.635-0.730. In the no-letters cells: argus 0.680 / 0.482, extend step 50
+  0.688 / 0.453, null step 50 0.687 / 0.466. More labelled ink goes above 0.5 (19% -> 22-33%) only because more of everything does
+  (labelled no-ink above 0.5: 2.6% -> 6-11%). The null arm equals the treated arms on every number. The adapted models had trained
+  without labels on these same two windings, the most favourable setting.
+- **(3) The handwriting model as a post-processor.** LetterSeg's tracing of a map (frames at stride 512 averaged), against the labels,
+  whole mask, AUC / AP:
+
+  | Map | raw | traced, fold A | traced, fold B | best plain smoothing (Gaussian sigma 4-32 px) | per-frame rank only (LetterSeg's input transform) |
+  |---|---|---|---|---|---|
+  | argus-v3 (our inference) | 0.810 / 0.670 | 0.836 / 0.696 | 0.830 / 0.684 | 0.812 / 0.674 | 0.811 / 0.661 |
+  | label author's fine-tune, held out (`loo`) | 0.808 / 0.634 | 0.844 / 0.654 | 0.842 / 0.655 | 0.818 / 0.653 | 0.814 / 0.654 |
+  | label author's base model (`v8in`) | 0.833 / 0.678 | 0.833 / 0.636 | 0.833 / 0.642 | 0.849 / 0.708 | 0.814 / 0.664 |
+  | tequila | 0.707 / 0.521 | 0.734 / 0.512 | 0.721 / 0.502 | 0.727 / 0.551 | 0.695 / 0.486 |
+
+  For argus: fold A +0.026 AUC (90% interval +0.009 to +0.042, block bootstrap over 136 labelled cells), fold B +0.020 (+0.003 to
+  +0.036); on both windings (w058 0.856 -> 0.877 / 0.869, w060 0.760 -> 0.788 / 0.786) and in both cell groups (no letters 0.680 ->
+  0.718 / 0.709; letters 0.860 -> 0.892). Controls: Gaussian blur and grey dilation at any scale at most +0.002; the map thresholded,
+  thinned and redrawn at the labels' stroke width (0.6 mm) -0.09 to -0.10; tracing of argus on depth-reversed input 0.493 (chance).
+  Against its own input (the rank-only column) the tracing gains +0.019 to +0.039 AUC on all four maps. Against the raw map it gains on
+  three of four; on the label author's base model it is neutral and plain smoothing is better (+0.016), and on tequila smoothing does
+  as well. Average precision improves only for argus and the fine-tune.
+- **Reading.** (a) argus-v3 is not at the ceiling on an unseen scroll: AUC 0.76-0.86 against human labels, and a person draws whole
+  letters where its map shows fragments. (b) Training argus toward the tracing adds nothing, also by the labels (section 34 stands).
+  (c) Applying the handwriting model to the finished map does add something the labels confirm, modest and not uniform over models
+  (+0.02 to +0.04 AUC on three of four maps, more than smoothing on two). For scale: the argus-v3 card reports +0.004 / +0.015 AUC over
+  Reader V3 on these two windings. First result in this project where the letter prior improves a strong model's output against
+  ground truth on a scroll neither has seen. Caveats: 5.3 cm2 of labels on two windings; the labels are a person's letter drawings made
+  with model predictions on screen, so "closer to the labels" means "completes strokes the way that person did", not proven ink; in
+  the picture the tracing mostly cleans and sharpens blobs rather than completing letters; frame seams are visible in the traced map.
+  (d) The letter score at <= 0 means "no letters rendered", not "no ink": it misses labelled letters on w060.
