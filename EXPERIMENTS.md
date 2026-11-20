@@ -1850,3 +1850,32 @@ clear lines of text over the whole 6.6 x 7.2 cm segment; used as reference only.
   (`letterseg.py train TAG NOISE_REGIONS`; foldA / foldB used Scroll 1 regions). On PHerc1447, PHerc172 and PHerc139 I traced with the
   Scroll 1-noise models. Running: two letter models on PHerc139's own weak-map noise, cross-fitted (`p139A`: noise a3 a4; `p139B`: noise
   a1 a2; 6,000 steps each), then tracing precision against the reference (`unread/p139_precision.py`).
+- **Per-scroll letter models do not trace better** (`p139A`, `p139B`, 6,000 steps each on PHerc139's own weak-map noise, cross-fitted;
+  `unread/p139_precision.py`): traced ink that is real over the four sections 0.350 against 0.383 (foldA) / 0.367 (foldB). The gap in my
+  replications was real but is not the cause.
+- **Confident detections only** (`unread/confident_letters.py`: traced ink within 1.2 mm of a letter centre with response >= T): at
+  T = 0.5 precision is 0.74 / 0.73 / 0.74 in the densest places (a2, Scroll 1 r1, r2) but 0.23-0.55 or ~0 elsewhere, on 0.3-1.7% of the
+  area; not a usable label source on weak maps.
+
+**30. Summary of the generalisation tests (2026-11-20).**
+- The label-free loop (tracing + contrast selection) improved the weak model a lot on Scroll 1 (hand-label AP on never-traced regions
+  0.46 -> 0.69) and **nowhere else**: PHerc1447, MANBp / MAN5, PHerc172, PHerc139, and the labelled 0841 / 0009B / 0814 (weak and
+  strong starts). Ruled out as the missing piece: input preparation, depth order, depth offset, strong starting model, labels only where
+  model and letter model agree, pooled vs per-section runs, step count, per-scroll letter model, confident-detection gating.
+- What Scroll 1 had: one region (r1) of dense, clear writing where tracing the weak map is 62% right; its update carried the gain.
+  The recipe (letter model, thresholds, weights adapted) was also developed against Scroll 1's reference, so over-fitting of the recipe
+  to that scroll is the plain reading.
+- **What does transfer: arrangement contrast as a label-free readability score.** Without any tuning on these scrolls it orders maps as
+  their known quality does:
+
+| Scroll | published strong prediction | argus-v3 | tequila | official ink9um | weak |
+|---|---|---|---|---|---|
+| Scroll 1 (regions) | +0.10 to +0.16 (standard) | | | | about 0 |
+| PHerc139 (2,081 / 512 frames) | **+0.103** (full-resolution) | +0.079 | +0.078 | | -0.017 |
+| PHerc172 (4,858 / 1,202 frames) | +0.038 (timesformer) | **+0.060** | +0.023 | +0.018 | -0.003 |
+| PHerc1447 (254 frames) | | +0.016 | | -0.004 | about 0 |
+| MANBp / MAN5 (2,986 frames) | | -0.020 | -0.009 | -0.006 | -0.017 |
+
+  and as a do-no-harm gate it kept the start wherever updates were harmful and enough frames were scored.
+- Running (`unread/rank_unread.py`): contrast of every 1 cm frame of the published argus-v3 predictions of all unread segments
+  (PHerc1447, 0800, 0343, 0306B, 0211), to list where writing is most legible.
