@@ -9,6 +9,7 @@ dev=torch.device("cuda")
 vol=np.load(vol_p,mmap_mode="r"); Z,H,W=vol.shape
 print("loading crop",vol.shape,flush=True)
 v=torch.from_numpy(np.ascontiguousarray(vol[z0:z1])).to(dev)  # uint8 on GPU (62,H,W)
+if len(sys.argv)>6 and sys.argv[6]=='rev': v=v.flip(0)  # reversed depth order (for meshes whose facing is unknown)
 m=load_model(ckpt,dev,num_frames=z1-z0); net=m.model.eval()
 def grid(L): 
     xs=list(range(0,L-T+1,S)); 

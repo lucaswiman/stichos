@@ -1729,3 +1729,50 @@ Picks: round 1 step 75, round 2 step 50, round 3 step 75, round 4 the start (sto
   The official map shows letter-like strokes in u1's right half; our weak map has faint blobs at a few of the same places, nothing more.
   On Scroll 1 the bootstrapping depended on one region of dense writing (region 1) among six; on PHerc1447 we have two sections and the
   weak model's tracing there is not good enough to start from. Pictures: outputs/viz/unread_pherc1447/ (`unread/unread_pictures.py`).
+
+**23. How to fix the unread-scroll failure: diagnostics** (2026-11-20).
+- Not my input preparation: the local official 9 um model on PHerc1447's native 8.64 um layers agrees with its published sibling's map
+  exactly as on my resampled input (+0.30; `unread/native_check.py`); only reversing the depth order matters (+0.05).
+- PHerc1447 is hard for every model: published maps of the two independent model families agree +0.24 to +0.26 with each other
+  (argus-v3 vs reader-v3, same lineage: +0.91); arrangement contrast of the published maps over the whole segment (254 frames):
+  ink9um -0.004, reader-v3 +0.016, argus-v3 +0.016 (Scroll 1 standard model: +0.10 to +0.16).
+- Strong starting models on disk / public, all loading into `teacher_model.HybridInk`: official ink9um (75k steps; 0139, 0814, 1667,
+  Paris4), "tequila" four-scroll scan transfer (same scrolls), argus-v3 (HF ruiconte/argus-v3, sha256 2d887d..; its card: PHerc0841 and
+  PHerc1447 never used for training or selection).
+- **Strong model + our loop, truth-checked** (`strong_test.py`: 16 held-out hand-labelled frames per scroll; train on the denser half
+  of the frames by the starting map, traced ink & P >= 0.5, 35k weights; contrast picks among start / steps 25-100):
+
+| Scroll, start | start AP (frames not trained on) | steps 25 / 50 / 75 / 100 | contrast pick |
+|---|---|---|---|
+| 0841, argus-v3 | **0.786** | 0.703 / 0.704 / 0.652 / 0.649 | step 25: -0.082 |
+| 0841, argus-v3, background only where both agree (`ST_BG=0.3`) | 0.786 | 0.680 / 0.673 / 0.637 / 0.643 | step 50: -0.113 |
+| 0841, official ink9um | 0.583 | 0.434 / 0.420 / 0.421 / 0.411 | step 50: -0.162 |
+| 0009B, official ink9um | 0.524 | 0.528 / 0.511 / 0.490 / 0.475 | step 25: +0.005 |
+| 0841, weak (leave-0841-out) | 0.526 | 0.500 / 0.465 / 0.455 / 0.454 | step 100: -0.072 |
+
+  - argus-v3 is by far the best seed on a scroll it never saw (AP 0.79 against 0.53-0.58).
+  - **The label-free loop hurts every model on these scrolls, and contrast does not flag it** (16 frames; differences of +0.006 to
+    +0.03 are noise). The loop's gains are specific to the Scroll 1 situation (a scan the starting model was not trained on, with one
+    region of dense writing the weak model partly saw).
+
+**24. Rendering surface layers myself** (`unread/render_tifxyz.py`, `render_segment.py`, `render_fullres.py`). For segments with a mesh
+(tifxyz) but no published surface volume: positions and normals from the mesh grid, layers sampled trilinearly from the scan zarr.
+Validated on Scroll 1 (mesh `data/s2_mesh`, chunks `data/s2_ct`, official crop): with sign -1 (official layer index increases along
+-cross(d/dcol, d/drow)) every one of 109 layers matches the official layer at correlation 0.99-1.00; the level-2 render with offsets
+4j - 30.5 matches the Scroll 1 model input at 0.983-0.991 per plane (reversed order: about 0).
+
+**25. PHerc. MANBp (fragment, 11 wraps) and PHerc. MAN5 (outer segment): 2.4 um / 78 keV scans, no published predictions.** Rendered at
+9.6 um: MANBp wraps 2-9 cm2 each (central clean sheet, edges cut through other layers), MAN5 34 cm2 but badly damaged.
+`unread/unread_scan.py` (whole-segment maps + contrast, frames >= 70% non-empty), frame-weighted contrast over all 12 pieces (2,986
+frames): weak -0.017 (reversed -0.010), Scroll 1 final -0.030 (reversed -0.024), argus-v3 -0.020, ink9um -0.006, tequila -0.009.
+Small positives only for tequila on four small wraps (+0.04 to +0.06, few frames). Maps show blobs, no strokes.
+Full-resolution check on wrap w0 (the cleanest sheet, 31 x 17 mm): 62 layers at 2.4 um rendered from level 0 (31 GB of chunks),
+`ink_canonical_2um` in both depth orders: blocky patches, no strokes (share > 0.5: 0.21 forward, 0.04 reversed; the two maps
+uncorrelated). The catalog lists MANBp as compatible only with the 1 um model (on its 1.13 um scan), which fits: no model I can run
+sees ink in these pieces at 2.4 um or coarser. Pictures: outputs/viz/unread_man/.
+
+**26. PHerc. 172 ("Scroll 5", 7.91 um / 53 keV; no labels in the catalog; published predictions by the timesformer_scroll5 models,
+its title has been read publicly, so not untouched).** Window of segment 20251115002744 (rows 1792:14080, cols 23040:35328 = 9.7 x 9.7
+cm, chosen as the centre of the strip before looking at any prediction), 33 layers, prepared to 9.6 um (`data/pherc0172_seg4`). The
+published prediction (november19) for this window is mostly speckle with a few letter-like clusters; lines of writing are faintly
+visible over the whole segment. Running: all models over the window.
