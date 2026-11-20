@@ -1571,3 +1571,23 @@ Over 514 frames of all nine regions (whole regions):
 - Hypothesis for the plateau of section 13: round 3 traced sparse frames too, where the labels are mostly wrong.
 - Next (running): **round 4 with a density gate** (`a2_adapt.py --lsgate Q`: train only on frames in the top fraction Q of the half by the
   starting map's share above 0.5; label-free), from u2_r1, Q = 0.5 (`rounds.sh 4`) and Q = 0.25 (`rounds.sh 4q`).
+
+**15. Round 4 with the density gate: the loop climbs again** (`EXTRA="--lsgate 0.5" rounds.sh 4`, `EXTRA="--lsgate 0.25" rounds.sh 4q`; both
+from u2_r1, the same start as round 3). Change against the weak model, means over regions.
+
+| Candidate | mean contrast, six | agreement, six | agreement, r5 r8 r9 | hand-label AP, six | hand-label AP, r5 r8 r9 |
+|---|---|---|---|---|---|
+| start (u2_r1) | +0.048 | +0.273 | +0.284 | +0.220 | +0.157 |
+| **u4q_r2** (gate top 25%, region 2) = contrast pick | **+0.054** | **+0.310** | +0.284 | **+0.233** | +0.154 |
+| u4_r2 (gate top 50%, region 2) | +0.053 | +0.309 | **+0.306** | +0.224 | +0.163 |
+| rd4mean (mean of the six top-50% updates) | +0.047 | +0.303 | +0.285 | +0.235 | +0.177 |
+| u4_r1 / u4q_r1 | +0.037 / +0.047 | +0.287 / +0.274 | +0.295 / +0.285 | +0.211 / +0.207 | +0.169 / +0.165 |
+| best ungated round-3 update (u3_r1), same start | +0.039 | +0.256 | +0.264 | +0.201 | +0.173 |
+
+- With the gate, region by region the new updates are mostly better than the ungated round-3 ones from the same start (region 2 +0.152 ->
+  +0.309, region 3 +0.054 -> +0.115 / +0.195, region 6 +0.119 -> +0.184; region 4 worse, +0.212 -> +0.109 / +0.167), and two of them
+  beat the start. Region 2, a poor source before, is now the best: once the map is good enough to find its dense frames, tracing there works.
+- Contrast picks the improvement: its top two are the two best by agreement on the six regions. Over 46 candidates: Spearman 0.96 (six),
+  0.95 (never-traced).
+- The gain is modest (+0.04 on the six; on the never-traced three +0.02 for u4_r2 and none for the pick, u4q_r2). Next (running):
+  round 5 from u4q_r2 with both gates (`rounds.sh 5`, `rounds.sh 5q`).
