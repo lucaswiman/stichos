@@ -14,10 +14,21 @@ model is meant to be its core: a strong prior that what we expect to find is Gre
 - Concordance: share of map pairs that a score and label AP rank the same way (pairs whose AP differs by at least 0.01).
 - Regret: label AP lost by taking the setting a score picks instead of the best one.
 
-## Status (2026-11-18)
+## Status (2026-11-20)
+
+Judged against human labels on two scrolls no model here trained on (PHerc. 1447 w058 / w060, PHerc0841 w00; section 35).
 
 | Question | Answer so far |
 |---|---|
+| Is the best public ink model (argus-v3) at the ceiling? | No, but close to what we can add: AUC 0.87 / 0.79 (PHerc. 1447) and 0.92 (PHerc0841) against human labels. It is trained on labels taken from finer scans of the same papyrus; no letter prior. |
+| Letter model as a training signal for a strong model | No. Adds nothing by proxies or by labels; a null run gains as much (section 34, 35). A handicapped model recovers a little, briefly (positive control). |
+| Letter model as a post-processor of a strong model's map | About +0.01 AUC on argus run with its normal settings (range +0.003 to +0.016), nothing where no letters show (section 35). |
+| Letter score for rating ink maps without labels | Works where letters are clearly visible (PHerc0841: 9 of 9 model pairs ranked as the labels rank them). At chance where ink is faint (PHerc. 1447: 53% of pairs), and it prefers maps trained against the letter model (24% with those included). |
+| Letter score at or below zero | Means "no letters rendered", not "no ink": it misses hand-drawn letters on PHerc. 1447 w060. |
+| Score as a training loss on weak models (2026-11-16 to 19) | No in three setups; a small, short-lived gain from tracing on Scroll 1 that did not replicate on six other scrolls. |
+| Reading letters by machine | Not pursued further (user, 2026-11-20: people will read the images; the images are what matters). |
+
+---|---|
 | Score as a training loss | No, in three setups (pixel attack, joint unrolling, model adaptation). |
 | Score for choosing settings of a model that already shows letters (Scroll 1) | Mostly yes: concordance 0.89, but it prefers downscaled, smoother maps. |
 | Score for choosing when to stop training | Yes in one test (+0.021 AP over 4 seeds with pseudo-labels). |
@@ -2146,3 +2157,12 @@ against them). Used here for **evaluation only**. They are drawn on that dataset
   or as post-processing. What this section leaves usable: a ground-truth test bed on two scrolls no model here trained on
   (PHerc. 1447 w058 / w060, PHerc0841 w00; `a1447_lib.py`, minutes per check), and the finding that our 128 px inference of argus
   undersells it (use 256 px tiles + augmentation from now on).
+- **(4) Does the letter score pick the better ink map, by the labels?** (`unread/argus1447_labels_rating.py`,
+  `argus1447_labels_rating.md/json`.) Letter score over each whole segment (no labels) against average precision inside the labelled
+  mask, per map. PHerc0841 w00 (argus letter score +0.05): the five model maps (argus at three settings, ink9um, tequila) are ranked as
+  the labels rank them, Spearman +0.90, 9 of 9 pairs whose AP differs by >= 0.01; 14 of 14 with the depth-reversed control. PHerc. 1447
+  (argus letter score about 0): seven model maps, Spearman +0.11, 53% of 19 pairs; with the 12 label-free adapted checkpoints of section
+  34 included, Spearman -0.62 and 24% of 160 pairs, because the score prefers them (highest score +0.075 for the collapsed lr 1e-3 extend
+  checkpoint at AP 0.469; argus with its normal settings +0.004 at AP 0.700). So the score rates maps where letters are clearly
+  rendered and is uninformative where ink is faint, which is where a label-free rater would be needed; and, as expected, it cannot rate
+  maps that were trained against it.
