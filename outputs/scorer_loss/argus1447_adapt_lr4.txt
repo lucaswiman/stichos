@@ -1,0 +1,28 @@
+start 13:02
+trained 13:22
+pherc1447_w062     lr4reinforce0_050 contrast +0.0211 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.133
+pherc1447_w062     lr4reinforce0_100 contrast +0.0241 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.122
+pherc1447_w062     lr4reinforce0_150 contrast +0.0330 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.167
+pherc1447_w062     lr4reinforce0_150_rev contrast +0.0172 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.150
+pherc1447_w062     lr4extend0_050 contrast +0.0190 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.167
+pherc1447_w062     lr4extend0_100 contrast +0.0273 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.185
+pherc1447_w062     lr4extend0_150 contrast +0.0296 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.175
+pherc1447_w062     lr4extend0_150_rev contrast +0.0151 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.156
+pherc1447_w062     lr4null0_050   contrast +0.0244 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.178
+pherc1447_w062     lr4null0_100   contrast +0.0338 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.192
+pherc1447_w062     lr4null0_150   contrast +0.0399 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.191
+pherc1447_w062     lr4null0_150_rev contrast +0.0094 over 1037 frames | area 23.2 cm2 | share of map > 0.5: 0.169
+== frame-weighted mean contrast over all segments
+lr4reinforce0_050 +0.0211  (1037 frames)
+lr4reinforce0_100 +0.0241  (1037 frames)
+lr4reinforce0_150 +0.0330  (1037 frames)
+lr4reinforce0_150_rev +0.0172  (1037 frames)
+lr4extend0_050 +0.0190  (1037 frames)
+lr4extend0_100 +0.0273  (1037 frames)
+lr4extend0_150 +0.0296  (1037 frames)
+lr4extend0_150_rev +0.0151  (1037 frames)
+lr4null0_050   +0.0244  (1037 frames)
+lr4null0_100   +0.0338  (1037 frames)
+lr4null0_150   +0.0399  (1037 frames)
+lr4null0_150_rev +0.0094  (1037 frames)
+done 13:30

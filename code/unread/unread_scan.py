@@ -12,7 +12,7 @@ import a2_common as AC, teacher_model, letterseg as LSM, pages as PG
 MINV = float(os.environ.get("SCAN_MINV", "0.8")); WEAK = f"{R}/outputs/scoring_eval/L3/ckpt/main/step01200.pt"
 segs = sys.argv[1].split(","); specs = [a.split("=", 1) for a in sys.argv[2:]]; nets = [LSM.load(t) for t in ("foldA", "foldB")]
 def build(spec):
-    m = teacher_model.HybridInk(); base = spec[5:] if spec.startswith("ckpt:") else WEAK
+    m = teacher_model.HybridInk(); base = spec[5:] if spec.startswith("ckpt:") else os.environ.get("SCAN_BASE", WEAK)   # SCAN_BASE: the full checkpoint adapted weights are applied to (default the weak model)
     m.load_state_dict({k: v.float() for k, v in torch.load(base, map_location="cpu", weights_only=True)["model"].items()})
     if spec != "weak" and not spec.startswith("ckpt:"):
         sd = torch.load(spec, map_location="cpu"); ps = dict(m.named_parameters())
@@ -40,7 +40,7 @@ for d in segs:
             g = torch.Generator(device="cuda"); g.manual_seed(0); cs.append([ctr(net, T[y:y + 1024, x:x + 1024]) - ctr(net, shuf(T[y:y + 1024, x:x + 1024], g)) for y, x in frames])
         c = float(np.mean(cs)) if frames else float("nan"); table.setdefault(nm2, []).append((name, c, len(frames), float((M[ne] > 0.5).mean())))
         print(f"{name:18s} {nm2:14s} contrast {c:+.4f} over {len(frames):3d} frames | area {ne.mean() * ne.size * 9.216e-7:.1f} cm2 | share of map > 0.5: {float((M[ne] > 0.5).mean()):.3f}", flush=True)
-        open(f"{R}/outputs/scorer_loss/unread_scan.jsonl", "a").write(json.dumps(dict(seg=name, model=nm2, contrast=c, frames=len(frames), per_frame=[float(x) for x in np.mean(cs, 0)] if frames else [], frame_pos=frames)) + "\n")
+        open(f"{R}/outputs/scorer_loss/unread_scan.jsonl", "a").write(json.dumps(dict(seg=name, model=nm2, contrast=c, frames=len(frames), per_frame=[float(x) for x in np.mean(cs, 0)] if frames else [], per_frame_folds=[[float(x) for x in c_] for c_ in cs] if frames else [], frame_pos=frames)) + "\n")
 print("== frame-weighted mean contrast over all segments")
 for nm, rows in table.items():
     n = sum(r[2] for r in rows); print(f"{nm:14s} {sum(r[1] * r[2] for r in rows if r[2]) / max(n, 1):+.4f}  ({n} frames)")

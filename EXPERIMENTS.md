@@ -1973,3 +1973,60 @@ surface of the First Letters Prize ($50K) for PHerc. 211 (winning area 4 cm, 11 
 PHerc0343 20261007213123 (concat_w047-w048) is the surface of the First Letters Prize ($50K) for PHerc. 343. Letters had already been found
 and announced on both. The label-free ranking putting them first is consistent with that, not a discovery. The PHerc1447 segments are
 auto-grown VC3D traces (`auto_grown_*`) with no prize credit.
+
+**34. Can label-free letter tracing teach argus-v3 to find ink where it currently finds none? (PHerc. 1447, 2026-11-20).**
+User request: train argus on unseen papyrus with our letter stroke and contrast signals and see whether it improves where it detects no
+ink. Code: `unread/argus_adapt_prep.py` (sections), `unread/argus1447_adapt.sh` (training + maps), `unread/argus1447_eval.py` (judging),
+`unread/argus1447_pictures.py` / `unread/argus1447_after.py` (pictures); results `outputs/scorer_loss/argus1447_adapt.txt`,
+`argus1447_eval.md/json`, `outputs/viz/argus1447/`.
+- **Data.** Three neighbouring auto-grown wraps of PHerc. 1447 (never used to train argus): w058 and w060 give four 3 x 3 cm training
+  sections (best non-overlapping pair per wrap, 9.6 um, 16 planes); w062 (23 cm2) is held out for judging only.
+- **Baseline.** argus finds letters only in pockets (`outputs/viz/argus1447/*_baseline.png`, `zooms_baseline.png`). On w062's 256 frames
+  of 1 cm, 132 have baseline letter score <= 0 ("no letters", chosen with LetterSeg fold A) and 26 >= 0.10 ("letters").
+- **Training.** `pool_trace.py` starting from argus-v3 (35k weights: depth fusion + norms; LetterSeg fold A traces the current map, traced
+  ink >= 0.6 is the ink target, <= 0.1 background; lr 1e-3, 150 steps, 2 seeds). Arms: *reinforce* (dense frames, traced ink only where
+  argus already says ink), *extend* (all frames, traced ink anywhere: the arm aimed at the request), *null* (extend on the depth-reversed
+  sections: no ink signal, so whatever it gains is invented).
+- **Judging** (w062 only): letter score with LetterSeg fold B (never used in training); the same model on depth-reversed input (letters
+  there are invented); stroke agreement with the two independent models (tequila, ink9um; correlation after removing scales > sigma 40 px).
+- **Result: negative.** On "no letters" frames, fold B rises from -0.058 to between -0.024 and +0.041 for the treated arms, but the null arm
+  rises just as much (to +0.040 at step 50) and the treated models score the same on depth-reversed input (+0.021 to +0.025 at step 150).
+  Agreement with the independent models falls in every arm and checkpoint (tequila 0.33 -> 0.05-0.22, ink9um 0.24 -> 0.04-0.15). On the
+  "letters" frames every adapted model loses (fold B 0.120 -> 0.011-0.094; tequila agreement 0.43 -> 0.05-0.31). Ink share rises from
+  0.07 to up to 0.29. In the pictures (`after_w062.png`) the adapted maps are saturated blob texture; the null model and the reversed input
+  make the same blobs, and the letters argus and tequila agree on are lost. The baseline's negative score on "no letters" frames is
+  structure LetterSeg dislikes; texture without structure scores about 0 (argus on reversed input: -0.001), so moving from -0.058 to ~0
+  is what any structure-destroying change gives.
+- **Reading.** The tracing signal is self-confirming on faint maps: LetterSeg traces letter-sized blobs into whatever the map shows, and
+  training the ink model toward those traces makes more blobs, which LetterSeg then rates as letters. Fold B is not independent enough of
+  fold A to catch this (same architecture and training data); the depth-reversed and null controls catch it. Learning rate 1e-3 was tuned
+  for our own weak model and collapsed every arm by step 50, so a 10x lower rate was run as a follow-up (below).
+- **Follow-up, learning rate 1e-4** (`unread/argus1447_adapt_lr4.sh`, seed 0, same arms; `argus1447_adapt_lr4.txt`,
+  `argus1447_eval_lr1e4.md/json`; the lr 1e-3 tables are kept as `argus1447_eval_lr1e3.md/json`). The maps no longer collapse: agreement
+  with the baseline argus map stays 0.75-0.92 and the "letters" frames keep their score (fold B 0.106-0.119 against 0.120). The verdict
+  is the same. On "no letters" frames fold B rises from -0.058 to +0.001 (reinforce) / +0.004 (extend) at step 150, and the null arm
+  rises more (+0.027). Agreement with the independent models does not rise in any arm or checkpoint (tequila 0.331 -> 0.298-0.337, only
+  the null arm at step 50 above baseline, by 0.006; ink9um 0.239 -> 0.207-0.226) and drifts down with steps, also on the "letters"
+  frames (tequila 0.433 -> 0.383-0.422). Ink share doubles (0.07 -> 0.11-0.18). The collapse at 1e-3 was the learning rate; the
+  absence of a gain is not.
+- **Is there anything to find? (user's question, `unread/argus1447_xtab.py`, `argus1447_xtab.md`).** Per-frame letter scores of the
+  three models' maps on all three wraps (1 cm frames, stride 128). Share of frames where a model finds letters (score >= 0.10):
+
+  | Frames | n | tequila | ink9um | argus on depth-reversed input (false-alarm rate) |
+  |---|---|---|---|---|
+  | argus finds none (<= 0), all three wraps | 1513 | 6.3% | 6.9% | 5.3% |
+  | argus finds letters (>= 0.10), w058 | 173 | 40.5% | 31.8% | 9.8% |
+  | argus finds letters, w062 | 114 | 21.9% | 23.7% | 7.9% |
+  | argus finds letters, w060 | 58 | 8.6% | 8.6% | 6.9% |
+
+  Where argus finds no letters, the two independent models find them at the false-alarm rate (frames overlap 8x per axis, so the
+  1-2 point gaps mean nothing). Where argus finds letters on w058 and w062 the independent models confirm it well above that rate; on
+  w060 they do not, and argus itself is at 5.9% of frames against 4.3% for its reversed-input control: w060 looks blank to argus and
+  tequila (ink9um alone is above the control there, 11.0% of all frames, not coinciding with argus's frames). Two of the four training
+  sections came from w060.
+- **Revised reading.** The experiment asked the method to find ink where no model we have sees any, so it cannot separate "the method
+  fails" from "nothing is there". What it does show: (1) the letter score rewards letter-sized blob texture over an honest empty map (null
+  arm +0.027 to +0.040 against -0.058), a flaw for rating as well as for training; (2) the tracing signal moves a strong model's map
+  without adding anything an independent model confirms. Not shown: that the papyrus is blank where argus is blank (the three models could
+  share a blind spot; no ground truth on this scroll). Next: a positive control (handicap argus where it and tequila agree on letters and
+  test whether tracing brings them back), without which a "found nothing" from this method carries no information.
