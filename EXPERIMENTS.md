@@ -1942,3 +1942,27 @@ the section a run did not trace (`unread_eval.py`; results `outputs/scorer_loss/
 - **Result: no gain.** A weak start that already shows letter structure (contrast +0.03, tracing 49% on the reference) is not the
   missing condition either. Sixth scroll on which the Scroll 1 loop does not replicate. With 15-24 frames the contrast gate is too
   noisy to select (same lesson as on PHerc0841).
+
+**33. Can a letter be read on the unread scrolls? Cross-model letter agreement (2026-11-20).** `letters_truth/xmodel_read.py`
+(modes s1maps / s1 / orient / unread / pub), `letters_truth/xmodel_pictures.py`. Question left open by section 31: the strokes are in the
+CT, but is any particular letter right? Test: LetterSeg names the letter at the same points on maps from different ink models; models
+that share no training data on a scroll can only agree beyond chance if the letter's shape is in the CT. Agreement is reported as kappa
+(same-letter share corrected by the shuffled-pairs chance, which is high on faint maps because LetterSeg calls faint blobs Ε).
+- **Calibration on Scroll 1** (161 verified letters; argus / tequila / ink9um run by us, all three trained on Scroll 1; letters read at
+  the argus centre peak in each true box; `outputs/letters_truth/xmodel_s1.md`). Letters right: standard map 0.63, weak 0.14, argus
+  0.70, tequila 0.56, ink9um 0.68. Kappa between good maps 0.57-0.86; weak vs a good map 0.06-0.09. Where argus, tequila and ink9um
+  all agree (63% of letters) the letter is right 76% of the time.
+- **Orientation without labels** (`xmodel_orient.json`, 8 turned / mirrored views): LetterSeg's naming confidence picks upright on all
+  18 good-map cases (standard, argus, tequila) and 2 of 6 weak maps; centre strength 17 of 24; agreement of the two folds 8 of 24.
+- **Our maps of the three top segments** (peaks >= 144 px apart; `xmodel_unread.md`): 39 / 30 / 13 letters (PHerc0211 / 0343 / 1447;
+  views chosen 0 / 0 / 6). Kappa published argus vs tequila +0.08 / +0.25 / +0.08, vs ink9um +0.08 / +0.10 / -0.14; depth-reversed
+  control +0.03 / +0.05 / -0.02; argus 384 px vs argus 128 px (same weights) only +0.39 / +0.53 / +0.48.
+- **All 26 unread segments, published maps** (`xmodel_pub.md`): 937 letters at argus centre peaks. Kappa argus vs reader-v3 (its
+  parent) **+0.56** (90% CI over segments +0.52 to +0.61); argus vs ink9um128 (independent) **+0.06** (+0.03 to +0.09); same for the
+  more confident half of argus letters +0.06; control, ink9um128 read 380 px further along the line, +0.02 (-0.02 to +0.06).
+- **Result: no letter on the unread scrolls is confirmed by an independent model.** The independent maps agree with argus on letter
+  identity about as well as our weak map agrees with good maps on Scroll 1 (kappa 0.06 vs 0.06-0.09), i.e. they carry the strokes'
+  positions but not their shapes. In the pictures (`outputs/viz/xmodel/<segment>.png`, windows with the most "agreed" letters) the
+  agreed letters are mostly Ε on faint spots, LetterSeg's default, not readings. A transcription from argus maps would be argus's view
+  alone (its parent model shares it; nothing else does). Caveat: LetterSeg names only 56-70% of letters even on good maps and is worse
+  on faint ones, so part of the disagreement is the reader; a better reader could raise the numbers.
