@@ -9,7 +9,8 @@ R = "/home/lucaswiman/personal/scrollprize"; sys.path.insert(0, f"{R}/code/score
 import dense_lib as DL
 OUTD = f"{R}/outputs/viz/model_vs_label"; CACHE = "/tmp/claude-1000/-home-lucaswiman-personal-scrollprize/a6958616-0678-4e14-9e73-9c0207e21910/scratchpad/maps"; os.makedirs(CACHE, exist_ok=True)
 SELS = [("u2_r1", f"{R}/outputs/scorer_loss/A2/ls_s0_rd2_foldA/step100.pt", "label-free, round 2 pick"),
-        ("u4q_r2", f"{R}/outputs/scorer_loss/A2_r2/ls_s0_rd4q_foldA/step100.pt", "label-free, round 4 pick (density-gated)")]
+        ("u4q_r2", f"{R}/outputs/scorer_loss/A2_r2/ls_s0_rd4q_foldA/step100.pt", "label-free, round 4 pick (density-gated)"),
+        ("pl3_075", f"{R}/outputs/scorer_loss/pool/pl3/step075.pt", "label-free, final pick (pooled loop)")]
 NEVER = {"r5", "r8", "r9"}
 def maps(reg):
     fw = f"{CACHE}/{reg}_weak.npy"; fs = {k: f"{CACHE}/{reg}_{k}.npy" for k, _, _ in SELS}

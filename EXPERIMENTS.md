@@ -1722,3 +1722,10 @@ Picks: round 1 step 75, round 2 step 50, round 3 step 75, round 4 the start (sto
   hand-label AP 0.816 (weak 0.569) and 0.685 (weak 0.464).
 - Over the 17 pooled candidates contrast ranks them with Spearman 0.81 (agreement, never-traced) and 0.92 (hand-label AP, never-traced).
 - Contrast-based stopping picked 50-75 steps three times out of four; the fixed 100 steps was too many for pooled rounds.
+- **Result with the original depth order (uA2): still nothing legible.** Contrast (both folds): start -0.016 / -0.025, uA2 checkpoints
+  -0.054 to -0.020 / -0.032 to -0.002 (sections u1 / u2); the pick (uA2_100, -0.011 mean) is within noise of the start. Diagnostic
+  agreement with the official argus-v3 map (left half trained / right half untouched): u1 start +0.33 / +0.27, uA2 +0.17 to +0.20 /
+  +0.19 to +0.23; u2 start +0.40 / +0.31, uA2 +0.27 to +0.35 / +0.24 to +0.26: tracing moves our map AWAY from the official map.
+  The official map shows letter-like strokes in u1's right half; our weak map has faint blobs at a few of the same places, nothing more.
+  On Scroll 1 the bootstrapping depended on one region of dense writing (region 1) among six; on PHerc1447 we have two sections and the
+  weak model's tracing there is not good enough to start from. Pictures: outputs/viz/unread_pherc1447/ (`unread/unread_pictures.py`).
