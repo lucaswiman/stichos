@@ -1705,3 +1705,20 @@ recipe (`uB`, density gate + P >= 0.5); checkpoints every 25 steps; contrast pic
   The original order is right (as on Scroll 1). Lessons: contrast near zero cannot choose a preprocessing option; and the Scroll 1-adapted
   first layer is scan-specific (applied to PHerc1447 it agrees less with the official map than the weak model does).
 - Running: the same pooled tracing with the original order (`uA2`, `unread/unread_round2.sh`).
+
+**22. Pooled loop with contrast-based stopping: it climbs** (`pool_loop.sh .../pool/p35k/step100.pt 1 4`). Each round: 100 pooled steps
+(density gate 0.5, P >= 0.5), checkpoints every 25, the highest-contrast candidate including the start becomes the next start.
+Picks: round 1 step 75, round 2 step 50, round 3 step 75, round 4 the start (stop). Change against the weak model:
+
+| Candidate | contrast six | agreement six | agreement never-traced | hand-label AP six | hand-label AP never-traced |
+|---|---|---|---|---|---|
+| start (pooled step 100) | +0.057 | +0.339 | +0.314 | +0.241 | +0.190 |
+| round 1 pick (pl1_075) | +0.061 | +0.349 | +0.322 | +0.239 | +0.211 |
+| round 2 pick (pl2_050) | +0.061 | +0.347 | +0.317 | +0.245 | +0.201 |
+| **round 3 pick (pl3_075), final** | **+0.065** | **+0.369** | **+0.339** | +0.247 | +0.221 |
+| best by truth among all (pl4_025, not picked) | +0.063 | +0.364 | +0.328 | +0.253 | +0.232 |
+
+- Final label-free weights: agreement 0.698 on the six traced regions (weak 0.329), **0.570 on the never-traced three (weak 0.231)**;
+  hand-label AP 0.816 (weak 0.569) and 0.685 (weak 0.464).
+- Over the 17 pooled candidates contrast ranks them with Spearman 0.81 (agreement, never-traced) and 0.92 (hand-label AP, never-traced).
+- Contrast-based stopping picked 50-75 steps three times out of four; the fixed 100 steps was too many for pooled rounds.
