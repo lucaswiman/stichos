@@ -1879,3 +1879,11 @@ clear lines of text over the whole 6.6 x 7.2 cm segment; used as reference only.
   and as a do-no-harm gate it kept the start wherever updates were harmful and enough frames were scored.
 - Running (`unread/rank_unread.py`): contrast of every 1 cm frame of the published argus-v3 predictions of all unread segments
   (PHerc1447, 0800, 0343, 0306B, 0211), to list where writing is most legible.
+- **Result of the unread-segment ranking** (`unread/rank_unread.py`; 2,086 frames of 1 cm in 26 segments; published argus-v3 maps):
+  mean contrast +0.017; 33% of frames above +0.05, 18% above +0.10. By segment (mean contrast, frames):
+  PHerc0211 crop1711-lines123-v9 **+0.135** (57), PHerc0343 concat_w047-w048 +0.079 (94), PHerc1447 20250702235910 +0.079 (48),
+  PHerc0306B w074 +0.026 (263), PHerc1447 w058 +0.024 (305), w062 +0.014 (330), w060 +0.006 (319), PHerc0800 segments -0.03 to +0.02.
+  The twelve top frames (contrast +0.23 to +0.30; outputs/viz/rank_unread_top.png) show letter-like strokes (rounded omicron-like and
+  tau / pi-like shapes) on PHerc1447, 0343, 0306B, 0800 and 0211. Caveat: no truth exists for these scrolls; argus-v3 works on 384 px
+  tiles and was trained on dense letter-shaped labels, so some of this could be the model drawing letters, and the contrast score would
+  rate that highly too (its "hard to fake" argument assumed 128 px tiles).
