@@ -1776,3 +1776,20 @@ its title has been read publicly, so not untouched).** Window of segment 2025111
 cm, chosen as the centre of the strip before looking at any prediction), 33 layers, prepared to 9.6 um (`data/pherc0172_seg4`). The
 published prediction (november19) for this window is mostly speckle with a few letter-like clusters; lines of writing are faintly
 visible over the whole segment. Running: all models over the window.
+
+**27. How many steps? (user question; `step_test.sh`)** One pooled tracing run from the round-4 pick for 150 steps (the same run as
+section 19's first 100 steps), every 25th step scored. Change against the weak model:
+
+| steps | contrast six | agreement six | agreement never-traced | hand-label AP six | hand-label AP never-traced |
+|---|---|---|---|---|---|
+| 0 | +0.054 | +0.310 | +0.284 | +0.233 | +0.154 |
+| 25 | +0.047 | +0.314 | +0.275 | +0.238 | +0.153 |
+| 50 | +0.030 | +0.293 | +0.263 | +0.220 | +0.144 |
+| 75 | +0.049 | +0.327 | +0.302 | +0.234 | +0.165 |
+| 100 | **+0.057** | +0.339 | +0.314 | **+0.241** | **+0.190** |
+| 125 | +0.050 | **+0.342** | **+0.316** | +0.232 | +0.187 |
+| 150 | +0.043 | +0.338 | +0.307 | +0.223 | +0.171 |
+
+The path is not smooth (a dip at 50, a peak at 100-125, decline after), so no fixed count is right; in the pooled loop the best
+checkpoints were 75, 50 and 75 (section 22). What matters is choosing the checkpoint by contrast, which tracks the truth here
+(its maximum is the step with the best hand-label AP).
