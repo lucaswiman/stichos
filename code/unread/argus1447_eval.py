@@ -4,9 +4,9 @@ Frames: 1 cm, stride 256, >= 90% non-empty. Frame sets fixed by the BASELINE arg
 training) and fold B (never used in training: the cleaner judge); for step-150 maps also on depth-reversed input (must stay low: letters
 found there are invented); stroke agreement (correlation after removing everything coarser than sigma 40 px) with the two independent
 models' maps (tequila, ink9um) and with the baseline argus map; share of the map above 0.5.
-usage: argus1447_eval.py NAME [NAME ...]   (baseline 'argus' / 'argus_rev' always included) -> outputs/scorer_loss/argus1447_eval.md / .json"""
+usage: [EVAL_OUT=argus1447_eval] argus1447_eval.py NAME [NAME ...]   (baseline 'argus' / 'argus_rev' always included) -> outputs/scorer_loss/<EVAL_OUT>.md / .json"""
 import sys, os, json, numpy as np, torch, torch.nn.functional as F, cv2
-R = "/home/lucaswiman/personal/scrollprize"; D = f"{R}/data/pherc1447_w062/maps"
+R = "/home/lucaswiman/personal/scrollprize"; D = f"{R}/data/pherc1447_w062/maps"; EO = os.environ.get("EVAL_OUT", "argus1447_eval")
 for p in ("code/letters_truth", "code/scoring_eval/hw"): sys.path.insert(0, f"{R}/{p}")
 import letterseg as LSM, pages as PG
 nets = [LSM.load(t) for t in ("foldA", "foldB")]
@@ -41,7 +41,7 @@ for n in names:
         r["ink"][sn] = float(np.mean([(M[y:y + 1024, x:x + 1024] > 0.5).mean() for (y, x), k in zip(frames, m) if k]))
         for k, v in ag.items(): r[f"agree_{k}"][sn] = float(np.nanmean(v[m]))
     res[n] = r; print(n, {k: {s[:9]: (round(v_, 3) if v_ is not None else None) for s, v_ in v.items()} for k, v in r.items()}, flush=True)
-json.dump(dict(frames=len(frames), set_sizes={k: int(v.sum()) for k, v in SETS.items()}, results=res), open(f"{R}/outputs/scorer_loss/argus1447_eval.json", "w"), indent=1)
+json.dump(dict(frames=len(frames), set_sizes={k: int(v.sum()) for k, v in SETS.items()}, results=res), open(f"{R}/outputs/scorer_loss/{EO}.json", "w"), indent=1)
 L = [f"Held-out wrap w062 of PHerc. 1447: {len(frames)} frames of 1 cm (stride 256). Sets by the baseline argus letter score: " + ", ".join(f"{k} {int(v.sum())}" for k, v in SETS.items()), ""]
 for sn in SETS:
     L += [f"### {sn}", "", "| Map | letter score, fold B (never trained with) | fold A | fold B on depth-reversed input | agreement with tequila | with ink9um | with baseline argus | ink share |", "|---|---|---|---|---|---|---|---|"]
@@ -49,4 +49,4 @@ for sn in SETS:
         f = lambda v: "" if v is None else f"{v:+.3f}"
         L.append(f"| {n} | {f(r['fold_B'][sn])} | {f(r['fold_A'][sn])} | {f(r['rev_B'][sn])} | {r['agree_tequila'][sn]:.3f} | {r['agree_ink9um'][sn]:.3f} | {f(r['agree_baseline argus'].get(sn))} | {r['ink'][sn]:.3f} |")
     L.append("")
-open(f"{R}/outputs/scorer_loss/argus1447_eval.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
+open(f"{R}/outputs/scorer_loss/{EO}.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))

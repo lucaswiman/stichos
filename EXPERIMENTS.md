@@ -2030,3 +2030,27 @@ ink. Code: `unread/argus_adapt_prep.py` (sections), `unread/argus1447_adapt.sh` 
   without adding anything an independent model confirms. Not shown: that the papyrus is blank where argus is blank (the three models could
   share a blind spot; no ground truth on this scroll). Next: a positive control (handicap argus where it and tequila agree on letters and
   test whether tracing brings them back), without which a "found nothing" from this method carries no information.
+- **Positive control: can tracing bring back letters that are known to be there?** (`unread/argus_posctl_prep.py`, `unread/argus_posctl.sh`,
+  `unread/argus_posctl_pictures.py`; `argus_posctl.txt`, `argus_posctl_calib.txt`, `argus_posctl_eval.md/json`, picture
+  `outputs/viz/argus1447/posctl_w062_step050.png`.) Start: argus-v3 with seeded noise on the 35k adapted weights (std 0.7 x each tensor's
+  own std), so the undamaged weights are reachable and the original argus map is the answer key. On the training section the handicap
+  cuts the letter score on frames with letters from +0.152 to +0.038 and leaves stroke agreement with the original at 0.51. Training on
+  section p1 of w058 (128 of 289 frames with argus letters), lr 1e-4, 150 steps, one seed; arms: tracing *extend* and *reinforce*, *null*
+  (extend on the depth-reversed section), *ceiling* (not label-free: the original argus map of p1 as labels). Judged on w062.
+
+  | Stroke agreement on w062 at steps 50 / 100 / 150 | with the original argus map, all 256 frames | same, 26 frames with letters | with tequila, all frames |
+  |---|---|---|---|
+  | handicapped start | 0.398 | 0.426 | 0.276 |
+  | tracing, extend | 0.453 / 0.455 / 0.435 | 0.473 / 0.472 / 0.462 | 0.292 / 0.282 / 0.267 |
+  | tracing, reinforce | 0.483 / 0.462 / 0.442 | 0.494 / 0.463 / 0.445 | 0.304 / 0.273 / 0.256 |
+  | null | 0.431 / 0.367 / 0.304 | 0.435 / 0.365 / 0.303 | 0.272 / 0.237 / 0.220 |
+  | ceiling (labels) | 0.542 / 0.610 / 0.635 | 0.581 / 0.651 / 0.673 | 0.337 / 0.343 / 0.349 |
+
+  (1) Tracing carries real signal when the ink is there: agreement with the answer key is above the start and above the null at every
+  checkpoint, best for reinforce at step 50 (+0.085 over the start; null +0.033; ceiling +0.144), i.e. roughly half of what labels give
+  at that step, net of the null about a third. (2) It peaks at step 50 and decays while the ceiling keeps rising: by step 150 tracing
+  keeps +0.04 against +0.24 for labels. (3) The independent model agrees: tequila agreement rises at step 50 (0.276 -> 0.304; ceiling
+  0.337) and is below the start by step 150. (4) The letter score does not find the good checkpoint: on the frames with letters it is
+  highest for extend at step 150 (+0.050; start -0.001, original +0.120), where agreement is already falling, the same model scores
+  +0.036 on depth-reversed input, and the ceiling's letter score (+0.044) is no higher than tracing's. Same shape as on Scroll 1
+  (section 19): a small early gain, then drift. One seed.
