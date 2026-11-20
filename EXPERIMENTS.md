@@ -1617,3 +1617,24 @@ Running: round 6 from u4q_r2 with the density gate and `--lsand 0.5` (`rounds.sh
 More label-free rounds cannot go much further while only the first layer and the norms adapt. Running (`capacity_run.sh`): the same
 dense-label ceiling with ALL 34.5M weights adapting (`A2_ALLW=1`, lr 1e-4 and 3e-4), on region 1 (and region 3), scored on r1's untouched
 half and on other regions. If the ceiling rises, the next step is all-weight training on the filtered label-free labels.
+- **Capacity test result** (`capacity_run.sh`). Dense labels from the standard map on region 1's left half; scored on six other regions
+  (r2 r3 r4 r5 r8 r9; agreement / hand-label AP, means) and on r1's untouched right half:
+
+| Model | agreement, six others | hand-label AP, six others | r1 right half agreement | r1 hand-label AP |
+|---|---|---|---|---|
+| weak model | 0.274 | 0.494 | 0.406 | 0.685 |
+| dense labels, 35k weights | 0.569 | **0.730** | 0.601 | **0.834** |
+| dense labels, all 34.5M weights, lr 1e-4 | 0.572 | 0.697 | 0.613 | 0.823 |
+| dense labels, all 34.5M weights, lr 3e-4 | **0.630** | 0.691 | **0.685** | 0.821 |
+| label-free, round-4 pick (u4q_r2) | 0.574 | 0.696 | 0.641 | 0.814 |
+| label-free, round-6 mean | 0.592 | 0.701 | 0.640 | 0.811 |
+
+  - Adapting all weights raises **agreement** (+0.06) but lowers **hand-label AP** (-0.03 to -0.04): with more capacity the model copies
+    the labeller's style (here the standard map, which is also the agreement reference), not the ink. Agreement is flattered whenever the
+    labels come from the standard map; hand-label AP is the fairer truth for this comparison.
+  - **The label-free procedure has reached the dense-label result for one half-region**: hand-label AP 0.70 against 0.73, agreement
+    0.59 against 0.57 (35k weights), with no labels at all.
+  - Same test trained on region 3 (nearly blank left half), all weights: much worse (agreement 0.30-0.44); little text, overfits.
+  - So more capacity alone does not help at this amount of labelled area. What separates these maps from the standard model (hand-label AP
+    0.885) is probably the AREA of supervision: the standard model learned from many segments. The label-free analogue: train on
+    filtered tracing labels from all regions at once (pooled), not one region per run.
