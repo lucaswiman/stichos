@@ -1813,3 +1813,22 @@ checkpoints were 75, 50 and 75 (section 22). What matters is choosing the checkp
   Scroll 1's ordinary regions; what Scroll 1 had in addition was region 1 (62% of traced ink real, x3.1).
 - Running (`unread/p172_persection.sh`): the recipe that actually worked on Scroll 1, one tracing run per section from the weak model,
   contrast selecting among the candidates.
+- **Per-section recipe on PHerc. 172** (`p172_persection.sh`; six sections x steps 50 / 100 = 12 candidates, scored on the held-out
+  sections): every candidate has lower contrast than the weak start (+0.015; best candidate +0.001), so the selection keeps the start.
+  Reference agreement agrees there is nothing to gain (best +0.213 and +0.202 against +0.199; several candidates near 0). No section
+  plays the role of Scroll 1's region 1. Spearman of contrast with reference agreement over the 13: 0.11 (all differences are small).
+- **Ceiling on PHerc. 172** (`p172_ceiling.sh`, NOT label-free: the published prediction as labels on the six training sections, 54 cm2):
+  held-out agreement with the published prediction 0.199 -> 0.311 with the 35k weights (150 steps), -> 0.331 with all weights (300 steps);
+  held-out contrast does not rise (+0.013 / +0.003 against +0.015). For comparison argus-v3 itself agrees +0.36 with that prediction, and on
+  Scroll 1 half a region of reference labels gave +0.28 and the label-free loop +0.34. So on this scroll the adaptation has little to
+  give even with reference labels (or the published map is too noisy a teacher); the weak model's maps do not become letter-like.
+
+**28. Where the label-free loop stands after four new targets.** It has not reproduced the Scroll 1 gain anywhere else:
+PHerc1447 (8.6 um; faint signal even for the best public models), MANBp / MAN5 (2.4 um; no ink visible to any model I can run),
+PHerc172 (signal exists; loop gives nothing from the weak or the transfer model, pooled or per section; small ceiling), and the labelled
+scrolls 0841 / 0009B / 0814 (loop hurts weak and strong models; label ceiling +0.00 to +0.05). What Scroll 1 has that the others lack:
+a large correctable mismatch in the first layer (three true letters give +0.22 there) and a region of dense, clear writing.
+Contrast as a judge held up: it kept the start wherever the updates were harmful and enough frames were scored (PHerc172, 243+ frames;
+not on 0841 with 16 frames), and on PHerc172 it orders the models as the reference does (argus > tequila > ink9um > weak).
+Next: the same scan type as Scroll 1 on a second scroll (PHerc0139, 2.4 um / 78 keV, published full-resolution predictions as reference)
+to tell "works on downsampled fine scans" from "works on Scroll 1".
