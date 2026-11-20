@@ -1413,6 +1413,8 @@ on the top 6 instead of tracing (ceiling). Change in label AP; in brackets the s
 - **Caveat: the ceiling is near zero.** Hand labels on six frames give only +0.00 / -0.02 / +0.04 here (on Scroll 1, three hand-labelled
   letters gave +0.22). So this test can show harm but cannot show much help: these scans need less first-layer change than Scroll 1.
 - Arrangement contrast did not pick better frames to trace (top vs bottom: better on 0814, worse on 0841 and 0009B).
+- Training all 35,073 adapted weights instead of the first layer only (`loo_trace.py ... all`; `queue_d.sh`) changes nothing: oracle
+  +0.007 / -0.026 / +0.051, top-6 tracing -0.063 / -0.098 / -0.044.
 
 **10. Per-scroll first layers and context-prediction pretraining** (user questions; `l3_train_stems.py`, `ssl_ctx.py`, `ckpt_eval.sh`).
 Starting agreement on six Scroll 1 regions (no adaptation). One seed each.
@@ -1439,8 +1441,12 @@ Starting agreement on six Scroll 1 regions (no adaptation). One seed each.
 - **Scroll 1's own context-pretrained first layer beats borrowing another scroll's in all six regions** (+0.056 over the average,
   +0.074 over 0814's). Label-free pretraining does capture something scan-specific that helps reading. But training the ink body on frozen
   pretext first layers costs far more (-0.135 against the weak model).
-- Next (running): learn both at once, ink on the labelled scrolls and context prediction on all four, in one body (`l3_train_joint.py`),
-  with per-scroll first layers and with one shared first layer as control.
+- **Learning both at once** (`l3_train_joint.py`: each step the ink loss on 32 labelled crops plus the context loss on 6 blocks drawn
+  evenly from the four scrolls, one body, one first layer per scroll; 1,200 steps, 51 min) is worse still: read through Scroll 1's own
+  first layer, agreement 0.063 / 0.041 / 0.010 / 0.020 / -0.020 / 0.059 (mean 0.029); through the labelled scrolls' average, mean 0.085.
+  Ink loss at the end 0.650 (0.635 for the weak model). Context prediction alone does not make Scroll 1's first layer produce features
+  the ink body can read; something would have to align them explicitly (matching feature statistics, or an adversarial domain loss).
+  Control with one shared first layer: running.
 
 **11. A second round of tracing** (`rounds.sh 2`, `mk_round.py`, `round_eval.py`). Round 1 = the six regions' refreshed-tracing runs from
 the weak model; its mean update (`rd1mean`) becomes the start of round 2 (`A2_CKPT`), each region is traced again for 100 steps (`rd2own`)
@@ -1468,3 +1474,35 @@ and the label-free arrangement contrast (`c`, LetterSeg fold that did not use th
   best or second-best by truth (agreement 0.525 on average for the contrast pick, 0.530 for the best by truth, 0.509 for always taking
   rd1mean, 0.329 at the start), and it ranks every harmful round-2 update below rd1mean. Contrast is useless as a gradient (section 3) and
   noisy for small changes, but these differences are large. Next: `judge_pick.sh` scores twelve candidate updates on all nine regions.
+
+**12. Arrangement contrast as a selector of finished updates** (`judge_pick.sh`). Twelve candidates: each traced region's own update from
+round 1 (`u1_<r>`, from the weak model) and round 2 (`u2_<r>`, from the round-1 mean), each applied to all nine regions. Selection uses
+only the mean arrangement contrast over the six regions with a cross-fitted LetterSeg fold (no labels); truth is checked on those six and
+on regions 5, 8 and 9, which were never traced. Change against the weak model.
+
+| Candidate (ranked by contrast) | mean contrast, six regions | agreement, six | agreement, r5 r8 r9 | hand-label AP, six | hand-label AP, r5 r8 r9 |
+|---|---|---|---|---|---|
+| u2_r1 | +0.048 | **+0.273** | **+0.284** | **+0.220** | **+0.157** |
+| u1_r1 | +0.039 | +0.250 | +0.258 | +0.205 | +0.140 |
+| u1_r2 | +0.015 | +0.069 | +0.080 | +0.083 | +0.034 |
+| u2_r7 | -0.001 | +0.057 | +0.069 | +0.033 | +0.140 |
+| u1_r4 | -0.003 | +0.042 | +0.023 | -0.008 | +0.097 |
+| u2_r2 | -0.012 | +0.005 | +0.020 | -0.005 | +0.095 |
+| u1_r7 | -0.023 | -0.031 | +0.018 | -0.053 | +0.045 |
+| u1_r6 | -0.025 | -0.005 | +0.026 | -0.022 | +0.088 |
+| u2_r6 | -0.026 | +0.014 | +0.037 | -0.004 | +0.063 |
+| u2_r4 | -0.028 | -0.142 | -0.115 | -0.168 | -0.086 |
+| u2_r3 | -0.030 | -0.066 | -0.052 | -0.100 | +0.041 |
+| u1_r3 | -0.032 | -0.130 | -0.050 | -0.134 | +0.042 |
+
+- **Contrast ranks the candidates almost as the truth does**: Spearman 0.93 against agreement on the six regions, **0.86 against
+  agreement on the never-traced regions**. Its first and second picks are the two best candidates by every truth measure; the harmful ones
+  (u1_r3, u2_r3, u2_r4) are at the bottom.
+- The pick, u2_r1, raises mean agreement from 0.329 to 0.602 on the six regions and from 0.231 to 0.515 on the never-traced three, with no
+  labels anywhere. For comparison, adapting with three hand-labelled letters gave +0.22 to +0.26 on r3/r4/r6 (u2_r1: +0.30 / +0.29 / +0.29).
+- **Contrast needs a cross-fitted letter model.** On r5/r8/r9, whose weak maps were part of LetterSeg's background noise in both folds,
+  contrast is negative even for the best candidates (u1_r1: -0.024 / -0.042 / -0.049). The selector works only on regions the letter model
+  did not see during its training, so on a new scroll LetterSeg must be trained without that scroll's maps (or cross-fitted over regions).
+- Caveats: one seed per candidate; the good candidates all come from region 1 (why region 1's tracing works and others' do not is open).
+- Next (running): **round 3 from the selected update** (`rounds.sh 3 .../A2/ls_s0_rd2_foldA/step100.pt`): trace all six regions from u2_r1,
+  score the new updates the same way, keep the highest-contrast candidate. A label-free generate-and-select loop.
