@@ -28,12 +28,15 @@ def contrast(M):
     for fy, fx in frames:
         P = T[fy:fy + 1024, fx:fx + 1024]; d.append(ctr(P) - ctr(shuf(P, g)))
     return float(np.mean(d))
-ct, ink, sup, canon, pub = load_data(); v = to_vol(ct); model, tp = load_model(train=False); base = {n: p.detach().clone() for n, p in tp}; ref = DL.Ref(reg)
+ct, ink, sup, canon, pub = load_data(); v = to_vol(ct); model, tp = load_model(train=False); ref = DL.Ref(reg)
+allp = dict(model.named_parameters()); base = {n: p.detach().clone() for n, p in allp.items()}   # weight files may hold the adapted subset or all weights
 from sklearn.metrics import average_precision_score
 SUP = np.flatnonzero(np.asarray(sup).ravel()); SUP = SUP[::max(1, len(SUP) // 300000)]; INK = np.asarray(ink).ravel()[SUP]
 def lab_ap(M): return float(average_precision_score(INK, M.ravel()[SUP]))
 def run(sd):
-    for n, p in tp: p.data.copy_(base[n] if sd is None else sd[n].to(p.device))
+    for n, p in allp.items(): p.data.copy_(base[n])
+    if sd is not None:
+        for n, t in sd.items(): allp[n].data.copy_(t.to(allp[n].device))
     M = full_map(model, v).astype(np.float32); d = ref(M)
     return dict(all=float(d["all"]), left=float(d["left"]), right=float(d["right"]), contrast=contrast(M), lab_ap=lab_ap(M))
 def save(name):   # re-read before writing: several scripts may score the same region at once

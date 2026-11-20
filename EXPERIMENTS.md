@@ -1607,3 +1607,13 @@ ink (>= 0.6) that is real ink (standard map), and the share of traced ink kept, 
 | r8 | 0.25 | 0.39 (56%) | 0.61 (31%) | 0.75 (21%) |
 
 Running: round 6 from u4q_r2 with the density gate and `--lsand 0.5` (`rounds.sh 6`) and `--lsand 0.4` (`rounds.sh 6b`).
+- **Round 6 result**: no single update beats the start; the means of the six do, slightly (rd6mean, `--lsand 0.5`: +0.324 / +0.302;
+  rd6bmean, `--lsand 0.4`: +0.321 / +0.293; start +0.310 / +0.284, agreement six / never-traced). Contrast gives the means and the start
+  the same value (+0.054): the selector's resolution is reached. Over 78 candidates: Spearman 0.97 (six), 0.94 (never-traced).
+
+**18. The plateau is about the capacity of the 35k adapted weights.** The earlier dense-label ceiling (section "bitter-lesson batch",
+`--loss oracle --nlet -1`: the standard map as labels on the whole left half, 35k weights, change on the untouched half) was +0.20 to
++0.35, mean +0.28. The label-free picks now reach +0.31 to +0.32 (whole region, six) and +0.28 to +0.30 (never-traced): about the same.
+More label-free rounds cannot go much further while only the first layer and the norms adapt. Running (`capacity_run.sh`): the same
+dense-label ceiling with ALL 34.5M weights adapting (`A2_ALLW=1`, lr 1e-4 and 3e-4), on region 1 (and region 3), scored on r1's untouched
+half and on other regions. If the ceiling rises, the next step is all-weight training on the filtered label-free labels.
