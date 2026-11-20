@@ -1591,3 +1591,19 @@ from u2_r1, the same start as round 3). Change against the weak model, means ove
   0.95 (never-traced).
 - The gain is modest (+0.04 on the six; on the never-traced three +0.02 for u4_r2 and none for the pick, u4q_r2). Next (running):
   round 5 from u4q_r2 with both gates (`rounds.sh 5`, `rounds.sh 5q`).
+
+**16. Round 5 (gated, from the round-4 pick u4q_r2): plateau again** (`rounds.sh 5`, `rounds.sh 5q`). No new update beats the start
+(best: rd5mean +0.310 / +0.281, u5_r1 +0.299 / +0.299 against the start's +0.310 / +0.284, agreement six / never-traced); contrast
+again keeps the start on top. Over 62 candidates: Spearman 0.97 (six), 0.96 (never-traced). The density gate bought one step.
+Pictures of the round-2 and round-4 picks next to the weak and standard models: `code/viz/model_vs_label.py` (outputs/viz/model_vs_label/).
+
+**17. Sharper labels: keep traced ink only where the current map agrees** (`a2_adapt.py --lsand T`). On the round-4 pick's maps, traced
+ink (>= 0.6) that is real ink (standard map), and the share of traced ink kept, when the map must also be >= T:
+
+| Region | all traced ink | P >= 0.3 | P >= 0.4 | P >= 0.5 |
+|---|---|---|---|---|
+| r3 | 0.53 | 0.64 (80% kept) | 0.75 (61%) | 0.81 (46%) |
+| r9 | 0.60 | 0.68 (85%) | 0.80 (69%) | 0.88 (56%) |
+| r8 | 0.25 | 0.39 (56%) | 0.61 (31%) | 0.75 (21%) |
+
+Running: round 6 from u4q_r2 with the density gate and `--lsand 0.5` (`rounds.sh 6`) and `--lsand 0.4` (`rounds.sh 6b`).
