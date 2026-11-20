@@ -1966,3 +1966,10 @@ that share no training data on a scroll can only agree beyond chance if the lett
   agreed letters are mostly Ε on faint spots, LetterSeg's default, not readings. A transcription from argus maps would be argus's view
   alone (its parent model shares it; nothing else does). Caveat: LetterSeg names only 56-70% of letters even on good maps and is worse
   on faint ones, so part of the disagreement is the reader; a better reader could raise the numbers.
+
+**Correction to sections 31-33 (2026-11-20): the two top "unread" segments are First Letters Prize submissions.** Catalogue metadata
+(`data/oda_metadata_20261119/metadata.json`, segment credits): PHerc0211 20261028201525 (crop1711-lines123-v9) is the manually traced
+surface of the First Letters Prize ($50K) for PHerc. 211 (winning area 4 cm, 11 letters, shown only as a figure in the announcement);
+PHerc0343 20261007213123 (concat_w047-w048) is the surface of the First Letters Prize ($50K) for PHerc. 343. Letters had already been found
+and announced on both. The label-free ranking putting them first is consistent with that, not a discovery. The PHerc1447 segments are
+auto-grown VC3D traces (`auto_grown_*`) with no prize credit.
