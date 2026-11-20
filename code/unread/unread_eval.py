@@ -24,6 +24,11 @@ def contrast(M):
     for net in nets:
         g = torch.Generator(device="cuda"); g.manual_seed(0); out.append(np.mean([ctr(net, T[y:y + 1024, x:x + 1024]) - ctr(net, shuf(T[y:y + 1024, x:x + 1024], g)) for y, x in frames]))
     return float(np.mean(out)), [float(o) for o in out]
+REF = np.load(f"{PILOT}/ref.npy").astype(np.float32) if os.path.exists(f"{PILOT}/ref.npy") else None   # a published prediction of the same pixels: diagnostic reference only, never used for selection
+def ref_agree(M):
+    if REF is None: return None
+    import cv2; Mb = cv2.GaussianBlur(M, (0, 0), 10); Cb = cv2.GaussianBlur(REF, (0, 0), 10); t = [float(np.corrcoef(Mb[i:i + 512, j:j + 512].ravel()[::7], Cb[i:i + 512, j:j + 512].ravel()[::7])[0, 1]) for i in range(0, 3072, 512) for j in range(0, 3072, 512) if ne[i:i + 512, j:j + 512].mean() > 0.95]
+    return float(np.mean(t)) if t else None
 res = json.load(open(fn)) if os.path.exists(fn) else {}
 for a in sys.argv[1:]:
     name, path = a.split("=", 1)
@@ -31,6 +36,6 @@ for a in sys.argv[1:]:
     if path != "start":
         for n, t in torch.load(path, map_location="cpu").items(): allp[n].data.copy_(t.to(allp[n].device))
     M = full_map(model, v).astype(np.float32); M[~ne] = 0; np.save(f"{MAPS}/{reg}_{name}.npy", M.astype(np.float16))
-    c, cs = contrast(M); res[name] = dict(contrast=c, contrast_folds=cs, frames=len(frames), mean_p=float(M[ne].mean()))
+    c, cs = contrast(M); res[name] = dict(contrast=c, contrast_folds=cs, frames=len(frames), mean_p=float(M[ne].mean()), ref_agreement=ref_agree(M))
     cur = json.load(open(fn)) if os.path.exists(fn) else {}; cur[name] = res[name]; json.dump(cur, open(fn, "w"), indent=1)
-    print(f"{reg} {name:14s} arrangement contrast {c:+.4f} (folds {cs[0]:+.4f} / {cs[1]:+.4f}) over {len(frames)} frames | mean ink prob {res[name]['mean_p']:.3f}", flush=True)
+    print(f"{reg} {name:14s} arrangement contrast {c:+.4f} (folds {cs[0]:+.4f} / {cs[1]:+.4f}) over {len(frames)} frames | mean ink prob {res[name]['mean_p']:.3f}" + ("" if res[name]["ref_agreement"] is None else f" | agreement with the published reference {res[name]['ref_agreement']:+.3f}"), flush=True)

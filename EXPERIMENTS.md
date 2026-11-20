@@ -1793,3 +1793,23 @@ section 19's first 100 steps), every 25th step scored. Change against the weak m
 The path is not smooth (a dip at 50, a peak at 100-125, decline after), so no fixed count is right; in the pooled loop the best
 checkpoints were 75, 50 and 75 (section 22). What matters is choosing the checkpoint by contrast, which tracks the truth here
 (its maximum is the step with the best hand-label AP).
+- **Models on the PHerc. 172 window** (`unread_scan.py`, 4,858 frames, 89 cm2): contrast weak -0.003 (reversed -0.011), Scroll 1 final
+  +0.004, official ink9um +0.018, tequila +0.023, argus-v3 **+0.060** (its lineage trained on this scroll); agreement with the published
+  prediction: weak +0.22 (reversed +0.02), ink9um +0.21, tequila +0.21, argus +0.36. First scroll outside Scroll 1 with a clear letter
+  signal for models that never saw it. Pictures: outputs/viz/unread_p172/.
+- **Pooled label-free runs** (`unread/p172_run.sh`; six sections trained, v2 v5 v8 held out; 243 held-out frames):
+
+| Candidate | contrast | agreement with the published prediction |
+|---|---|---|
+| weak (start) | +0.015 | +0.199 |
+| weak, plain tracing, steps 50 / 100 / 150 | -0.030 / -0.031 / -0.016 | +0.075 / +0.106 / +0.162 |
+| weak, density gate + P >= 0.5, steps 50 / 100 / 150 | -0.004 / +0.005 / -0.007 | +0.220 / +0.170 / +0.171 |
+| tequila (start) | +0.042 | +0.240 |
+| tequila, gate + P >= 0.5, steps 50 / 100 / 150 | +0.046 / +0.028 / +0.023 | +0.188 / +0.146 / +0.106 |
+
+  No gain from either start (contrast keeps the weak start; for tequila it prefers step 50 by 0.003, which the reference rates lower).
+- Tracing quality proxy (traced ink falling on reference ink, as a multiple of the base rate): PHerc172 weak map x2.3 (published
+  prediction) / x1.9 (argus map); Scroll 1 weak map r8 x2.5, r3 x1.8, r9 x0.9. So LetterSeg traces PHerc172's weak map about as well as
+  Scroll 1's ordinary regions; what Scroll 1 had in addition was region 1 (62% of traced ink real, x3.1).
+- Running (`unread/p172_persection.sh`): the recipe that actually worked on Scroll 1, one tracing run per section from the weak model,
+  contrast selecting among the candidates.
