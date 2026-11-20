@@ -1546,3 +1546,28 @@ candidates by contrast, scored as in section 12. Change against the weak model, 
   Label-free, the procedure closes 57% of the gap between the weak model and the standard model (least on r5 and r8, the never-traced
   regions with the weakest start). Caveat: the hand labels may have been drawn with the standard model's map in view, which would flatter
   its AP.
+
+**14. Why region 1's tracing works: the tracer marks a fixed share of every frame as ink** (`trace_quality.py`, `density_check.py`).
+LetterSeg's traced labels (ink >= 0.6, background <= 0.1) on 1 cm frames, against the standard map (> 0.5 ink). Left halves of the six
+traced regions, weak model's map:
+
+| Region | true ink share | traced ink that is real | real ink traced | traced share of frame |
+|---|---|---|---|---|
+| r1 | 0.199 | **0.62** | 0.27 | 0.091 |
+| r2 | 0.168 | 0.48 | 0.26 | 0.091 |
+| r7 | 0.162 | 0.30 | 0.24 | 0.121 |
+| r6 | 0.151 | 0.23 | 0.17 | 0.111 |
+| r4 | 0.084 | 0.35 | 0.32 | 0.094 |
+| r3 | 0.042 | **0.05** | 0.13 | 0.091 |
+
+Over 514 frames of all nine regions (whole regions):
+- The traced share is about 8-11% of every frame **whatever the true ink share** (correlation +0.04 weak / -0.07 selected). Cause: LetterSeg
+  reads a soft rank of the map (0 below its top 28%, 1 above its top 5%), so a fixed top fraction always looks like strokes.
+- So tracing precision follows the true density: frames with < 5% true ink 0.04, 5-10% 0.15, 10-20% 0.35, > 20% 0.56 (weak map);
+  0.06 / 0.31 / 0.64 / 0.83 on the selected update's map. Region 1's left half is the densest writing; region 3's is nearly blank.
+- None of the label-free statistics at the start predicts this (weak-map contrast, centre strength, traced share).
+- **The selected update's own map does**: its share of pixels above 0.5 correlates +0.86 with the true ink share per frame (weak model
+  +0.35). On the half of frames it rates densest, tracing precision is 0.79 against 0.43 on the other half.
+- Hypothesis for the plateau of section 13: round 3 traced sparse frames too, where the labels are mostly wrong.
+- Next (running): **round 4 with a density gate** (`a2_adapt.py --lsgate Q`: train only on frames in the top fraction Q of the half by the
+  starting map's share above 0.5; label-free), from u2_r1, Q = 0.5 (`rounds.sh 4`) and Q = 0.25 (`rounds.sh 4q`).

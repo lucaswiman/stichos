@@ -11,6 +11,8 @@ ink map goes through the frozen LetterSeg model (code/letters_truth/letterseg.py
   --lsfdiv mean cosine similarity between LetterSeg's internal features at the letter centres it finds in the frame (up to 16 peaks): low when
            the letters have different shapes, high (0.86-0.89) on mesh and on the weak map, 0.66 on the standard map (diversity of shapes, not names)
   --lslab  ordinary ink loss on the pixels LetterSeg traces (ink >= 0.6, background <= 0.1) on the current map (--lssrc: on the starting map)
+  --lsgate Q  train only on frames in the top fraction Q of the half by the STARTING map's share of pixels above 0.5 (label-free density gate;
+             LetterSeg traces ~9% of every frame as ink whatever the true density, so its tracing is wrong on sparse frames; trace_quality.py)
 plus the usual limit on the map's mean ink. Arm name ls_s<seed><tag>.
   --lsarr W  arrangement contrast (2026-11-19): W x (centre strength of the frame with the ink model's own 128 px tiles shuffled, minus centre
            strength of the frame as it is). Both frames hold exactly the same tile outputs, so anything the letter model likes inside single
@@ -57,7 +59,7 @@ from a2_common import *
 import l3_train
 ap = argparse.ArgumentParser(); ap.add_argument("--loss", required=True); ap.add_argument("--null", action="store_true"); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--steps", type=int, default=100); ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--tag", default=""); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--cleaner", default="v2"); ap.add_argument("--i5tag", default="idea5_linear"); ap.add_argument("--cons", type=float, default=0.0); ap.add_argument("--side", default="left"); ap.add_argument("--spec", type=float, default=0.0); ap.add_argument("--i5w", type=float, default=0.0); ap.add_argument("--tv", type=float, default=0.0); ap.add_argument("--fib", type=float, default=0.0)
-ap.add_argument("--labfile", default=""); ap.add_argument("--lsarr", type=float, default=0.0); ap.add_argument("--lsarrn", type=int, default=2); ap.add_argument("--anch", type=float, default=0.0); ap.add_argument("--anchlet", type=float, default=0.0); ap.add_argument("--anchn", type=int, default=240); ap.add_argument("--anchbal", type=float, default=0.0); ap.add_argument("--anchproj", action="store_true"); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--lsfdiv", type=float, default=0.0); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
+ap.add_argument("--labfile", default=""); ap.add_argument("--lsarr", type=float, default=0.0); ap.add_argument("--lsarrn", type=int, default=2); ap.add_argument("--anch", type=float, default=0.0); ap.add_argument("--anchlet", type=float, default=0.0); ap.add_argument("--anchn", type=int, default=240); ap.add_argument("--anchbal", type=float, default=0.0); ap.add_argument("--anchproj", action="store_true"); ap.add_argument("--lsgate", type=float, default=0.0); ap.add_argument("--lstag", default="foldA"); ap.add_argument("--lsctr", type=float, default=1.0); ap.add_argument("--lscert", type=float, default=0.3); ap.add_argument("--lsdiv", type=float, default=0.0); ap.add_argument("--lslab", type=float, default=0.0); ap.add_argument("--lssrc", action="store_true"); ap.add_argument("--lsfdiv", type=float, default=0.0); ap.add_argument("--ema", type=float, default=0.0); ap.add_argument("--nfr", type=int, default=1); ap.add_argument("--eqv", type=float, default=0.0); ap.add_argument("--gest", type=float, default=0.0); ap.add_argument("--same", action="store_true"); ap.add_argument("--adv", type=float, default=0.0); ap.add_argument("--sel", type=float, default=0.0); ap.add_argument("--weave", type=float, default=0.0); ap.add_argument("--nlet", type=int, default=0); ap.add_argument("--place", default="oracle"); ap.add_argument("--lab", default="trace"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 arm = f"{a.loss}{'_null' if a.null else ''}_s{a.seed}{a.tag}" + (f"_p{a.place}" if a.place != "oracle" else "") + (f"_l{a.lab}" if a.lab != "trace" else "") + (f"_n{a.nlet if a.nlet > 0 else 'all'}" if a.nlet else ""); od = f"{A2}/{arm}" + ("_smoke" if a.smoke else ""); import os; os.makedirs(od, exist_ok=True)
 CK = (10, 25, 50, 100) if not a.smoke else (1, 2)
@@ -213,10 +215,17 @@ def cons_term(P, Ps, sig=20.0):
     variance of the low-passed starting map. Detail inside that envelope (stroke shape) is free; new ink in empty areas is not."""
     n = round(192 * P.shape[-1] / 1024); d = F.adaptive_avg_pool2d(P[None, None], n) - F.adaptive_avg_pool2d(Ps[None, None], n); b = F.adaptive_avg_pool2d(Ps[None, None], n)   # 52.5 um per pixel at any frame size
     return lowpass(d, sig).pow(2).mean() / lowpass(b - b.mean(), sig).pow(2).mean().clamp(min=1e-6)
+GATE_T = None
+if a.lsgate > 0:   # label-free frame gate: train only on frames whose STARTING map has a high share of pixels above 0.5 (dense writing)
+    _ne = torch.from_numpy(np.asarray(ct).max(-1) > 0).cuda(); _dens = lambda y_, x_: float((Psrc_t[y_:y_ + 1024, x_:x_ + 1024] > 0.5).float().mean())
+    _g = torch.tensor([_dens(y_, x_) for y_ in range(0, 2049, 64) for x_ in range(0, HALF - 1023, 64) if float(_ne[y_:y_ + 1024, x_:x_ + 1024].float().mean()) >= 0.9])
+    GATE_T = float(torch.quantile(_g, 1 - a.lsgate)); print("density gate: starting-map share > 0.5 over %d frames: median %.3f; training on frames above %.3f (top %.0f%%)" % (len(_g), float(_g.median()), GATE_T, 100 * a.lsgate), flush=True)
 for step in range(1, a.steps + 1):
   opt.zero_grad(); tot = 0.0
   for _f in range(a.nfr):
     fy, fx, ph = frame_plan(rng)                      # same frame sequence in every arm (same seed)
+    if GATE_T is not None:
+        while _dens(fy, fx) < GATE_T: fy, fx, ph = frame_plan(rng)
     if a.sel > 0:
         with torch.no_grad():
             while float(I5E.value(Psrc_t[None, fy:fy + 1024, fx:fx + 1024])[0]) < SEL_T: fy, fx, ph = frame_plan(rng)
