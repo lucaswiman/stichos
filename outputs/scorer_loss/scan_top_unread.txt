@@ -1,0 +1,22 @@
+pherc0211_lines123 weak           contrast +0.0024 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.109
+pherc0211_lines123 weak_rev       contrast -0.0216 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.090
+pherc0211_lines123 tequila        contrast +0.0856 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.146
+pherc0211_lines123 tequila_rev    contrast -0.0109 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.083
+pherc0211_lines123 ink9um         contrast +0.0635 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.097
+pherc0211_lines123 argus128       contrast +0.1118 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.149
+pherc0211_lines123 argus128_rev   contrast -0.0260 over 227 frames | area 7.6 cm2 | share of map > 0.5: 0.117
+pherc0343_w047     weak           contrast +0.0316 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.092
+pherc0343_w047     weak_rev       contrast -0.0225 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.084
+pherc0343_w047     tequila        contrast +0.0391 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.077
+pherc0343_w047     tequila_rev    contrast +0.0069 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.033
+pherc0343_w047     ink9um         contrast +0.0449 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.074
+pherc0343_w047     argus128       contrast +0.0773 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.164
+pherc0343_w047     argus128_rev   contrast +0.0059 over 254 frames | area 7.8 cm2 | share of map > 0.5: 0.066
+== frame-weighted mean contrast over all segments
+weak           +0.0178  (481 frames)
+weak_rev       -0.0220  (481 frames)
+tequila        +0.0611  (481 frames)
+tequila_rev    -0.0015  (481 frames)
+ink9um         +0.0537  (481 frames)
+argus128       +0.0936  (481 frames)
+argus128_rev   -0.0091  (481 frames)

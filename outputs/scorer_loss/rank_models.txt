@@ -1,0 +1,27 @@
+PHerc1447 20250502180708-auto_grown_20250502160708188 no full frames
+PHerc1447 20250502180748-auto_grown_2025050216074872   13 fr | contrast argus +0.017 reader -0.012 ink9um128 +0.015 | stroke agreement argus~ink9um128 0.118 (shifted -0.025), argus~reader 0.908
+PHerc1447 20250502182142-auto_grown_2025050216132441   26 fr | contrast argus -0.048 reader -0.033 ink9um128 -0.027 | stroke agreement argus~ink9um128 0.128 (shifted -0.001), argus~reader 0.825
+PHerc1447 20250502182456-auto_grown_2025050216120278   28 fr | contrast argus -0.014 reader -0.022 ink9um128 -0.015 | stroke agreement argus~ink9um128 0.159 (shifted 0.009), argus~reader 0.899
+PHerc1447 20250502183138-auto_grown_2025050216203868   12 fr | contrast argus -0.045 reader -0.075 ink9um128 +0.028 | stroke agreement argus~ink9um128 0.172 (shifted -0.032), argus~reader 0.897
+PHerc1447 20250502183421-auto_grown_2025050216174435   23 fr | contrast argus +0.004 reader -0.012 ink9um128 -0.034 | stroke agreement argus~ink9um128 0.126 (shifted -0.033), argus~reader 0.885
+PHerc1447 20250502184201-auto_grown_2025050216354933   15 fr | contrast argus -0.039 reader -0.028 ink9um128 -0.029 | stroke agreement argus~ink9um128 0.140 (shifted 0.016), argus~reader 0.775
+PHerc1447 20250502184658-auto_grown_2025050216392357   21 fr | contrast argus -0.014 reader +0.003 ink9um128 +0.010 | stroke agreement argus~ink9um128 0.110 (shifted 0.003), argus~reader 0.876
+PHerc1447 20250502184845-auto_grown_2025050216412126   31 fr | contrast argus -0.014 reader -0.032 ink9um128 -0.040 | stroke agreement argus~ink9um128 0.142 (shifted 0.006), argus~reader 0.882
+PHerc1447 20250502185519-auto_grown_2025050216430373   21 fr | contrast argus -0.020 reader -0.026 ink9um128 -0.029 | stroke agreement argus~ink9um128 0.102 (shifted 0.021), argus~reader 0.810
+PHerc1447 20250502205333-auto_grown_2025050218103006   47 fr | contrast argus -0.028 reader -0.040 ink9um128 -0.039 | stroke agreement argus~ink9um128 0.135 (shifted 0.008), argus~reader 0.855
+PHerc1447 20250702235910-auto_grown_2025070223591029   48 fr | contrast argus +0.079 reader +0.067 ink9um128 -0.010 | stroke agreement argus~ink9um128 0.249 (shifted 0.056), argus~reader 0.880
+PHerc1447 20250703025628-auto_grown_2025070302562828   96 fr | contrast argus -0.003 reader -0.016 ink9um128 +0.007 | stroke agreement argus~ink9um128 0.172 (shifted -0.007), argus~reader 0.877
+PHerc1447 20250703034159-auto_grown_2025070303415959  116 fr | contrast argus -0.005 reader -0.021 ink9um128 -0.018 | stroke agreement argus~ink9um128 0.156 (shifted 0.020), argus~reader 0.883
+PHerc1447 20251105093211-z_dbg_gen_00320              125 fr | contrast argus +0.015 reader +0.006 ink9um128 -0.010 | stroke agreement argus~ink9um128 0.078 (shifted -0.006), argus~reader 0.868
+PHerc1447 20260928183143-w058                         305 fr | contrast argus +0.023 reader +0.013 ink9um128 -0.004 | stroke agreement argus~ink9um128 0.263 (shifted 0.032), argus~reader 0.872
+PHerc1447 20260928183144-w060                         319 fr | contrast argus +0.006 reader -0.005 ink9um128 -0.006 | stroke agreement argus~ink9um128 0.231 (shifted 0.022), argus~reader 0.882
+PHerc1447 20260928183145-w062                         330 fr | contrast argus +0.014 reader +0.008 ink9um128 -0.009 | stroke agreement argus~ink9um128 0.219 (shifted 0.029), argus~reader 0.876
+PHerc0800 20251028213516-auto_grown_2025102821351690   15 fr | contrast argus -0.030 reader -0.051 ink9um128 -0.036 | stroke agreement argus~ink9um128 0.200 (shifted 0.018), argus~reader 0.894
+PHerc0800 20251028220042-auto_grown_2025102822004276   16 fr | contrast argus +0.021 reader +0.007 ink9um128 -0.027 | stroke agreement argus~ink9um128 0.220 (shifted 0.019), argus~reader 0.909
+PHerc0800 20251028220955-auto_grown_2025102822095526   15 fr | contrast argus +0.001 reader +0.009 ink9um128 -0.011 | stroke agreement argus~ink9um128 0.264 (shifted 0.032), argus~reader 0.912
+PHerc0800 20251028222030-auto_grown_2025102822203094   32 fr | contrast argus -0.029 reader -0.042 ink9um128 +0.006 | stroke agreement argus~ink9um128 0.101 (shifted 0.006), argus~reader 0.890
+PHerc0800 20251028225813-auto_grown_2025102822581304   19 fr | contrast argus +0.006 reader -0.004 ink9um128 -0.038 | stroke agreement argus~ink9um128 0.060 (shifted 0.006), argus~reader 0.912
+PHerc0800 20251029010146-auto_grown_20251029010146642 no full frames
+PHerc0343 20261007213123-concat_w047-w048_R5B2_z9500   94 fr | contrast argus +0.079 reader +0.079 ink9um128 +0.047 | stroke agreement argus~ink9um128 0.308 (shifted 0.024), argus~reader 0.912
+PHerc0306B 20261028110559-w074own_touchup_V5Rc        263 fr | contrast argus +0.026 reader +0.020 ink9um128 -0.006 | stroke agreement argus~ink9um128 0.234 (shifted 0.028), argus~reader 0.857
+PHerc0211 20261028201525-crop1711-lines123-v9          57 fr | contrast argus +0.134 reader +0.121 ink9um128 +0.045 | stroke agreement argus~ink9um128 0.365 (shifted -0.004), argus~reader 0.886

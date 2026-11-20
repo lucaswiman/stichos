@@ -1887,3 +1887,42 @@ clear lines of text over the whole 6.6 x 7.2 cm segment; used as reference only.
   tau / pi-like shapes) on PHerc1447, 0343, 0306B, 0800 and 0211. Caveat: no truth exists for these scrolls; argus-v3 works on 384 px
   tiles and was trained on dense letter-shaped labels, so some of this could be the model drawing letters, and the contrast score would
   rate that highly too (its "hard to fake" argument assumed 128 px tiles).
+
+**31. Are the letters on the unread scrolls real ink or drawn by the model? Independent-model check (2026-11-20).**
+Question left open by section 30: argus-v3 works on 384 px tiles (large enough to hold a letter) and was trained on letter-shaped
+labels, so its letter-like strokes on unread scrolls could be drawn. Tests, all label-free:
+- **Three published models on all 26 unread segments** (`unread/rank_models.py`, 2,087 frames of 1 cm; maps resampled to 9.6 um in
+  `data/unread_preds/maps96/`; per-frame results `outputs/scorer_loss/rank_models.json`): argus-v3 and reader-v3 (384 px tiles) and
+  ink9um-hybrid3d2d-s43 (128 px tiles = 1.1-1.2 mm, smaller than a letter). reader-v3 is not independent of argus-v3 (argus is a
+  fine-tune of it; stroke-level agreement 0.78-0.91). Per-frame contrast, argus vs ink9um128: Spearman 0.18 (0.13 within segments).
+  By argus contrast bin: below 0 (922 frames) ink9um128 contrast -0.018, stroke agreement 0.18; +0.10 to +0.20 (337) +0.022, 0.29;
+  above +0.20 (44) **+0.061**, positive in 80% of frames, stroke agreement **0.36** (chance, one map shifted 128 px: 0.02-0.03).
+  "Stroke agreement" = correlation of two maps after removing everything coarser than Gaussian sigma 40 px (~0.4 mm).
+- **Our own inference on the CT of the three top segments** (surface volumes downloaded: `data/pherc0211_lines123`, `data/pherc0343_w047`,
+  `data/pherc1447_0702`; `unread/prep_unread.py`, `unread/unread_scan.py`, all models with 128 px tiles; frames >= 80% non-empty):
+
+| Segment (frames) | published argus-v3, 384 px | argus-v3, 128 px | tequila | ink9um seed 42 | weak | argus-v3 128 px, depth reversed |
+|---|---|---|---|---|---|---|
+| PHerc0211 crop1711-lines123 (227) | +0.134 | +0.112 | +0.086 | +0.064 | +0.002 | -0.026 |
+| PHerc0343 w047-w048 (254) | +0.079 | +0.077 | +0.039 | +0.045 | **+0.032** | +0.006 |
+| PHerc1447 20250702235910 (86) | +0.079 | +0.106 | +0.046 | +0.028 | -0.003 | -0.035 |
+
+  Stroke agreement with the published argus map (`unread/top_unread_pictures.py`, `outputs/scorer_loss/top_unread_agree.json`; chance
+  -0.02 to +0.05): argus 128 px 0.81 / 0.79 / 0.70; tequila 0.41 / 0.40 / 0.33; ink9um 0.36 / 0.37 / 0.33; weak 0.33 / 0.39 / 0.16;
+  depth reversed -0.02 / 0.10 / 0.01 (PHerc0211 / 0343 / 1447).
+- **Reading:** (1) argus-v3 keeps its letter score and 70-81% stroke agreement when its tiles are too small to hold a letter, so the
+  strokes come from local evidence in the CT, not from wide context. (2) tequila and ink9um (trained only on PHerc0139, 0814, 1667,
+  Paris4; no pseudo-labels from these scrolls) show the same strokes and positive contrast on all three segments. (3) Reversing the
+  depth order removes both. So the letter-like strokes on PHerc0211, PHerc0343 and this PHerc1447 segment are in the data. What is
+  not shown: that any particular letter shape is right (argus maps are much fatter and cleaner than the independent ones).
+- **Correction to section 30:** PHerc0343 is not fully unseen for argus-v3. Its training config lists labelled segments of PHerc0343P,
+  a detached fragment catalogued separately (same PHerc number), next to 0139, 1667, Paris4, 0814, 0009B, 0500P2, 0172. PHerc0211 and
+  PHerc1447 are in none of the three models' training lists. The PHerc0211 segment's catalogue provenance path contains
+  "20261118-first-letters", i.e. the challenge team had already flagged it; the label-free ranking put it first without that knowledge.
+- **Our own weak model sees letters on an unread scroll for the first time: PHerc0343** (contrast +0.032, reversed -0.023; stroke
+  agreement with the published map 0.39, as high as tequila; visible mid-line in `outputs/viz/top_unread/pherc0343_w047_overview.png`).
+- **Tracing accuracy on these segments** (`unread/top_unread_overview.py`, `outputs/scorer_loss/top_unread_trace.json`; share of traced
+  ink on published argus > 0.5, a reference and not truth; reference ink share 0.20 / 0.22 / 0.17 = chance): weak 0.34 / **0.49** /
+  0.20; tequila 0.55 / 0.59 / 0.40; ink9um 0.53 / 0.68 / 0.36; argus 128 px 0.90 / 0.92 / 0.82. PHerc0343 is the best label-free
+  loop candidate outside Scroll 1 so far (weak start with positive contrast, tracing at 0.49 before any gate or filter).
+- Pictures: `outputs/viz/top_unread/<segment>.png` (two best frames per segment, all models) and `<segment>_overview.png` (whole segment).
