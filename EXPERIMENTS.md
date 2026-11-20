@@ -1441,3 +1441,30 @@ Starting agreement on six Scroll 1 regions (no adaptation). One seed each.
   pretext first layers costs far more (-0.135 against the weak model).
 - Next (running): learn both at once, ink on the labelled scrolls and context prediction on all four, in one body (`l3_train_joint.py`),
   with per-scroll first layers and with one shared first layer as control.
+
+**11. A second round of tracing** (`rounds.sh 2`, `mk_round.py`, `round_eval.py`). Round 1 = the six regions' refreshed-tracing runs from
+the weak model; its mean update (`rd1mean`) becomes the start of round 2 (`A2_CKPT`), each region is traced again for 100 steps (`rd2own`)
+and the six results averaged (`rd2mean`). Change against the weak model in agreement (in brackets: in AP on the region's hand labels),
+and the label-free arrangement contrast (`c`, LetterSeg fold that did not use that region; weak start c in the first column).
+
+| Region (start agreement / AP / c) | rd1mean | rd2mean | rd2own | best by truth | highest contrast |
+|---|---|---|---|---|---|
+| r1 (0.423 / 0.685 / +0.001) | +0.139 (+0.098) c+0.076 | +0.115 (+0.063) c+0.060 | **+0.238 (+0.134)** c+0.090 | rd2own | rd2own |
+| r2 (0.345 / 0.640 / -0.009) | **+0.122 (+0.092)** c+0.028 | +0.081 (+0.076) c+0.016 | -0.035 (-0.004) c-0.003 | rd1mean | rd1mean |
+| r7 (0.303 / 0.611 / -0.031) | **+0.208 (+0.170)** c+0.007 | +0.202 (+0.208) c+0.005 | +0.138 (+0.059) c+0.005 | rd1mean | rd1mean (close) |
+| r3 (0.336 / 0.611 / -0.019) | +0.178 (+0.061) c+0.001 | **+0.205 (+0.080)** c-0.008 | -0.092 (-0.231) c-0.054 | rd2mean | rd1mean |
+| r4 (0.269 / 0.320 / +0.004) | **+0.194 (+0.273)** c+0.029 | +0.160 (+0.189) c+0.012 | -0.131 (-0.060) c-0.014 | rd1mean | rd1mean |
+| r6 (0.300 / 0.546 / -0.027) | **+0.237 (+0.217)** c+0.038 | +0.207 (+0.200) c+0.019 | +0.048 (-0.004) c-0.028 | rd1mean | rd1mean |
+| r5, never traced (0.188 / 0.453) | +0.194 (+0.096) | +0.183 (+0.068) | region 1's: **+0.323 (+0.075)**; region 3's: -0.063 | | |
+| r8, never traced (0.235 / 0.450) | +0.179 (+0.154) | +0.147 (+0.173) | region 1's: **+0.295 (+0.126)**; region 3's: +0.014 | | |
+| r9, never traced (0.270 / 0.489) | +0.143 (+0.220) | +0.079 (+0.209) | region 1's: **+0.234 (+0.271)**; region 3's: -0.107 | | |
+
+- **Rounds do not compound.** Tracing again from the better start loses most of the gain in five of six regions (rd2own below rd1mean;
+  -0.13 to -0.40 on r2, r3, r4, r6), and the round-2 mean is below the round-1 mean in 8 of 9 regions. Same pattern as the unread-scroll
+  test: a better starting map does not make tracing in place safe.
+- **Region 1 is the exception**: its round-2 update is the best weights found label-free so far (agreement 0.661 on r1, +0.23 to +0.32 on
+  the three never-traced regions, hand-label AP up on all three).
+- **Arrangement contrast picks well among finished candidates**: in each of the six regions the candidate with the highest contrast is the
+  best or second-best by truth (agreement 0.525 on average for the contrast pick, 0.530 for the best by truth, 0.509 for always taking
+  rd1mean, 0.329 at the start), and it ranks every harmful round-2 update below rd1mean. Contrast is useless as a gradient (section 3) and
+  noisy for small changes, but these differences are large. Next: `judge_pick.sh` scores twelve candidate updates on all nine regions.
