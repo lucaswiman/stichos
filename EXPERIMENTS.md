@@ -1832,3 +1832,21 @@ Contrast as a judge held up: it kept the start wherever the updates were harmful
 not on 0841 with 16 frames), and on PHerc172 it orders the models as the reference does (argus > tequila > ink9um > weak).
 Next: the same scan type as Scroll 1 on a second scroll (PHerc0139, 2.4 um / 78 keV, published full-resolution predictions as reference)
 to tell "works on downsampled fine scans" from "works on Scroll 1".
+
+**29. PHerc. 139: the same scan type as Scroll 1, and the loop still does not replicate** (segment 20260303000000-w034, 2.399 um / 78 keV
+surface volume, level 2; prepared exactly as Scroll 1 (`unread/prep_fine.py`): the bucket's level-2 layers of the Scroll 1 segment prepared
+this way equal my Scroll 1 model input at correlation 1.000). Published full-resolution prediction (new_canon_autoresearch_recipe) shows
+clear lines of text over the whole 6.6 x 7.2 cm segment; used as reference only. Four sections a1-a4 (`pilot_a*`), tracing on left halves.
+- Start: weak model agrees +0.405 with the reference on the right halves (Scroll 1 regions: 0.27-0.42). **The Scroll 1 label-free
+  weights applied directly: +0.147**, worse than the weak model. The Scroll 1 adaptation is specific to that scroll, not to the scan type.
+- Round 1 as on Scroll 1 (`unread/p139_round1.sh`; one plain tracing run per section x 2 seeds, 100 steps): no candidate beats the weak
+  start. By right-half agreement: weak +0.405; candidates +0.403, +0.385, +0.356, +0.321, +0.317, +0.301, +0.300, +0.255. Contrast picks
+  ca4s0 (+0.0145 against -0.004 for weak), which is level with the weak start (+0.403). Spearman contrast vs agreement over the 10: 0.30.
+- Not a depth offset (`depth_shift.py`): shifting the weak model's input planes by -4..+4 changes nothing on Scroll 1 (r1 0.423 at 0,
+  0.354..0.427 over the range; the adapted model stays at 0.72) or on PHerc139 (0.411 at 0).
+- Tracing precision on the weak maps (traced ink that is real, left halves, Scroll 1-noise letter models): a1 0.42, a2 0.51, a3 0.20,
+  a4 0.42. On Scroll 1: r1 **0.62**, r2 0.48, r4 0.35, r7 0.30, r6 0.23, r3 0.05; only r1's update was good, r2's small.
+- **A gap in my replications**: LetterSeg is trained with the weak model's maps of the TARGET scroll as its background noise
+  (`letterseg.py train TAG NOISE_REGIONS`; foldA / foldB used Scroll 1 regions). On PHerc1447, PHerc172 and PHerc139 I traced with the
+  Scroll 1-noise models. Running: two letter models on PHerc139's own weak-map noise, cross-fitted (`p139A`: noise a3 a4; `p139B`: noise
+  a1 a2; 6,000 steps each), then tracing precision against the reference (`unread/p139_precision.py`).
