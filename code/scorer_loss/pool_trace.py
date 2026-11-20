@@ -12,12 +12,13 @@ from a2_common import *
 import l3_train, dense_lib as DL, letterseg as LSM, pages as PG
 ap = argparse.ArgumentParser(); ap.add_argument("--tag", required=True); ap.add_argument("--steps", type=int, default=300); ap.add_argument("--nfr", type=int, default=2)
 ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--gate", type=float, default=0.5); ap.add_argument("--and", dest="andt", type=float, default=0.5); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--fold", default="foldA"); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 FOLD = dict(r1="foldA", r2="foldA", r7="foldA", r3="foldB", r4="foldB", r6="foldB"); REGS = a.regions.split(",")
 od = f"{OUT}/pool/{a.tag}" + ("_smoke" if a.smoke else ""); os.makedirs(od, exist_ok=True)
 torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
 model, tp = load_model(train=True); print("trainable", sum(p.numel() for _, p in tp), "| start", os.environ.get("A2_CKPT", "weak model"), flush=True)
+FOLD = {r: FOLD.get(r, a.fold) for r in REGS}   # regions of other scrolls (never seen by either fold) use --fold
 nets = {t: LSM.load(t) for t in set(FOLD[r] for r in REGS)}
 for n_ in nets.values(): [p_.requires_grad_(False) for p_ in n_.parameters()]
 V, FR, CD = {}, {}, {}
