@@ -1926,3 +1926,19 @@ labels, so its letter-like strokes on unread scrolls could be drawn. Tests, all 
   0.20; tequila 0.55 / 0.59 / 0.40; ink9um 0.53 / 0.68 / 0.36; argus 128 px 0.90 / 0.92 / 0.82. PHerc0343 is the best label-free
   loop candidate outside Scroll 1 so far (weak start with positive contrast, tracing at 0.49 before any gate or filter).
 - Pictures: `outputs/viz/top_unread/<segment>.png` (two best frames per segment, all models) and `<segment>_overview.png` (whole segment).
+
+**32. Label-free loop on PHerc0343, the unread scroll where the weak model already shows letters (2026-11-20).**
+`unread/p343_loop.sh`: sections q1 / q2 = left / right 3 cm of segment w047-w048 (`pilot_q1`, `pilot_q2`; ref.npy = published argus-v3
+map, reference only). Weak start; each run traces ONE whole section (`pool_trace.py --full`), 150 steps, checkpoints 50 / 100 / 150;
+gated (`--gate 0.5 --and 0.5`, the final Scroll 1 recipe) and plain (`--gate 1 --and 0`), 2 seeds: 8 runs, 24 checkpoints. Judged on
+the section a run did not trace (`unread_eval.py`; results `outputs/scorer_loss/p343_loop.txt`, `unread/q1.json`, `unread/q2.json`).
+- Weak start: q1 contrast +0.040 (15 frames), agreement with the reference 0.466; q2 +0.028 (24 frames), 0.510.
+- **Runs traced on q1, judged on q2:** all 12 checkpoints below the weak start on both numbers (contrast -0.027 to +0.020 against
+  +0.028; agreement 0.351 to 0.490 against 0.510).
+- **Runs traced on q2, judged on q1:** agreement 0.381 to 0.481 against 0.466 (2 of 12 above, by at most 0.015); contrast +0.002 to
+  +0.055 against +0.040 (1 of 12 above, and that one has agreement 0.412).
+- On the traced section itself, q2 runs raise agreement to 0.53-0.57 (from 0.51): the update fits the section it traced and does not
+  carry to the other one.
+- **Result: no gain.** A weak start that already shows letter structure (contrast +0.03, tracing 49% on the reference) is not the
+  missing condition either. Sixth scroll on which the Scroll 1 loop does not replicate. With 15-24 frames the contrast gate is too
+  noisy to select (same lesson as on PHerc0841).
