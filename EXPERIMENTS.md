@@ -1514,3 +1514,35 @@ on regions 5, 8 and 9, which were never traced. Change against the weak model.
   at the start, +0.001, is not the highest: r4 +0.004).
 - Next (running): **round 3 from the selected update** (`rounds.sh 3 .../A2/ls_s0_rd2_foldA/step100.pt`): trace all six regions from u2_r1,
   score the new updates the same way, keep the highest-contrast candidate. A label-free generate-and-select loop.
+
+**13. Round 3 from the selected update: the loop plateaus** (`rounds.sh 3 .../A2/ls_s0_rd2_foldA/step100.pt`, `judge_pick3.sh`). All six
+regions traced again from u2_r1 (the contrast pick of section 12); the six new updates, their mean, and averages of the top-4 / top-6
+candidates by contrast, scored as in section 12. Change against the weak model, means over regions.
+
+| Candidate | mean contrast, six | agreement, six | agreement, r5 r8 r9 | hand-label AP, six | hand-label AP, r5 r8 r9 |
+|---|---|---|---|---|---|
+| u2_r1 = start of round 3 | +0.048 | **+0.273** | **+0.284** | **+0.220** | +0.157 |
+| top6c (mean of the top six by contrast) | +0.048 | +0.250 | +0.246 | +0.206 | +0.142 |
+| top4c (mean of the top four, all region 1) | +0.044 | +0.267 | +0.271 | +0.213 | +0.148 |
+| u3_r1 (best round-3 update) | +0.039 | +0.256 | +0.264 | +0.201 | +0.173 |
+| rd3mean | +0.039 | +0.245 | +0.233 | +0.214 | +0.179 |
+| u3_r4 / u3_r2 / u3_r7 / u3_r6 / u3_r3 | +0.032 / +0.021 / +0.016 / +0.009 / -0.010 | +0.212 / +0.152 / +0.184 / +0.119 / +0.054 | +0.208 / +0.170 / +0.173 / +0.146 / +0.058 | | |
+
+- **No round-3 update beats its start**, in any region (each is 0.00 to -0.22 below u2_r1 region by region). Contrast agrees: its
+  ranking keeps the start on top, so the generate-and-select loop stops here. Tracing from a good map does much less harm than from the
+  weak one (region 3's update: -0.130 in round 1, +0.054 in round 3), but it no longer improves the map: LetterSeg's tracing of a map
+  this good is not better than the map itself.
+- Averaging the top candidates does not beat the single best.
+- **Contrast over all 34 candidates scored so far: Spearman 0.97 (agreement, six regions), 0.96 (agreement, never-traced).**
+- Where the plateau sits, in AP on each region's hand labels (standard model = the public prediction trained with Scroll 1 labels):
+
+| | r1 | r2 | r7 | r3 | r4 | r6 | r5 | r8 | r9 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| standard model | 0.897 | 0.902 | 0.939 | 0.854 | 0.896 | 0.933 | 0.767 | 0.848 | 0.929 | 0.885 |
+| weak model (other scrolls only) | 0.685 | 0.640 | 0.611 | 0.611 | 0.320 | 0.546 | 0.453 | 0.450 | 0.489 | 0.534 |
+| selected label-free update (u2_r1) | 0.819 | 0.784 | 0.858 | 0.740 | 0.710 | 0.822 | 0.528 | 0.577 | 0.760 | 0.733 |
+| share of the gap closed | 0.63 | 0.55 | 0.75 | 0.53 | 0.68 | 0.71 | 0.24 | 0.32 | 0.62 | 0.57 |
+
+  Label-free, the procedure closes 57% of the gap between the weak model and the standard model (least on r5 and r8, the never-traced
+  regions with the weakest start). Caveat: the hand labels may have been drawn with the standard model's map in view, which would flatter
+  its AP.
