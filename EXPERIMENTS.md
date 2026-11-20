@@ -2117,3 +2117,32 @@ against them). Used here for **evaluation only**. They are drawn on that dataset
   with model predictions on screen, so "closer to the labels" means "completes strokes the way that person did", not proven ink; in
   the picture the tracing mostly cleans and sharpens blobs rather than completing letters; frame seams are visible in the traced map.
   (d) The letter score at <= 0 means "no letters rendered", not "no ink": it misses labelled letters on w060.
+- **Follow-ups to (3), same day; they shrink the result.** (`argus1447_labels_trace.py` with `TRACE_STRIDE=256 TRACE_HANN=1`;
+  `argus1447_labels_big.py`; `pherc0841_labels_prep.py`; `LABEL_SEGS` in `a1447_lib.py`; results `argus1447_labels_trace_h256.md`,
+  `_h256big.md`, `_0841.md`, `_0841big.md`, `argus1447_labels_big256*.json`.)
+  - *Seam-free tracing* (frames at stride 256, Hann blend): argus whole mask 0.810 -> 0.832 / 0.826 (folds A / B), as before; but in the
+    cells with no letters the gain disappears (0.680 -> 0.682 / 0.683; stride 512 had given 0.718 / 0.709). The gain sits where letters
+    are already partly visible (cells with letters 0.860 -> 0.893 / 0.890).
+  - *Second scroll, PHerc0841 w00* (team labels of 2026-09-18, 1.4 cm2 supervised, 22% ink; no model here and neither LetterSeg fold
+    trained on it; argus 128 px AUC 0.894, depth reversed 0.518): argus 0.894 / 0.756 -> traced 0.922 / 0.797 and 0.928 / 0.795, best
+    smoothing 0.905 / 0.768; tequila 0.717 / 0.509 -> 0.763 / 0.567 and 0.766 / 0.563, smoothing 0.758 / 0.560; ink9um 0.758 / 0.570 ->
+    0.818 / 0.639 and 0.811 / 0.634, smoothing 0.821 / 0.612; tracing of depth-reversed argus 0.475.
+  - *argus run as its authors run it* (256 px tiles, 8-fold test-time augmentation; reproduces the card: 0.872 / 0.792 on w058 / w060,
+    0.923 on PHerc0841 w00, card 0.860 / 0.791 / 0.924). The larger tiles alone give most of what tracing gave the 128 px map, and
+    tracing on top adds little:
+
+    | argus-v3, 256 px tiles + augmentation, AUC / AP | raw | traced, fold A | traced, fold B | best smoothing |
+    |---|---|---|---|---|
+    | PHerc. 1447 w058 + w060 | 0.831 / 0.700 | 0.842 / 0.716 | 0.834 / 0.707 | 0.831 / 0.701 |
+    | PHerc0841 w00 | 0.923 / 0.807 | 0.928 / 0.812 | 0.939 / 0.818 | 0.929 / 0.805 |
+
+    All four differences are positive (+0.003 to +0.016 AUC, +0.005 to +0.016 AP) but small, the better fold differs between the
+    scrolls, and on PHerc0841 fold A's gain equals smoothing's. On PHerc. 1447 the tracing lowers AUC in the cells with no letters
+    (0.738 -> 0.692 / 0.671).
+- **Revised reading of (3).** Most of the +0.02 to +0.03 first reported was the letter model supplying context that our 128 px tile
+  inference withheld from argus. With argus given its normal context, the handwriting model as a post-processor adds about +0.01 AUC
+  (range +0.003 to +0.016) on two unseen scrolls: positive in every case, never clearly more than noise plus smoothing, and nothing
+  where no letters are visible. For ink detection the letter prior has little to add to argus-v3, as training signal (section 34)
+  or as post-processing. What this section leaves usable: a ground-truth test bed on two scrolls no model here trained on
+  (PHerc. 1447 w058 / w060, PHerc0841 w00; `a1447_lib.py`, minutes per check), and the finding that our 128 px inference of argus
+  undersells it (use 256 px tiles + augmentation from now on).
