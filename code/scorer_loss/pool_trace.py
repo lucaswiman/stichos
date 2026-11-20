@@ -13,7 +13,7 @@ from a2_common import *
 import l3_train, dense_lib as DL, letterseg as LSM, pages as PG
 ap = argparse.ArgumentParser(); ap.add_argument("--tag", required=True); ap.add_argument("--steps", type=int, default=300); ap.add_argument("--nfr", type=int, default=2)
 ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--gate", type=float, default=0.5); ap.add_argument("--and", dest="andt", type=float, default=0.5); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--fold", default="foldA"); ap.add_argument("--shuf", type=float, default=0.0); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--fold", default="foldA"); ap.add_argument("--shuf", type=float, default=0.0); ap.add_argument("--full", action="store_true"); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 FOLD = dict(r1="foldA", r2="foldA", r7="foldA", r3="foldB", r4="foldB", r6="foldB"); REGS = a.regions.split(",")
 od = f"{OUT}/pool/{a.tag}" + ("_smoke" if a.smoke else ""); os.makedirs(od, exist_ok=True)
@@ -24,8 +24,8 @@ nets = {t: LSM.load(t) for t in set(FOLD[r] for r in REGS)}
 for n_ in nets.values(): [p_.requires_grad_(False) for p_ in n_.parameters()]
 V, FR, CD = {}, {}, {}
 for r in REGS:
-    ct = np.load(f"{DL.pilot(r)}/s1_ds4_16pl.npy")[:, :HALF].copy(); v = to_vol(ct); P0 = torch.from_numpy(full_map(model, v)).cuda(); ne = torch.from_numpy(ct.max(-1) > 0).cuda()
-    cand = [(y, x) for y in range(0, 3072 - 1023, 64) for x in range(0, HALF - 1023, 64) if float(ne[y:y + 1024, x:x + 1024].float().mean()) >= 0.9]
+    ct = np.load(f"{DL.pilot(r)}/s1_ds4_16pl.npy")[:, :(3072 if a.full else HALF)].copy(); v = to_vol(ct); P0 = torch.from_numpy(full_map(model, v)).cuda(); ne = torch.from_numpy(ct.max(-1) > 0).cuda()
+    cand = [(y, x) for y in range(0, 3072 - 1023, 64) for x in range(0, ct.shape[1] - 1023, 64) if float(ne[y:y + 1024, x:x + 1024].float().mean()) >= 0.9]
     V[r] = v; CD[r] = (cand, np.array([float((P0[y:y + 1024, x:x + 1024] > 0.5).float().mean()) for y, x in cand]))
 thr = np.quantile(np.concatenate([d for _, d in CD.values()]), 1 - a.gate) if a.gate < 1 else -1   # ONE threshold over all regions' frames
 for r in REGS:

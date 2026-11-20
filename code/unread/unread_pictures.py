@@ -2,12 +2,12 @@
 prediction from the open-data bucket). Sections u1f/u2f of PHerc1447 segment w062 (see pilot_u*/SOURCE.txt). Maps from unread_eval.py.
 Zoomed crops: the centre of each section's LEFT half (the half the label-free runs trained on) and of its RIGHT half (never trained on);
 fixed positions, not chosen by any model.
-usage: unread_pictures.py NAME:LABEL [NAME:LABEL ...]   (maps <section>_<NAME>.npy) -> outputs/viz/unread_pherc1447/"""
+usage: [UNREAD_SECS=u1,u2] unread_pictures.py NAME:LABEL [NAME:LABEL ...]   (maps <section>_<NAME>.npy) -> outputs/viz/unread_pherc1447/"""
 import sys, os, json, numpy as np, cv2, tifffile
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 R = "/home/lucaswiman/personal/scrollprize"; D = f"{R}/data/pherc1447_w062"; OUTD = f"{R}/outputs/viz/unread_pherc1447"; os.makedirs(OUTD, exist_ok=True)
 MAPS = "/tmp/claude-1000/-home-lucaswiman-personal-scrollprize/a6958616-0678-4e14-9e73-9c0207e21910/scratchpad/unread_maps"
-SECS = {"u1f": (512, 600), "u2f": (512, 4000)}
+POS = {"u1": (512, 600), "u2": (512, 4000)}; SECS = {k: POS[k[:2]] for k in os.environ.get("UNREAD_SECS", "u1,u2").split(",")}   # u1f/u2f = reversed depth order
 cols = [a.split(":", 1) for a in sys.argv[1:]]
 off = cv2.resize(tifffile.imread(f"{D}/official_argus_v3.tif").astype(np.float32) / 255, (7884, 4284), interpolation=cv2.INTER_AREA)
 for sec, (y0, x0) in SECS.items():

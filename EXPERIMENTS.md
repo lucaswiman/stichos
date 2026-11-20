@@ -1687,3 +1687,21 @@ best, -0.009 vs -0.021 / -0.003 vs -0.013). Before adaptation (`unread/unread_ev
 neither of which saw this scroll): weak model -0.012 / -0.005, Scroll 1 best applied directly -0.012 / +0.007: no letter evidence.
 Running: pooled tracing on the sections' left halves from the weak model (`uA`, no gate) and from the Scroll 1 best with the Scroll 1
 recipe (`uB`, density gate + P >= 0.5); checkpoints every 25 steps; contrast picks.
+- **Result with the reversed depth order (uA, uB): nothing.** Every checkpoint has lower contrast than its start (-0.02 to -0.04 against
+  -0.009 weak, -0.003 Scroll 1 best), so the selection keeps the start. Pictures (outputs/viz/unread_pherc1447/) show no letters in our
+  maps, while the official automated prediction (argus-v3) shows what look like lines of letters in section u1.
+- **The depth order was wrong.** The weak model's training renders (studio `render.json`: 16 planes at offsets -74.9..+65.6 um,
+  normal_sign -1) do not settle the direction of this segment's layers, and I had chosen the reversed order on contrast differences of
+  ~0.01 around zero, i.e. noise. Diagnostic only (not used for any selection): correlation of our maps with the official predictions
+  (per 4.9 mm tile, blurred 0.1 mm, as `dense_lib` agreement):
+
+| Section, reference | weak, original order | Scroll 1 best, original | weak, reversed | Scroll 1 best, reversed |
+|---|---|---|---|---|
+| u1, argus-v3 | **+0.298** | +0.136 | +0.072 | +0.036 |
+| u2, argus-v3 | **+0.350** | +0.184 | +0.118 | +0.045 |
+| u1, ink9um-hybrid | +0.145 | +0.088 | +0.080 | +0.054 |
+| u2, ink9um-hybrid | +0.180 | +0.104 | +0.137 | +0.080 |
+
+  The original order is right (as on Scroll 1). Lessons: contrast near zero cannot choose a preprocessing option; and the Scroll 1-adapted
+  first layer is scan-specific (applied to PHerc1447 it agrees less with the official map than the weak model does).
+- Running: the same pooled tracing with the original order (`uA2`, `unread/unread_round2.sh`).
