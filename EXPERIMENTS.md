@@ -1659,3 +1659,31 @@ Change against the weak model:
 - Contrast ranks the five pooled 35k / start candidates almost as the truth does, so it can serve as label-free early stopping.
 - Running (`pool_loop.sh`): pooled rounds of 100 steps with checkpoints every 25, the highest-contrast candidate (including the start)
   becomes the next start; stops when the start wins.
+
+**20. Stroke tracing + shuffling to make the training labels?** (user idea, 2026-11-19). Trace each frame as it is and again with its
+128 px blocks shuffled; map the shuffled tracing back; keep ink labels only where the stroke depends on the true arrangement
+(`pool_trace.py --shuf T`). Checked before training, on cached maps (traced ink >= 0.6 that is real ink on the standard map; share kept):
+
+| Map / region | all traced ink | shuffled tracing < 0.5 | < 0.3 | map P >= 0.5 | P >= 0.5 and shuffled < 0.3 |
+|---|---|---|---|---|---|
+| weak, r3 / r9 / r8 | 0.23 / 0.17 / 0.19 | 0.16 / 0.18 / 0.20 | 0.15 / 0.19 / 0.19 | 0.30 / 0.20 / 0.23 | 0.21 / 0.25 / 0.31 |
+| round-4 pick, r3 / r9 / r8 | 0.53 / 0.60 / 0.25 | 0.37 / 0.46 / 0.12 | 0.36 / 0.45 / 0.10 | **0.81 / 0.88 / 0.75** | 0.77 / 0.84 / 0.65 |
+
+- The filter **lowers** precision: real strokes are bright enough to be traced even out of context, while the strokes that vanish when
+  shuffled are mostly LetterSeg completing letters from context (its imagination). Arrangement is evidence at the level of a frame (why
+  contrast works as a selector), not per pixel. Not trained.
+- Frame-level variant (train on frames with high contrast): on 168 frames of r3 r5 r8 r9, per-frame contrast correlates +0.33 with the
+  true ink share (round-4 pick's map; weak map -0.02), the map's own density +0.92 (weak +0.06). Tracing precision on the top half of
+  frames: 0.64 chosen by contrast, 0.77 by density (0.80 / 0.87 with the P >= 0.5 filter). Density is the better frame selector; with
+  the weak model neither works.
+
+**21. Unread scroll: PHerc. 1447** (user request: "download some sections of a scroll that has not been decoded yet"). Open-data catalog
+(`data/oda_metadata_20261119/metadata.json`): PHerc1447 has 18 segments at 8.64 um (no sample description; official automated ink
+predictions exist in the bucket, no published reading that I know of). Segment 20260928183145-w062 (7.9 x 4.1 cm), 31 layers at 8.64 um,
+fetched with 160 parallel connections (`fetch_segment.py`; the bucket gave 5-15 KB/s per connection for a while, then recovered);
+prepared to the models' input (`unread/prep_unread.py`: 9.6 um in-plane, 16 planes at 9.6 um centred on the sheet); two 3 x 3 cm sections
+u1, u2 (`pilot_u1f`, `pilot_u2f`: depth order reversed, chosen because contrast was higher that way for the weak model and the Scroll 1
+best, -0.009 vs -0.021 / -0.003 vs -0.013). Before adaptation (`unread/unread_eval.py`, contrast averaged over both LetterSeg folds,
+neither of which saw this scroll): weak model -0.012 / -0.005, Scroll 1 best applied directly -0.012 / +0.007: no letter evidence.
+Running: pooled tracing on the sections' left halves from the weak model (`uA`, no gate) and from the Scroll 1 best with the Scroll 1
+recipe (`uB`, density gate + P >= 0.5); checkpoints every 25 steps; contrast picks.

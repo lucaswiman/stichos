@@ -3,7 +3,8 @@ traced regions (r1 r2 r7 r3 r4 r6), keeps only frames the starting map rates den
 LetterSeg trace the current map (fold that never used that region: foldA for r1 r2 r7, foldB for r3 r4 r6), keeps traced ink only where
 the current map agrees (P >= --and), labels traced background (<= 0.1), and takes an ink-loss step. No Scroll 1 labels anywhere.
 Right halves of the six regions and all of r5 r8 r9 stay untouched for scoring (round_eval.py).
-usage: A2_CKPT=<full start ckpt> [A2_ALLW=1] pool_trace.py --tag NAME [--steps 300] [--nfr 2] [--lr 1e-3] [--gate 0.5] [--and 0.5] [--seed 0]
+--shuf T: trace the frame again with its 128 px blocks shuffled, map that tracing back, and keep ink labels only where it is < T
+(strokes that also appear out of context are texture). usage: A2_CKPT=<full start ckpt> [A2_ALLW=1] pool_trace.py --tag NAME [--steps 300] [--nfr 2] [--lr 1e-3] [--gate 0.5] [--and 0.5] [--seed 0]
 -> outputs/scorer_loss/pool/<NAME>/step<N>.pt (the adapted weights, as a2_adapt.py saves them)"""
 import sys, os, json, time, argparse, numpy as np, torch, torch.nn.functional as F
 R = "/home/lucaswiman/personal/scrollprize"
@@ -12,7 +13,7 @@ from a2_common import *
 import l3_train, dense_lib as DL, letterseg as LSM, pages as PG
 ap = argparse.ArgumentParser(); ap.add_argument("--tag", required=True); ap.add_argument("--steps", type=int, default=300); ap.add_argument("--nfr", type=int, default=2)
 ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--gate", type=float, default=0.5); ap.add_argument("--and", dest="andt", type=float, default=0.5); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--fold", default="foldA"); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+ap.add_argument("--regions", default="r1,r2,r7,r3,r4,r6"); ap.add_argument("--ck", default="100,200,300"); ap.add_argument("--fold", default="foldA"); ap.add_argument("--shuf", type=float, default=0.0); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
 if a.smoke: a.steps = 2
 FOLD = dict(r1="foldA", r2="foldA", r7="foldA", r3="foldB", r4="foldB", r6="foldB"); REGS = a.regions.split(",")
 od = f"{OUT}/pool/{a.tag}" + ("_smoke" if a.smoke else ""); os.makedirs(od, exist_ok=True)
@@ -33,13 +34,21 @@ POOL = [(r, c) for r in REGS for c in FR[r]]; print('pooled frames', len(POOL), 
 @torch.no_grad()
 def trace(net, P):
     zi, _, _ = net(PG.soft_rank(F.adaptive_avg_pool2d(P[None, None], 192)).view(1, 1, 192, 192)); return F.interpolate(torch.sigmoid(zi.float()), size=1024, mode="bilinear", align_corners=False)[0, 0]
+SG = torch.Generator(device="cuda"); SG.manual_seed(7 + a.seed)
+def shuf(P, perm):   # 1024 px frame -> its 8x8 blocks of 128 px rearranged by perm
+    B = P.view(8, 128, 8, 128).permute(0, 2, 1, 3).reshape(64, 128, 128); return B[perm].view(8, 8, 128, 128).permute(0, 2, 1, 3).reshape(1024, 1024)
+def unshuf(Q, perm):   # put each block of a shuffled frame back where it came from
+    B = Q.view(8, 128, 8, 128).permute(0, 2, 1, 3).reshape(64, 128, 128); out = torch.empty_like(B); out[perm] = B; return out.view(8, 8, 128, 128).permute(0, 2, 1, 3).reshape(1024, 1024)
 opt = torch.optim.Adam([p for _, p in tp], lr=a.lr); log = []; t0 = time.time(); CK = ({int(c) for c in a.ck.split(',')} | {a.steps}) if not a.smoke else {2}
 for step in range(1, a.steps + 1):
     lr = a.lr * min(1, step / 10); [g.__setitem__("lr", lr) for g in opt.param_groups]; opt.zero_grad(); tot = 0.0; st = []
     for _ in range(a.nfr):
         r, (fy, fx) = POOL[int(rng.integers(len(POOL)))]; ph = rng.integers(0, 128, 2); rot = int(rng.integers(0, 4)); flip = bool(rng.integers(0, 2))
         z = frame_logits(model, V[r], fy, fx, ph, rot, flip); P = z.sigmoid(); tr = trace(nets[FOLD[r]], P.detach())
-        yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[tr <= 0.1] = 1; yl[(tr >= 0.6) & (P.detach() >= a.andt)] = 2
+        ink = (tr >= 0.6) & (P.detach() >= a.andt)
+        if a.shuf > 0:   # stroke tracing + shuffling (user idea 2026-11-19): ink only where the stroke depends on the true arrangement of the tiles
+            perm = torch.randperm(64, generator=SG, device="cuda"); trs = unshuf(trace(nets[FOLD[r]], shuf(P.detach(), perm)), perm); ink &= trs < a.shuf
+        yl = torch.zeros(1024, 1024, dtype=torch.uint8, device="cuda"); yl[tr <= 0.1] = 1; yl[ink] = 2
         loss = l3_train.loss_fn(z[None, None], yl[None]) / a.nfr; loss.backward(); tot += float(loss); st.append((r, float((yl == 2).float().mean()), float((yl == 1).float().mean())))
     gn = float(torch.nn.utils.clip_grad_norm_([p for _, p in tp], 1.0)); opt.step(); log.append(dict(step=step, loss=tot, gnorm=gn, frames=st))
     if step <= 3 or step % 20 == 0: print(f"{step} loss {tot:.3f} gnorm {gn:.3f} | " + ", ".join(f"{r_} ink {i_:.3f} bg {b_:.3f}" for r_, i_, b_ in st) + f" | {time.time() - t0:.0f}s", flush=True)
