@@ -2318,3 +2318,32 @@ prediction has gaps, so my tracker (+-5 voxel snap, extrapolation) hops to the n
 Conclusion: do not build on my tracker; take geometry from proper tracers (the team's, or community releases made with it) and use
 argus + the letter test to check and refine those. Also a reference rate: on a good published surface, 12% of random 1 cm frames reach
 0.15 and 33% reach 0.10.
+
+## 40. Reduced fine scan as argus input; depth scan around an auto-grown surface of PHerc. 1451 (2026-11-20)
+
+**(a) Is a 2.4 um scan reduced to 9.6 um a valid input for argus?** (`code/depthscan/ds_fine_vs_native.py`, `fine_vs_native_0841.md`)
+The user doubted it ("probably pretty different than an original scan at that resolution"). PHerc0841 w00 has the same published
+surface on its native 9.366 um scan and on its 2.403 um scan (mesh '-2.403um-t2', same grid), plus team labels (evaluation only; the
+scroll was not used to train argus). Level 2 of the fine scan (9.612 um), 16 planes of 9.6 um, 256 px tiles, same pixels (82% of the map):
+
+| Input | AUC | AP | letter score (mean of frames) |
+|---|---|---|---|
+| native 9.366 um scan | 0.918 | 0.802 | +0.083 |
+| fine scan reduced, centred on the surface, right order | 0.918 | 0.792 | +0.060 |
+| fine scan reduced, centred +3 planes (29 um) | 0.941 | 0.835 | +0.082 |
+| centred -3 / +6 / -6 planes | 0.871 / 0.883 / 0.745 | 0.683 / 0.709 / 0.444 | +0.064 / +0.094 / +0.050 |
+| wrong order, any centre | 0.51-0.55 | 0.22-0.26 | -0.03 to -0.00 |
+
+The reduced fine scan is at least as good as the native scan on this scroll, and a constant 29 um shift of the published surface on
+the fine scan raises AUC from 0.918 to 0.941 (a first real case of depth refinement helping a published surface).
+
+**(b) Depth scan around a community auto-grown surface of PHerc. 1451** (`ds_scan_any.py`, `any_w1451_11.md / .png`). Release
+github.com/EconLearn/pherc1451-surfaces v3 (57 surfaces grown with the team's tracer on the 2.399 um scan, moved to the CT density centre
+of their layer; geometry only, no ink claim; CC BY-NC 4.0; sha256 verified; in data/pherc1451_surfaces_v3). Largest surface passing
+its checks, w1451_11 (21.9 cm2, 6.5 cm tall): level 2 of the fine scan, +-384 um around the surface, argus at 22 depths in both orders,
+44 frames of 1 cm. Result: argus marks 27-53% of the surface as ink at every depth in both orders, highest at the released surface
+(0.53 up, 0.47 down), smeared over hundreds of um in depth; the letter score is negative at every depth and order (-0.055 to -0.004;
+at most 2% of frames reach 0.15). No published ink model lists PHerc. 1451 as compatible, and the catalogue has no transform to its
+8.64 um scan. Reading: on this surface argus responds to the papyrus layer, not to writing; there is no ink signal to refine the
+geometry with. Since (a) rules out the reduced-resolution input as the cause (same scanner settings as PHerc0841's fine scan), the
+limit on PHerc. 1451 is ink detection on that scroll, not surface geometry. Two more surfaces (t3h_00, t3yb_12) are being scanned.
