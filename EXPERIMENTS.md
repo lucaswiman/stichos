@@ -2275,3 +2275,24 @@ short training, spot for chunked inference, AWS Batch (scale to zero) for both; 
 Reading. With no manual input on this scroll, the team's prediction plus a simple local tracker gives 1 cm patches that argus reads
 about as well as the hand-checked surface (0.88 vs 0.90) when the tracker stays on its sheet (9 of 14 patches >= 85%). Open: detect
 slips without a mesh, larger patches, even flattening, letter test at several frame sizes, then a scroll with no segments.
+
+## 38. Blind end-to-end trial on random patches: too small to say anything (2026-11-20)
+
+`code/depthscan/ds_scout.py`: random seeds on the surface prediction (random height in the middle half of the scan, radius 8-30% of the
+width), 1 cm patch grown as in section 37 (c), argus in both depth orders, letter score = maximum over the two orders (1 cm frame).
+Control per patch: the same patch tilted 15 degrees about an in-surface axis through the seed (cuts across sheets), same rule. No
+published surface or label is used anywhere. PHerc. 175A (116 keV, 8.64 um, no published segment; 60 patches) and PHerc. 1447 as
+reference (30 random patches). About 33 s per patch on the Spark; 94 GB of chunks fetched and deleted afterwards.
+
+| Scan | patches | well tracked (>= 85% on a predicted sheet, >= 90% non-empty) | letter score, patches (mean / max) | controls (mean / max) | patch > its control | >= 0.15 |
+|---|---|---|---|---|---|---|
+| PHerc. 175A | 60 | 33 | +0.005 / +0.140 | +0.019 / +0.133 | 48% | 0 patches, 0 controls |
+| PHerc. 1447 | 30 | 11 | +0.012 / +0.125 | +0.017 / +0.101 | 37% | 0 patches, 0 controls |
+
+No patch shows letters (galleries `outputs/viz/depthscan/scout_<scan>.png`: blobs). The trial also finds nothing on PHerc. 1447, where
+writing exists, so it is uninformative about PHerc. 175A: on the published surfaces of PHerc. 1447 only 0.8-8% of 1 cm frames reach
+0.15 (section 35 / this session), random seeds track worse than seeds on labelled areas (median 80-86% on a predicted sheet), and
+30-60 patches cover well under 1% of a scroll's sheet area. The tilted control is not a clean null (its mean is above the patches':
+oblique cuts give blob patterns), and an almost empty patch scored +0.061 from tile seams (filter on non-empty area).
+Next: calibrate the blind pipeline where the answer is known and letters are of normal size (PHerc0841 w00: blind patches vs the
+published surface at the same places, about 100 seeds), then decide on scale.

@@ -40,3 +40,14 @@ def pherc1447(fetch=True):
     sh = (24297, 8343, 8343)
     return (Vol(BKT + "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/0/", sh, 128, f"{R}/data/pherc1447_vol/0", fetch=fetch),
             Vol(BKT + "PHerc1447/representations/predictions/surfaces/20250521151220-surface-20260413222639-surface-m7-L0-th0.2.zarr/0/", sh, 192, f"{R}/data/pherc1447_surf/0", blosc=True, fetch=fetch))
+def from_catalogue(sample, pixel_um=8.64, fetch=True):
+    """(scan, surface prediction, shape, z_top_to_bottom) for a sample of the open-data catalogue snapshot: the volume at pixel_um that has a surface prediction."""
+    import json
+    m = json.load(open(f"{R}/data/oda_metadata_20261119/metadata.json"))["samples"][sample]; out = None
+    for vid, v in m["volumes"].items():
+        t = {d["type"]: d["origins"][0]["path"] for d in v["data"]}
+        if abs((v["properties"].get("pixel_size_um") or 0) - pixel_um) < 0.01 and "surface-prediction-zarr" in t and "ome-zarr" in t: out = (v, t)
+    v, t = out; vols = []
+    for key, name in (("ome-zarr", "vol"), ("surface-prediction-zarr", "surf")):
+        za = requests.get(BKT + t[key] + "0/.zarray", timeout=60).json(); vols.append(Vol(BKT + t[key] + "0/", za["shape"], za["chunks"][0], f"{R}/data/scout/{sample}_{name}/0", blosc=za["compressor"] is not None, fetch=fetch))
+    return vols[0], vols[1], tuple(vols[0].shape), v["properties"].get("z_direction_is_top_to_bottom")
