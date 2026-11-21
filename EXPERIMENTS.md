@@ -2211,3 +2211,67 @@ Reading. First positive result for the letter prior: as a pass/fail test of prop
 carries information that ink confidence lacks, with no labels. It is a test to apply to proposals, not a quantity to maximise
 (sections 7, 34). Next: proposals without the published surface. The catalogue has surface predictions and normal grids from
 pretrained models for 21 of the 22 scanned samples that have no segment.
+
+## 37. Without the published surface: prediction depth, letter-score gradients, label-free patches (2026-11-20)
+
+Same scroll, window and slab as section 36. Labels and published meshes are evaluation only. Code `code/depthscan/`, tables `outputs/depthscan/`.
+
+**(a) Is the published surface PREDICTION accurate enough in depth?** (`ds_surf.py`, `surf.md`) The catalogue holds a surface prediction
+(pretrained model surface-m7, threshold 0.2; 375 MB of chunks for our slab) for this scan and for 21 of the 22 scanned samples without
+segments. Within +-10 planes of the published w058 surface a predicted sheet exists for 93.3% of pixels, centred +0.5 planes (+5 um)
+from it. argus on 16 planes centred per pixel on the predicted sheet (the (u, v) grid still from the published surface): AUC 0.862 /
+AP 0.739, letter score +0.057 / +0.069; on the published surface 0.860 / 0.741, +0.054 / +0.058. Shifted -4 / +4 / -8 / +8 planes:
+AUC 0.810 / 0.858 / 0.619 / 0.745. The prediction has sheets every 10-25 planes (peaks at k = -23, -10, +1, +11, +25 ...).
+
+**(b) Letter-score gradients on geometry through the depth volume** (`ds_grad.py`, `grad*.md`). The argus maps at 41 depths are a volume;
+a height field k(u, v) picks the depth per pixel (linear interpolation, blurred along depth coarse-to-fine); the letter score (fold A) of
+random 1 cm frames is differentiated with respect to the heights. 300 steps from an injected smooth error (max +-10 planes). 'ink' =
+maximise mean argus output (no letter model). Null = the volume in the wrong depth order.
+
+| Heights (grid) | objective | AUC vs labels, real (before -> after; truth surface 0.860) | letter score A / held-out B, real | letter score A / B, null |
+|---|---|---|---|---|
+| 4284 (64 px) | letters | 0.817 -> 0.821 | +0.058 -> +0.145 / +0.057 -> +0.134 | -0.019 -> +0.103 / -0.035 -> +0.063 |
+| 4284 (64 px) | ink | 0.817 -> 0.867 | +0.058 -> +0.072 / +0.057 -> +0.078 | -0.019 -> -0.000 / -0.035 -> -0.019 |
+| 30 (1024 px) | letters | 0.851 -> 0.859 | +0.050 -> +0.078 / +0.052 -> +0.073 | -0.010 -> +0.012 / -0.028 -> -0.011 |
+| 30 (1024 px) | ink | 0.851 -> 0.863 | +0.050 -> +0.065 / +0.052 -> +0.072 | -0.010 -> -0.016 / -0.028 -> -0.022 |
+| 4 (one bilinear sheet) | letters | 0.810 -> 0.855 | +0.055 -> +0.060 / +0.052 -> +0.054 | -0.006 -> -0.004 / -0.017 -> -0.019 |
+| 4 (one bilinear sheet) | ink | 0.810 -> 0.862 | +0.055 -> +0.059 / +0.052 -> +0.061 | -0.006 -> -0.002 / -0.017 -> -0.014 |
+
+Dense: the letter gradient manufactures (null gains +0.122, real +0.087; the surface does not move to the truth: depth error 4.1 -> 4.6
+planes, AUC flat; started at the truth it loses 0.013 AUC). With 30 or 4 heights it no longer manufactures (null stays near 0) and it
+recovers the AUC, with 4 heights the correction correlates +0.95 with the injected error; but the plain ink objective is as good or
+better in every row (and reaches 0.862-0.867, slightly above the published surface). So the letter gradient is valid only at a few
+degrees of freedom per cm2 and adds nothing over ink amount there; its distinct value remains the discrete test of section 36 (side,
+sheet), where ink amount fails.
+
+**(c) 1 cm patches grown on the prediction with no published mesh** (`ds_vol.py` streaming reader, `ds_patch.py`, `patch.md`,
+picture `outputs/viz/depthscan/patch_walkthrough_0.png`, `patch_cut_zoom_0.png`). Seed voxel on a predicted sheet; normal from the
+structure tensor of the prediction; a grid of 3D points grown ring by ring (step 4 voxels, extrapolate in the local tangent plane,
+snap +-5 voxels along the local normal); the grid is the flattening; 16 planes at 9.6 um along the patch normals; argus in both
+orders; letter score of the frame. Seeds were placed with the published meshes only to fall in the downloaded region / on labels.
+Version 1 (height field over the seed's tangent plane) slid across sheets where the papyrus bends sharply, and my first distance
+figure ('94% within 6 planes') counted only points that lined up with the published surface; both fixed (local frames; 3D distance of
+every patch point). Version 2, 21 patches:
+
+| Seeds on | patches | >= 85% of the patch within 6 planes (58 um) of that published surface | shares | AUC vs labels, right order (mean) | same label points on the published surface | letter score (best order) mean | published frame | pass >= 0.15 |
+|---|---|---|---|---|---|---|---|---|
+| w058 | 7 | 4 | 0.27, 0.32, 0.49, 0.88, 0.89, 0.94, 0.96 | 0.879 | 0.898 | +0.074 | +0.110 | 1 (published frames: 2) |
+| w060 | 7 | 5 | 0.64, 0.71, 0.85, 0.89, 0.95, 0.99, 0.99 | 0.798 | (own map overall 0.775) | about 0 | | 0 |
+| other predicted sheets | 7 | (no published surface there for 6; 1 on w062, 79%) | | | | | | 1 (the one on w062, +0.155) |
+
+Where a patch leaves its sheet it lands on a neighbouring PREDICTED sheet (the label-free 'on a predicted sheet' share stays 87-99%
+for the partly failed patches), so slips are not yet detected without the mesh. Grid steps are 4.0 +- 1.2-1.8 voxels (uneven
+flattening). Cost: about 600 prediction chunks and 150-250 scan chunks fetched per patch; the Spark fetches about 48 scan chunks/s.
+
+**(d) Letter size.** The labelled letters of w058 are 4.4 mm tall (stroke 0.6 mm; 9 letters in 1.3 x 3.2 cm, probably a title), about
+twice the body-text size the 1 cm frame assumes (`ds_framesize.py`, `framesize.md`). Letter score real vs null (wrong order at the
+surface + right order far away), frames with >= 15% labelled area: at 1 cm 40% exceed the null's 99th percentile (AUC lettered vs
+null 0.905), at 1.5 cm 68% (0.944), at 2 cm 44% (0.910), at 0.7 cm 11%, at 2.5 cm 4%. Use several frame sizes for unknown hands.
+
+**AWS (nothing created).** Account: paid plan, $120 credit, user's spend limit $300, us-east-2; GPU quota 0; requests for 32 vCPU
+G on-demand and 32 spot filed 2026-11-20, both in manual review (cases opened). Rules agreed: test on the Spark first; on-demand for
+short training, spot for chunked inference, AWS Batch (scale to zero) for both; Standard-IA for kept objects; no scan copies.
+
+Reading. With no manual input on this scroll, the team's prediction plus a simple local tracker gives 1 cm patches that argus reads
+about as well as the hand-checked surface (0.88 vs 0.90) when the tracker stays on its sheet (9 of 14 patches >= 85%). Open: detect
+slips without a mesh, larger patches, even flattening, letter test at several frame sizes, then a scroll with no segments.
