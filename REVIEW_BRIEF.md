@@ -49,7 +49,7 @@ product is ink images for people to read; machine transcription is not a goal. T
 7. **A 2.4 um scan reduced to 9.6 um is a valid argus input** (section 40 a): PHerc0841 0.918, and 0.941 after shifting the published
    surface 29 um, against 0.918 on the native 9.4 um scan.
 8. **PHerc. 1451: argus shows no letters** on the three community auto-grown surfaces we scanned (section 40 b; 59 cm2 in all), at any
-   depth scanned (+-300 um on the largest, +-120 um on the others), in either order: mean letter score between -0.055 and +0.007
+   depth scanned (+-300 um on the largest, +-120 um on the others), in either order: mean letter score between -0.055 and +0.015
    everywhere, at most 3% of frames at 0.15. On the largest, argus marks 27-53% of the surface as ink at every depth, i.e. it responds
    to papyrus; on the other two 10-19%.
 
