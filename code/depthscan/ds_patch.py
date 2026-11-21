@@ -12,8 +12,8 @@ R = "/home/lucaswiman/personal/scrollprize"; SC = f"{R}/data/pherc1447_scan"; O 
 for p in ("code/scorer_loss", "code/unread", "code/depthscan"): sys.path.insert(0, f"{R}/{p}")
 os.environ["A2_CKPT"] = f"{R}/models/argus-v3/argus-v3.pth"
 import a2_common as AC, teacher_model, a1447_lib as LIB, ds_lib as L, ds_vol
-V, S = ds_vol.pherc1447() if "DS_SAMPLE" not in os.environ else ds_vol.from_catalogue(os.environ["DS_SAMPLE"])[:2]; model, _ = AC.load_model(train=False); nets = {f: LIB.LSM.load(f) for f in ("foldA", "foldB")}; dev = "cuda"; os.makedirs(f"{SC}/patches", exist_ok=True)
-G4, HALF, PX, HB = 4, 152, 9.6 / L.PITCH, 880   # grid step (voxels), half-size in grid cells (608 voxels), voxels per 9.6 um px, half-size of the prediction box kept in memory
+V, S = ds_vol.pherc1447() if "DS_SAMPLE" not in os.environ else ds_vol.from_catalogue(os.environ["DS_SAMPLE"], float(os.environ.get("DS_PITCH", 8.64)))[:2]; model, _ = AC.load_model(train=False); nets = {f: LIB.LSM.load(f) for f in ("foldA", "foldB")}; dev = "cuda"; os.makedirs(f"{SC}/patches", exist_ok=True)
+G4, HALF, PX, HB = 4, 152, 9.6 / float(os.environ.get("DS_PITCH", L.PITCH)), 880   # grid step (voxels), half-size in grid cells (608 voxels), voxels per 9.6 um px, half-size of the prediction box kept in memory
 def tensor_normal(p0):
     g = torch.arange(-32, 33, device=dev).float(); pts = p0 + torch.stack(torch.meshgrid(g, g, g, indexing="ij"), -1)[..., [2, 1, 0]]   # index order z, y, x -> point (x, y, z)
     s = F.avg_pool3d(S.sample(pts)[None, None], 5, 1, 2)[0, 0]; gz, gy, gx = torch.gradient(s); gr = torch.stack([gx, gy, gz], -1).reshape(-1, 3); w_, v_ = torch.linalg.eigh(gr.T @ gr); return v_[:, -1]

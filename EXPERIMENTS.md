@@ -2296,3 +2296,25 @@ writing exists, so it is uninformative about PHerc. 175A: on the published surfa
 oblique cuts give blob patterns), and an almost empty patch scored +0.061 from tile seams (filter on non-empty area).
 Next: calibrate the blind pipeline where the answer is known and letters are of normal size (PHerc0841 w00: blind patches vs the
 published surface at the same places, about 100 seeds), then decide on scale.
+
+## 39. Calibration of the blind patch pipeline on PHerc0841: the tracker loses the sheet (2026-11-20)
+
+`code/depthscan/ds_calib.py` (`calib_0841.md / .json`): 100 random places on the published w00 surface of PHerc0841 (9.366 um scan,
+ordinary letter size, argus AUC 0.92 against the team labels; labels evaluation only). At each, a 1 cm patch grown on the surface
+prediction from a seed snapped to it within +-6 voxels (construction as section 37 c), against the published surface at the same place.
+
+| | blind patch | published surface |
+|---|---|---|
+| places with a patch | 88 (12 had no predicted sheet within 6 voxels) | 100 |
+| patches with >= 85% of their area within 6 planes of the published surface | 0 (median share 26%; median distance 12.5 planes) | |
+| letter score, mean | +0.032 | +0.059 |
+| frames >= 0.10 / >= 0.15 | 12% / 3% | 33% / 12% |
+| AUC against the team labels (33 places; blind only at points within 6 planes) | 0.807 | 0.924 |
+
+Why (`ds_pred_offset.py`): the prediction is not offset from the published surface (nearest predicted voxel within 2 / 4 / 6 voxels
+for 57% / 73% / 84% of surface points, median signed offset 0), but predicted sheets are 14 voxels apart (10th percentile 10) and the
+prediction has gaps, so my tracker (+-5 voxel snap, extrapolation) hops to the neighbouring sheet: the patches sit one sheet spacing
+(12.5 planes) from the published surface. PHerc. 1447 (sheets 12-25 voxels apart, 9 of 14 patches held) was the easy case.
+Conclusion: do not build on my tracker; take geometry from proper tracers (the team's, or community releases made with it) and use
+argus + the letter test to check and refine those. Also a reference rate: on a good published surface, 12% of random 1 cm frames reach
+0.15 and 33% reach 0.10.
