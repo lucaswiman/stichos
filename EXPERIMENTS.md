@@ -14,7 +14,7 @@ model is meant to be its core: a strong prior that what we expect to find is Gre
 - Concordance: share of map pairs that a score and label AP rank the same way (pairs whose AP differs by at least 0.01).
 - Regret: label AP lost by taking the setting a score picks instead of the best one.
 
-## Status (2026-11-20)
+## Status (2026-11-20, evening; a brief for outside review is in `REVIEW_BRIEF.md`)
 
 Judged against human labels on two scrolls no model here trained on (PHerc. 1447 w058 / w060, PHerc0841 w00; section 35).
 
@@ -27,6 +27,13 @@ Judged against human labels on two scrolls no model here trained on (PHerc. 1447
 | Letter score at or below zero | Means "no letters rendered", not "no ink": it misses hand-drawn letters on PHerc. 1447 w060. |
 | Score as a training loss on weak models (2026-11-16 to 19) | No in three setups; a small, short-lived gain from tracing on Scroll 1 that did not replicate on six other scrolls. |
 | Reading letters by machine | Not pursued further (user, 2026-11-20: people will read the images; the images are what matters). |
+| Letter score as a test of surface GEOMETRY (section 36) | Yes. Sliding a surface through depth on PHerc. 1447, the score is positive only in the right depth order within about 60 um of the true surface (6.7 null SDs); argus's ink amount is higher on the wrong side. |
+| Letter-score GRADIENTS on geometry (section 37 b) | No at fine scale: with about 4000 free heights it invents letters on a no-signal volume as readily as on the real one. Valid with 4-30 heights, but then no better than simply maximising ink. |
+| Surfaces without manual work (sections 37, 39) | The team's published surface prediction is accurate enough in depth (AUC 0.862 vs 0.860). My own 1 cm patch tracker holds the sheet on PHerc. 1447 (9 of 14) but not on tightly wound PHerc0841 (0 of 88): take geometry from proper tracers. |
+| Blind search for writing on an unsegmented scroll (section 38) | Uninformative at 30-60 random 1 cm patches: nothing found on PHerc. 175A, and nothing on PHerc. 1447 either, where writing exists. |
+| Fine scan reduced to 9.6 um as argus input (section 40 a) | Valid: PHerc0841 AUC 0.918 (0.941 after a 29 um depth shift) vs 0.918 on the native scan. |
+| Community auto-grown surfaces of PHerc. 1451 (section 40 b) | argus shows no letters on the three surfaces scanned, at any depth or order: the obstacle there is ink detection, not geometry. |
+| Label provenance (2026-11-20) | The 'human labels' are strokes painted for model training, probably over model predictions (PHerc. 1447), or transferred team labels of undocumented method (PHerc0841). Relative results stand; absolute AUCs are agreement with those, not with physical ink. |
 
 ---|---|
 | Score as a training loss | No, in three setups (pixel attack, joint unrolling, model adaptation). |
@@ -2346,4 +2353,12 @@ its checks, w1451_11 (21.9 cm2, 6.5 cm tall): level 2 of the fine scan, +-384 um
 at most 2% of frames reach 0.15). No published ink model lists PHerc. 1451 as compatible, and the catalogue has no transform to its
 8.64 um scan. Reading: on this surface argus responds to the papyrus layer, not to writing; there is no ink signal to refine the
 geometry with. Since (a) rules out the reduced-resolution input as the cause (same scanner settings as PHerc0841's fine scan), the
-limit on PHerc. 1451 is ink detection on that scroll, not surface geometry. Two more surfaces (t3h_00, t3yb_12) are being scanned.
+limit on PHerc. 1451 is ink detection on that scroll, not surface geometry. Two more surfaces from other parts of the scroll (t3h_00 19.0 cm2, t3yb_12 18.4 cm2; +-120 um, 9 depths) give the same answer:
+
+| Surface | frames of 1 cm | depths scanned (um) | ink share over all depths and both orders | mean letter score over all depths and orders | most frames >= 0.15 at any depth | best single frame |
+|---|---|---|---|---|---|---|
+| w1451_11 | 44 | -312 to +293 | 0.26-0.53 | -0.055 to -0.004 | 2% | +0.176 |
+| t3h_00 | 37 | -120 to +110 | 0.10-0.19 | -0.038 to +0.007 | 3% | +0.160 |
+| t3yb_12 | 43 | -120 to +110 | 0.07-0.16 | -0.046 to +0.015 | 2% | +0.163 |
+
+For comparison, the published PHerc. 1447 surface scores +0.066 at its true depth with 18% of frames >= 0.15, against a null of -0.019 +- 0.013 (section 36). The best single frames here (+0.14 to +0.18) are within what null frames reach (null maximum +0.21 in section 36).
