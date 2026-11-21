@@ -2166,3 +2166,48 @@ against them). Used here for **evaluation only**. They are drawn on that dataset
   checkpoint at AP 0.469; argus with its normal settings +0.004 at AP 0.700). So the score rates maps where letters are clearly
   rendered and is uninformative where ink is faint, which is where a label-free rater would be needed; and, as expected, it cannot rate
   maps that were trained against it.
+
+## 36. Depth scan: is argus + the letter score a label-free test of surface geometry? (2026-11-20)
+
+Question (user): can argus and the letter model drive unrolling without manual labels? Sections 7 and 34-35 only tested small moves of an
+already-correct surface or map. This tests gross geometry: the wrong depth, between sheets, the wrong side.
+
+Setup. PHerc. 1447, window = rows 0:4061, cols 0:4096 of the 9.6 um map grid of w058 (all of w058's human labels, 2.88 cm2 labelled).
+The raw scan (8.64 um, public bucket, 2932 chunks = 6.1 GB, 61 s to the Spark, kept in data/pherc1447_vol, not in git) is sampled at
+p + k * 9.6 um * n for k = -84..+53, p = the published w058 surface (tifxyz_flattened), n = its normal (`code/depthscan/ds_slab.py`).
+argus-v3 (256 px tiles, stride 128, no augmentation, 82 tiles/s) runs on 16-plane windows centred every 3 planes from -725 um to
++427 um, in both depth orders ('up' = planes in +n order, 'down' = reversed) (`ds_argus.py`). Analysis `ds_analyze.py` ->
+`outputs/depthscan/scan.md / .json / .png`. Neighbour geometry (`ds_geom.py`): the published w060 surface lies 214 um (median) from
+w058 along -n, w062 416 um.
+
+Checks. The slab reproduces the label author's own render: each of its 16 planes matches slab plane k = -8..+7 with correlation
+0.94-0.96, in the order 'up'.
+
+Results (labels are evaluation only).
+
+| Depth of the window centre | order | ink share of the window | AUC vs w058 labels | letter score, mean of 55 frames of 1 cm (fold A / B) | frames >= 0.15 |
+|---|---|---|---|---|---|
+| -5 um (the published surface) | up | 0.180 | 0.857 | +0.066 / +0.068 | 18% |
+| -34 / +24 / +53 um | up | 0.148 / 0.180 / 0.145 | 0.820 / 0.858 / 0.835 | +0.058 / +0.049 / +0.048 | 9% / 9% / 7% |
+| -62 / +82 um | up | 0.100 / 0.091 | 0.705 / 0.667 | +0.018 / +0.015 | 2% / 0% |
+| beyond +-115 um (27 depths) | up | 0.027-0.092 | 0.45-0.58 | -0.050 to +0.008 | 0-9% (9% once, at -494 um, near w062) |
+| -5 um | down | 0.350 | 0.484 | -0.003 / -0.021 | 0% |
+| all 41 depths | down | 0.021-0.367 | 0.44-0.55 | -0.043 to -0.000 | 0-2% |
+
+- Tuning: AUC is at or above half its height from -62 to +53 um and at chance beyond +-115 um; the published surface is at the
+  optimum (no offset improves it). Sheets 214 um apart are therefore resolved, and a proposed surface must be within about +-60 um.
+- The letter score separates what argus's own output cannot. In the wrong depth order argus paints MORE ink at the surface (35-37% of
+  the window, against 18% in the right order) with no relation to the labels (AUC 0.48-0.52); ink share would pick the wrong side.
+  The letter score is positive only in the right order within about 60 um of the surface: +0.066 against a null of -0.019 +- 0.013
+  (74 conditions: all 'down' depths and 'up' beyond 115 um; maximum +0.008), i.e. 6.7 null SDs with either fold. Per frame, 18% of
+  frames reach 0.15 at the surface against 0.5% of 4070 null frames (null 99th percentile 0.132).
+- The neighbouring wrap read through the scan: where the w058 normals meet the published w060 surface (95% of pixels, 13-44 planes
+  away), the scan value has AUC 0.746 / AP 0.566 against w060's human labels and correlation 0.73 with w060's own argus map, which
+  scores 0.775 / 0.621 on the same points. Controls: 12 planes above or below that depth 0.52; order 'down' 0.48.
+- Limit: the letter score does not flag w060 (no peak in the mean score near -230 um). Its letters are faint on its own surface too
+  (section 35), and constant offsets from w058 cut across it. The check finds sheets with clear letters, not faint ones.
+
+Reading. First positive result for the letter prior: as a pass/fail test of proposed geometry (right sheet depth, right side) it
+carries information that ink confidence lacks, with no labels. It is a test to apply to proposals, not a quantity to maximise
+(sections 7, 34). Next: proposals without the published surface. The catalogue has surface predictions and normal grids from
+pretrained models for 21 of the 22 scanned samples that have no segment.
