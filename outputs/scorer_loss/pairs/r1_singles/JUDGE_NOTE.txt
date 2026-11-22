@@ -1,2 +1,0 @@
-Each image is a single 640x640 grayscale map covering about 1 cm x 1 cm of papyrus surface, produced by an ink-detection algorithm
-(white = predicted ink). One letter is about 3.4 mm tall, i.e. roughly 200 px in the image. Rate legibility on the 0-3 rubric.

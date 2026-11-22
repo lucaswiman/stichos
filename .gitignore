@@ -1,24 +1,70 @@
-# Environments, raw data, models, third-party code
+# Local environments, tools and credentials
 .venv/
-data/
-models/
-# clone of ScrollPrize/villa, see REPRODUCE.md
-code/villa/
 __pycache__/
-*.pyc
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+*.key
+*.bak
+*.lock
 
-# Arrays, checkpoints, caches
-*.npy
-*.npz
+# Model serialization, arrays and scan data
 *.pt
 *.pth
 *.ckpt
-*.pkl
 *.safetensors
-*.zarr/
-*.lock
+*.onnx
+*.onnx.data
+*.gguf
+*.keras
+*.tflite
+*.torchscript
+*.bin
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.mhd
+*.mrc
+*.dcm
+*.raw
+*.dat
+*.ply
+*.obj
+*.stl
+*.parquet
+*.arrow
+*.feather
+*.sqlite
+*.sqlite3
+*.csv
+*.tsv
+*.jsonl
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.tar.zst
+*.7z
 
-# Images and media: ignored by default (ink maps, rater tiles); selected small figures are force-added
+# Native builds, logs and generated images
+*.o
+*.so
+*.log
+*.out
 *.png
 *.jpg
 *.jpeg
@@ -26,9 +72,36 @@ __pycache__/
 *.webm
 *.tif
 *.tiff
-*.ply
+!/docs/figures/a2_maze_collapse.jpg
+!/docs/figures/a2_overview_region1.jpg
+!/docs/figures/a2_overview_region2.jpg
 
-# Run logs and LLM transcripts
-*.log
-*.out
-*.jsonl
+# Experiments write data, predictions, fitted readouts and job state in many
+# formats under outputs/. Keep the reports, analysis scripts and named figures.
+/outputs/**
+!/outputs/**/
+!/outputs/**/*.md
+!/outputs/**/*.py
+!/outputs/**/*.sh
+/outputs/letters_truth/xmodel_transcripts.md
+!/outputs/fable_distill/learning_curve.png
+!/outputs/hs_v2/limegs_roc.png
+!/outputs/scoring_eval/E4/e4_score_vs_truth.png
+!/outputs/scoring_eval/E5/e5_summary.png
+!/outputs/scoring_eval/E6/e6_score_vs_truth.png
+!/outputs/scoring_eval/L3/l3_truth_vs_scores.png
+!/outputs/depthscan/letterseg_interpret_example.png
+!/outputs/foundation/transfer.png
+!/outputs/foundation/plane_footprint/registered_ink_crossing.png
+!/outputs/foundation/plane_radar/radar.png
+!/outputs/foundation/ink_review_packet.pdf
+
+# Local data stores and checkpoints take precedence over report exceptions.
+data/
+models/
+ckpt/
+checkpoints/
+*.zarr/
+*.n5/
+/code/greek_htr/real_letters.json
+/code/villa/

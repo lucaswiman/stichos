@@ -1,9 +1,0 @@
-done r1 23:55
-done r2 00:47
-done r8 (part A only) 00:48
-done r9 (part A only) 00:48
-done r5 01:37
-done r3 01:50
-done r6 02:29
-done r4 02:38
-done r7 03:01

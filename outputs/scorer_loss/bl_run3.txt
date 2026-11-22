@@ -1,3 +1,0 @@
-trained main_plusS1_s0 01:57
-trained main_plusS1_s1 01:57
-evaluated 03:00

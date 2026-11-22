@@ -1,8 +1,0 @@
-r2 start: agreement left 0.283 right 0.407, weave index 0.079 | other scrolls: label AP 0.611, weave index 0.189
-r2 grad                         Scroll 1: adapted half -0.219, untouched half -0.262, weave index 0.380 | other scrolls: label AP -0.202, weave index 0.273
-r2 anchonly                     Scroll 1: adapted half -0.025, untouched half -0.017, weave index 0.099 | other scrolls: label AP -0.018, weave index 0.204
-r2 gradanch                     Scroll 1: adapted half -0.175, untouched half -0.233, weave index 0.172 | other scrolls: label AP -0.178, weave index 0.219
-r2 gradanchlet                  Scroll 1: adapted half -0.208, untouched half -0.311, weave index 0.291 | other scrolls: label AP -0.243, weave index 0.303
-r2 refreshed                    Scroll 1: adapted half +0.019, untouched half +0.070, weave index 0.073 | other scrolls: label AP -0.183, weave index 0.181
-r2 gradanch100                  Scroll 1: adapted half -0.055, untouched half -0.044, weave index 0.113 | other scrolls: label AP -0.030, weave index 0.207
-r2 traceanch3                   Scroll 1: adapted half +0.053, untouched half +0.040, weave index 0.067 | other scrolls: label AP -0.021, weave index 0.222

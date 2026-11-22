@@ -1,3 +1,0 @@
-| scorer | Scroll 1 all maps: map / frame | E4 sweep: map, knobs | E5: frames preferring unscaled (labels 43/48) | other scrolls sweep (E6): map / frame, knobs | checkpoint ladder (L3): map / frame | half-scale preferred, of 48 (labels 17) |
-|---|---|---|---|---|---|---|
-| H192fz | 0.941 / 0.834 | 0.916, 4/5 | 26 | 0.737 / 0.586, 2/5 | 0.318 / 0.325 | 46 |

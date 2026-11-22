@@ -1,3 +1,0 @@
-Each image shows two 640x640 grayscale maps side by side (divider in the middle), each covering about 1 cm x 1 cm of papyrus surface,
-produced by ink-detection algorithms (white = predicted ink). One letter is about 3.4 mm tall, i.e. roughly 200 px in one panel.
-Both panels show the same region (or comparable regions). Decide which side is more legible as handwriting/letters.

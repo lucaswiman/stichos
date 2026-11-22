@@ -1,2 +1,0 @@
-idea3_rand_s0 step 0 loss 0.723 val MAE 0.660 corr -0.289 3s
-idea3_rand_s0 step 500 loss 0.150 val MAE 0.695 corr -0.236 147s

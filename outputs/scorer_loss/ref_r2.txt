@@ -1,5 +1,0 @@
-r2 start agreement 0.345 (valid tiles 36)
-r2 ref_pplp_realpairs change +0.232 per run +0.232
-r2 ref_pplf_realpairs change +0.161 per run +0.161
-r2 start agreement 0.345 (valid tiles 36)
-r2 ref_pplp_plantedx change +0.017 per run +0.017

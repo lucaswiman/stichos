@@ -1,0 +1,7 @@
+# Material-supervision ablation
+
+Compare binary ink/nonink, a three-way softmax (outside the rendered sheet, bare papyrus, inked papyrus), and a factored reader with material and conditional ink outputs. Each starts from the same multi-scroll masked-CT checkpoint and fits the same trainable layers. Use two paired seeds, 38 and 81, with 2,200 updates for every run. All arms receive 12 matched ink/bare pairs plus six boundary-centered windows per update. Ignore uncertain material and ink boundaries. The binary arm treats confidently outside-render and bare sites as nonink. Count actual class exposures to verify matching. No target labels enter fitting or checkpoint selection.
+
+Report ensemble recall on optically marked ink at 10% false positives on *grooved, bare papyrus* on Fragments 4 and 5 using the previous guarded evaluation lattice. Use paired spatial-block intervals against the matched binary control and inspect individual seeds. These specimens have been evaluated previously. An empty pixel here means outside the published surface rendering. The labels provide no voxel reference for physical air pockets between layers.
+
+Assess visible seams by scoring the same interior CT locations with translated tile grids and comparing adjacent-pixel jumps at predeclared tile boundaries versus neighboring interior positions. Compare class formulations and overlapping inference using the exact two example crops selected for the prior report. Any overlap result on these panels is a rendering diagnostic.

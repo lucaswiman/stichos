@@ -1,2 +1,0 @@
-pl_s0_i5wcons_avg 0 {'ADAPT': {'AP': 0.726, 'corr_canon': 0.416, 'ink': 0.201, 'L': -4.538, 'V': -3.843}, 'HOLD': {'AP': 0.652, 'corr_canon': 0.369, 'ink': 0.258, 'L': -4.323, 'V': -3.856}}
-pl_s0_i5wcons_avg 100 {'ADAPT': {'AP': 0.738, 'corr_canon': 0.437, 'ink': 0.227, 'L': -4.472, 'V': -4.084}, 'HOLD': {'AP': 0.69, 'corr_canon': 0.402, 'ink': 0.27, 'L': -4.281, 'V': -3.833}}

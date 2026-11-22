@@ -1,3 +1,0 @@
-FAILED main_plusS1_s0 00:28
-trained main_S1only 01:02
-trained main_plusS1_s1 01:29

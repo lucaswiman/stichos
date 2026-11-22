@@ -1,0 +1,12 @@
+# Does step size explain the oscillations in validation loss?
+
+Train the same 307,409-parameter crackle detector with peak AdamW learning rates 0.0001, 0.00003 and 0.00001. Recreate the original extended-training starting point for each seed, including the data order, optimizer reset, clipping, augmentations, batch size and 12,000-update cosine schedule ending at one tenth of the peak rate. Seed 0 runs on the DGX, seed 1 on the RTX. Run every trajectory to 12,000 updates to compare rates at matched budgets.
+
+Every 100 updates, measure composite loss and average precision (AP) on the same two full validation images, composite loss on 144 fixed training crops, and mean and standard deviation of the last 100 minibatch losses. Measure chunkiness using the root mean square of consecutive differences in validation loss within a seed. Summarize over seeds at a 100-update cadence and at the original 400-update cadence. Compare the mean validation AP and mean loss over the last 1,600 updates at fixed budget as well as the selected-checkpoint results.
+
+Checkpoint selection retains the prior rule on the 400-update grid, including step zero, with a minimum of 4,000 steps and patience of 3,200 steps. Updates after a simulated patience stop are diagnostic only. Choose the rate with the highest two-seed mean selected validation AP before scoring scroll sites. Do not tune on Paris 4.
+
+Repeat the ranking comparison on the existing three non-training-ID segments of Paris 4. Also construct a new cohort of up to 20 additional 512 × 512 tiles per segment, excluding prior tiles and their immediately neighboring grid cells. Use the same deterministic region ordering, reference eligibility, grooved-bare controls and image-overlap screen as the previous study. The primary transfer endpoint is the ink-versus-groove win rate on these additional tiles. Average tiles within segment and segments equally. Paired intervals resample segments and tiles. Report the earlier 861-pair cohort separately. A new tile tests additional regions of the same scan.
+
+
+The geometric buffer yielded 20, zero, and two eligible tiles across the three segments. Before scoring any rate on the scroll, add a sensitivity analysis on previously untested tiles directly adjacent to an earlier tile, with no shared pixels and the same cap of 20 per segment. Keep its results separate. As an additional domain check, compare selected checkpoints on the seven reserved community images using the prior cropped-image AP metric.

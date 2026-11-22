@@ -1,0 +1,9 @@
+# Interventions on the frozen outpainting transformer
+
+Run the original frozen encoder and its original donor-trained ink readout for seeds 0, 1 and 2. Include each seed's random encoder with its separately trained readout. All indices are zero-based.
+
+1. Estimate the average 32-channel weighted value of every attention head at each depth and in-plane token location across 96 adaptation crops sampled uniformly with RNG seed 901. Replace a head's input to the attention output projection with that donor mean, preserving the positional pattern.
+2. On the 121 held-out donor crops, rank all 36 heads by the loss of average precision (AP) after replacement, weighted equally across the two donor objects. Keep the best three per encoder. Independently use the three donor-selected linear-probe heads from the representation experiment.
+3. For each list test the first head and first three together on PHerc0841 and PHerc1447. Compare triples against six random triples with the same number of heads in each selected layer, excluding the selected heads. Use the same triples for both interventions. Lock rankings and control IDs before scoring targets.
+4. Repeat the triple intervention by moving the head output two token columns (16 pixels) within each crop and depth plane. Score only the central 64 × 64 pixels. Record AP loss, the change in the mean ink-minus-background logit difference, and mean absolute logit change. Positive AP loss indicates that removing the head's local information harmed ranking.
+5. Estimate paired AP differences with 500 bootstrap resamples of 1,024-pixel spatial blocks, sharing each resample across seeds and conditions. For a candidate-specific effect, its AP loss should exceed the layer-matched controls on both target scrolls. Interpret mechanistic evidence in light of the unmodified reader's performance and the random-encoder comparison.

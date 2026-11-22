@@ -1,7 +1,0 @@
-r4 start: agreement left 0.364 right 0.238, weave index 0.133 | other scrolls: label AP 0.611, weave index 0.189
-r4 traced_s0                    Scroll 1: adapted half +0.007, untouched half +0.016, weave index 0.137 | other scrolls: label AP -0.111, weave index 0.241
-r4 traced_s1                    Scroll 1: adapted half +0.093, untouched half +0.119, weave index 0.044 | other scrolls: label AP -0.093, weave index 0.193
-r4 traced_s2                    Scroll 1: adapted half -0.072, untouched half -0.001, weave index 0.127 | other scrolls: label AP -0.058, weave index 0.201
-r4 refreshed                    Scroll 1: adapted half +0.052, untouched half +0.079, weave index 0.175 | other scrolls: label AP -0.173, weave index 0.306
-r4 letters3                     Scroll 1: adapted half +0.253, untouched half +0.276, weave index 0.123 | other scrolls: label AP -0.176, weave index 0.236
-r4 pseudo                       Scroll 1: adapted half -0.107, untouched half -0.043, weave index 0.138 | other scrolls: label AP -0.038, weave index 0.171

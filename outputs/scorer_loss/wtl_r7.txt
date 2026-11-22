@@ -1,8 +1,0 @@
-r7 start agreement 0.303 (valid tiles 17)
-r7 wtl_score_trace_10 change +0.366 per run +0.366
-r7 wtl_score_confirm_10 change +0.241 per run +0.241
-r7 wtl_rand_trace_10 change +0.366 per run +0.366
-r7 wtl_rand_confirm_10 change +0.302 per run +0.302
-r7 wtl_score_trace_3 change +0.320 per run +0.320
-r7 wtl_score_confirm_3 change +0.198 per run +0.198
-r7 wtl_all_confirm change +0.240 per run +0.240

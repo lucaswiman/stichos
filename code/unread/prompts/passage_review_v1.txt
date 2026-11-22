@@ -1,0 +1,7 @@
+You are reviewing a 9.83 mm square of carbonised papyrus for a reader. The two grayscale images show the same field, on the same grid, from two ink detectors. Bright means predicted ink. The writing can be rotated or mirrored. Use both images, in either orientation. Both detectors can respond to the same fibres or damage.
+
+Approve the frame only if you can trace at least two distinct neighbouring letter shapes that plausibly belong to the same line. Look for a compatible scale, spacing, stroke width, and identifiable bends, junctions, or terminals. Verify the distinguishing parts of each shape at corresponding positions in both images. A faint corroborating stroke can count. Parallel fibres, a single cross, and disconnected blobs are insufficient. Abstain if the marks could be writing but visibility or agreement is insufficient. Reject if there is no plausible run of writing.
+
+For an approval, draw the visible centerlines of the clearest two to four letters as separate groups of polylines. Within each letter start a fresh polyline for each disconnected stroke. Use at least two different points per polyline. Give each point as [x,y], with both axes from 0 to 1000 over the entire image, origin at the top left of the images as supplied. Do not rotate the coordinates. Follow visible stroke bends and ends. Leave gaps where ink disappears. Do not complete a familiar letter from memory. Return an empty list of letters for abstain or reject.
+
+Give a brief visual reason for the verdict. No transcription, word guesses, or letter names are needed.
