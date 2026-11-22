@@ -3,18 +3,22 @@
 One short entry per experiment, oldest first. Each entry says what was asked, what happened, and where the details are.
 Raw data, models, arrays and most images are not in the repo (see `.gitignore`); paths below point to where they live on disk.
 
-**Goal.** An automatic legibility score for ink maps of Herculaneum scrolls, used to rate and eventually optimise ink-detection
+**Current review, November 21, 2026.** Sections 55–62 cover native CT pretraining, physical sampling, rotating the slab and reconstructing ink on a mapped sheet. Sections 42–54 cover the cube, tokenization, depth and supervised crackle experiments that preceded them. [Reviewer handoff](REVIEW_BRIEF.md) · [Start of the current series](#ct-objectives) · [Map and direction tests](#ct-maps)
+
+**Original OCR goal (sections 1–41).** An automatic legibility score for ink maps of Herculaneum scrolls, used to rate and eventually optimise ink-detection
 models, including on unread scrolls. The score must not depend on text orientation or mirroring. The handwriting (Greek letter)
 model is meant to be its core: a strong prior that what we expect to find is Greek letters.
 
-**Terms.**
+**Terms used in the OCR experiments.**
 - Ink map: 2-D probability image an ink model produces for a flattened papyrus surface.
 - Frame: a ~1 cm window of a map, resampled so a letter is about 64 px tall.
 - Label AP: average precision of a map against hand-painted ink labels (the truth axis where labels exist).
 - Concordance: share of map pairs that a score and label AP rank the same way (pairs whose AP differs by at least 0.01).
 - Regret: label AP lost by taking the setting a score picks instead of the best one.
 
-## Status (2026-11-20, evening; a brief for outside review is in `REVIEW_BRIEF.md`)
+## OCR and legibility status on November 20, 2026
+
+Section 41 follows up on the November 20 brief. Independent-acquisition stroke confirmation failed the training gate, and archived degraded maps still passed the strengthened shuffle test. A frozen three-detector search on PHerc. 1451 covered 58.0 cm² at 9.6 µm. A native Hecate pilot covered 2.90 cm². Both searches fell within the matched rearrangement results. [Archived OCR brief](REVIEW_BRIEF_OCR_2026-11-20.md) · [Full follow-up report](outputs/depthscan/ocr_followup.md)
 
 Judged against human labels on two scrolls no model here trained on (PHerc. 1447 w058 / w060, PHerc0841 w00; section 35).
 
@@ -2362,3 +2366,160 @@ limit on PHerc. 1451 is ink detection on that scroll, not surface geometry. Two 
 | t3yb_12 | 43 | -120 to +110 | 0.07-0.16 | -0.046 to +0.015 | 2% | +0.163 |
 
 For comparison, the published PHerc. 1447 surface scores +0.066 at its true depth with 18% of frames >= 0.15, against a null of -0.019 +- 0.013 (section 36). The best single frames here (+0.14 to +0.18) are within what null frames reach (null maximum +0.21 in section 36).
+
+## 41. Can independent CT evidence prevent OCR reward hacking? (2026-11-20)
+
+Frozen LetterSeg proposed faint stroke additions using one acquisition of PHerc0841. A separately acquired native scan, read by tequila, provided the primary verifier. On six informative spatial holdout frames, 154 proposed additions averaged 0.429 versus 0.437 for matched raw Argus selections. The difference was −0.008 (95% frame interval −0.064 to +0.045). A secondary comparison against nearby unproposed sites was positive with an interval spanning zero. The Paris 4 projected 3D ink reference gave higher support to aligned than displaced known strokes and favored raw selections over OCR additions. No student training was triggered.
+
+The mirror-averaged arrangement test, calibrated over 31 complete rearranged searches, selected a plausible depth and side on the PHerc. 1447 w058 positive control. It also passed two archived OCR-adapted maps whose certainty-mask AP fell from 0.670 to 0.469 and 0.440. A positive arrangement result alone cannot establish faithful recovery after optimization.
+
+On PHerc. 1451 the best surface mean across Argus, tequila, ink9um, three depths, two orders and two frame sizes ranked 17th of 32 layouts (+0.044). Native 2.4 µm Hecate tested one geometry-selected crop per surface at three depths in both orders. Its best score ranked ninth of 32 (+0.123). These runs yielded no corroborated writing on the tested areas. The nominal-surface Hecate control on PHerc0841 reached AUC 0.922 forward and 0.660 reversed, showing that reversal is an imperfect negative control for this detector. [Protocols, results, and images](outputs/depthscan/ocr_followup.md)
+
+### Automated passage and letter review
+
+Blinded Terra review of three fixed top-ten rankings yielded 28 abstentions and two rejections. On two clear Paris 4 controls it drew five letters. Fresh calls approved all five drawings and rejected all five displaced copies. The mean registered volumetric ink prediction under the drawings was 0.723 against 0.074 after displacement. [Results, overlays, editable prompts, and reproduction commands](outputs/depthscan/terra_review/results.md)
+
+### Can LetterSeg’s activations identify corrupted inputs?
+
+On w062, a probe of the last shared decoder layer preferred raw Argus to the reversed step-150 adaptation in 18 of 19 matched frames. Input roughness alone preferred raw Argus in all 19. Swapping eight channels changed centre confidence, but the probe performed worse than the existing score on ordinary input reversal on both test surfaces. The labelled sample provided too few unsupported peaks to validate individual false-letter detection. [Report and reproducible experiment](outputs/depthscan/letterseg_interpret.md) · [Example activation maps](outputs/depthscan/letterseg_interpret_example.png)
+
+## 42. Roughness under optimization and pretraining for ink recognition (2026-11-20)
+
+The calibrated roughness cutoff caught all eight OCR-positive frames from the archived reversed, high-learning-rate checkpoint. It also rejected 12 of 17 OCR-positive lower-learning-rate frames with ink-label AP of at least 0.60. A smooth, bounded update to the detector maps made 11 of 11 reversed frames pass the combined OCR and roughness thresholds, up from 3 of 11. [Gradient experiment](outputs/depthscan/roughness_gradient.md)
+
+Predicting a 16³ hole in a 48³ CT cube improved on analytic interpolation across held-out chunks from 32 training scroll records. With few donor labels, its mean ink AP on PHerc0841 and PHerc1447 fell by 0.013 versus scratch. Rectangular outpainting fell by 0.007. No training objective met the scale-up criterion. Surface pretraining also showed no clear gain on an independent optically traced fragment. A fine-resolution DINOvol prototype remains worth replicating, with its advantage over shifted controls still uncertain on a separately annotated mesh. [Experiments, data, and decisions](outputs/foundation/experiment_summary.md) · [Transfer plot](outputs/foundation/transfer.png)
+
+Two controls tested whether an apparent signal survived a change of acquisition or location. On 15 held-out pairs of Paris 4 cubes, a student trained across acquisitions recovered local teacher features with cosine similarity 0.392, versus 0.071 with mismatched training pairs and 0.391 with synthetic downsampling. Its ink AP showed no consistent advantage on PHerc0841 or PHerc1447. On a separate PHerc0841 mesh, a fixed native-resolution DINOvol prototype at −57.6 µm reached 0.350 AP against 0.260 averaged over lateral shifts. Only two of six blocks contained both classes, and the paired interval for the gain was −0.093 to +0.376. A matched-field comparison of released PS6 and PS8 checkpoints on the buffered subset gave AP 0.256 and 0.257 at that offset. [Paired scans and wrong-pair control](outputs/foundation/paired_results.md) · [Buffered prototype confirmation](outputs/foundation/dino_confirm0841.md) · [Matched tokenizer comparison](outputs/foundation/dinovol_patch_results.md)
+
+## 43. Transformer tokenization for surface outpainting and missing-volume prediction (2026-11-21)
+
+A six-block 3D vision transformer with 8³ tokens pretrained by rectangular outpainting improved low-label ink AP by 0.046 on PHerc0841 and 0.022 on PHerc1447. Both targets improved in all three seeds. On the independent optical fragment, its aligned AP was 0.262 versus 0.190 after a 1.24 mm shift. On the rolled targets, shifts of 16 pixels within each crop barely changed AP. Across the tested settings, outpainting provided evidence for ranking regions and limited evidence about individual strokes. [Transformer results, trained weights and inference command](outputs/foundation/transformer_summary.md) · [Tokenizer research](outputs/foundation/transformer_tokenization.md)
+
+On the same two scrolls, alternating cube completion and sheet outpainting gave a mean low-label AP change versus scratch of +0.014 with plain 8³ tokens and −0.025 with a nested tokenizer. Increasing registered-stack pretraining from 1,600 to 6,400 updates reduced aligned AP on the exposed optical fragment from 0.262 to 0.204. A separate continuation matched the number of supervised crop presentations per donor crop across label budgets. At 3,856 full-label updates, outpainting exceeded scratch by 0.014 AP on PHerc0841 and 0.018 on PHerc1447. Both paired spatial intervals included zero. [Tokenizer and optical controls](outputs/foundation/transformer_summary.md) · [Longer and mixed-source training](outputs/foundation/transformer_scale.md) · [Full-label continuation](outputs/foundation/transformer_full_schedule.md)
+
+<a id="target-ct-inclusion"></a>
+
+## 44. Does seeing an unlabelled scroll improve ink predictions on that scroll? (2026-11-21)
+
+Pretraining included PHerc0841 and PHerc1447 along with six other scrolls. All ink supervision and probability calibration came from PHerc0814 and PHerc0009B. On spatially separate target regions, replacing matched reference CT with the target's own CT changed AP by +0.0004 and +0.0007 with a frozen encoder, and −0.0038 and +0.0008 with the last block adapted. Every primary 95% spatial interval included zero. The calibrated predictions clustered around the donor ink frequency of 37%, versus 24% and 27% among the two targets' marked pixels. [Results, probability maps, checkpoints, and inference command](outputs/foundation/seen_scroll_results.md)
+
+The loss of discrimination was already visible within the two donor scrolls. On central 64 × 64 cores of the 496 adaptation crops, raw-logit AP averaged 0.402 for head-only and 0.412 for last-block adaptation, with 0.335 ink prevalence. On the 121 held-out donor calibration crops, AP fell to 0.369 and 0.373, with 0.371 prevalence. Pooled AUROC on those crops was 0.510 and 0.516. Frozen published Argus-v3 on the identical CT and marks reached 0.751 AP and 0.806 AUROC, falling to 0.383 AP and 0.533 AUROC when the depth planes were reversed. Argus used its checkpoint-specific preprocessing and its training exposure differs. These donor calibration regions were held out from fitting the ink head and were used to fit its probability calibration. [Donor splits](outputs/foundation/seen_scroll_data/data.json)
+
+## 45. Attention heads and ink transfer on native scroll CT (2026-11-21)
+
+The donor-only screen of 384 heads in released DINOvol PS8 selected block 23, head 9 (one-based). Its ink-probe AP on Paris 4 was 0.228 at the registered surface and 0.259 on laterally shifted CT. The direction reversed between windings. Removing this head from the three-donor native ink reader reduced AP by 0.0004, with a paired 95% interval of −0.0006 to +0.0016. The intact reader reached 0.383 on w00 and 0.188 on w01. The smaller outpainting transformer’s donor-selected heads also retained nearly the same AP after 16-pixel spatial shifts. [Combined findings and example maps](outputs/foundation/ink_heads_summary.md) · [All same-block knockouts](outputs/foundation/dino_ink_heads/transfer_report.md) · [Native-resolution transfer](outputs/foundation/paris_transfer/results.md)
+
+## 46. Looped and independent transformer blocks for ink transfer (2026-11-21)
+
+Repeating the middle eight blocks of frozen 24-block DINOvol raised pooled Paris 4 AP from 0.2708 to 0.2711 at 32 block applications and 0.2743 at 40 with donor-refitted readers. Gains changed sign between windings. Across three seeds, both looping the compact six-block encoder and training twelve independent blocks from initialization lowered mean AP on PHerc0841 and PHerc1447 at the same update budget. Doubling the six-block training schedule reduced outpainting validation loss from 0.374 to 0.329 while leaving ink AP nearly unchanged. [Depth experiments, spatial controls and reproduction](outputs/foundation/block_depth/results.md)
+
+<a id="window-averaging"></a>
+
+## 47. Overnight donor-trained ink and stroke-boundary experiments (2026-11-21)
+
+The DGX completed 29 native DINOvol runs in 8 h 24 min and the RTX completed 113 compact-model runs in 8 h 16 min. On Paris 4 the one-block DINOvol ranking loss raised adjacent ink/background pair wins from 57.1% to 63.7%. Displaced CT still scored 62.2%, and the target supplied only seven mixed-label windows. The two-block ordinary-loss model reached 0.326 pooled AP, increasing to 0.363 after averaging away all within-window detail. On PHerc0841 and PHerc1447 the compact boundary objectives gave no consistent localization gains. [Morning findings](outputs/foundation/overnight_20261121/morning.md) · [All jobs and seeds](outputs/foundation/overnight_20261121/review.md) · [Queue status](outputs/foundation/overnight_20261121/status.md) · [Experiment plan](outputs/foundation/overnight_20261121/plan.md)
+
+## 48. Texture inside uniformly marked ink and bare papyrus (2026-11-21)
+
+A three-donor classifier of local surface-following CT texture reached 0.540 AUROC on Paris 4 at a roughly 19 µm footprint. A five-plane brightness profile reached 0.542, and a texture reader trained and tested with shuffled in-plane positions reached 0.548. Only six windows contained both kinds of marked interior. [Results, controls and CT examples](outputs/foundation/ink_texture/report.md)
+
+At a 0.25 mm field size, a texture reader trained on Fragment 1 ranked marked ink above nearby grooved bare papyrus in 28 of 38 overlapping comparisons on Handmer’s Y/K example in Fragment 3. The win rate was 85.7% when its five spatial blocks received equal weight, and 49.2% across the wider fragment under the same weighting rule. On Paris 4, widening the field from 0.25 mm to 1 mm raised region-weighted wins from 31.3% to 66.9%. The 1 mm reader used the annotated interior to select texture measurements. [Field size, groove controls and registered Y/K image](outputs/foundation/crackle/report.md)
+
+On full 1 mm CT crops, the transformer ranked marked ink above grooved bare papyrus on 55.2% of 409 Paris 4 pairs with equal region weights. Removing Paris from pretraining gave 56.3%, and random encoder initialization gave 53.0%. Shuffling lateral positions during inference gave 51.8%, a paired difference of +3.4 percentage points for intact inputs (95% interval −5.2 to +12.1). On 150 grooved pairs in Fragment 3 the 1 mm model scored 34.7%. [Full-crop transformer, target-inclusion control and comparison with the interior-based reader](outputs/foundation/crackle_transformer/report.md)
+
+## 49. Optical ink transfer and unopened-scroll crackle (2026-11-21)
+
+At 10% false positives on grooved bare papyrus, the mostly frozen 3D transformer recovered 51.9% and 58.0% of photographed ink on two fresh held-out fragments. The 2D crackle detector recovered 10.6% and 2.6%. A from-scratch 3D control reached 51.4% and 62.3%. On the unopened Paris 4 scroll, the 2D detector ranked marked ink above grooved controls in 70.3% of comparisons across eight regions, versus 45.4% for the optical 3D model. [Results and full-resolution maps](outputs/foundation/ink_generalization/report.md) · [Original single-plane crackle result](outputs/foundation/original_crackle/report.md)
+
+## 50. Explicit material supervision for local ink detection (2026-11-21)
+
+With matched training batches, binary, three-class and two-head readers recovered 53.6%, 53.6% and 52.7% of photographed ink on Fragment 4 at 10% grooved-papyrus false positives. On Fragment 5 the rates were 49.4%, 53.1% and 58.5%. Overlapping inference reduced the tile seam discontinuity in both displayed regions. [Report and side-by-side images](outputs/foundation/ink_multiclass/report.md)
+
+## 51. Inter-sheet gaps and surface-conditioned ink in raw Paris 4 CT (2026-11-21)
+
+On 20 held-out annotated cubes, a two-block 3D transformer detected bracketed inter-sheet gaps with 99.83% recall and a 1.43% false-positive rate on labeled sheet voxels. Predicting the writing face was harder, reaching 0.250 AP against 0.179 prevalence after additional geometry supervision on the same scroll. Surface conditioning changed native ink AP from 0.243 to 0.253 with a paired 95% interval on the gain of −0.076 to +0.103. Weighting the established crackle detector by sheet-boundary confidence lowered its region-averaged ink-versus-groove ranking from 70.3% to 61.6% on 409 Paris 4 pairs. [Report, held-out CT examples and inference](outputs/foundation/raw_sheet/report.md)
+
+## 52. Longer training, model size and rotations for crackle and writing-face detectors (2026-11-21)
+
+On 409 Paris 4 ink-versus-groove pairs the original crackle detector scored 70.3%, longer training 71.2%, a larger transformer 71.3% and continuous rotations 70.3%, with regions equally weighted. Rotations raised crackle validation AP from 0.279 to 0.417. On held-out 3D writing-face cubes, rotations raised AP from 0.2497 to 0.2527 and longer training reached 0.2522. [Loss replays, learning curves, held-out scores and original CT comparisons](outputs/foundation/simple_scale/report.md)
+
+## 53. Further crackle training and prospective testing on additional Paris 4 segments (2026-11-21)
+
+On 861 ink-versus-grooved-papyrus pairs from three additional Paris 4 segments, continuing the original-size crackle model raised the equal-segment win rate from 54.4% to 56.9%. The paired 95% interval on the gain was −1.4 to +8.4 percentage points. The familiar 409-pair benchmark rose from 71.2% to 74.4%. Three other segments matching possible training-series IDs were analyzed separately. [Report, CT examples, learning curves and runnable checkpoints](outputs/foundation/extended_texture/report.md)
+
+## 54. Learning rate and validation-loss oscillations in the crackle detector (2026-11-21)
+
+At 12,000 matched updates, reducing the peak AdamW learning rate from 0.0001 to 0.00003 or 0.00001 reduced the typical 100-update validation-loss jump from 0.088 to 0.046 or 0.030. Mean validation AP over the final 1,600 updates fell from 0.375 to 0.342 or 0.312. On 335 additional spatially buffered Paris 4 pairs, the selected checkpoints scored 65.5%, 66.2% and 65.7% respectively. [Learning curves, matched scroll comparisons and checkpoints](outputs/foundation/crackle_learning_rate/report.md)
+
+<a id="ct-objectives"></a>
+
+## 55. Which raw CT objectives transfer to ink? (2026-11-21)
+
+Three-block transformers trained on patches from 35 native acquisitions to predict adjacent planes, interpolate a hidden plane, match patches across planes, or recover directional texture, sheet relief or rank-normalized curvature. Falling held-chunk loss sometimes gave little ink benefit. The 9,600-update curvature encoder with a frozen, donor-trained readout won 64.8%, 62.9% and 65.0% of histogram-matched ink–groove pairs on PHerc0139, PHerc0009B and PHerc0500P2. Gains over identical randomly initialized encoders were 11–12 percentage points. PHerc0139 had contributed unlabeled CT and informed exploratory objective choice. The two external specimens were specified before scoring, each contributed one segment, and both were outside pretraining and adaptation. Matching on intensity, local contrast, groove response and through-plane contrast made random features competitive. The same curvature approach won 50.1% on 861 historical Paris 4 pairs. [Objectives, sampling, matched controls and original-frame test](outputs/foundation/plane_ssl/report.md)
+
+Joint curvature and relief heads on a shared encoder mostly tracked the stronger single objective on each benchmark. At 19,200 updates their three-specimen mean was 64.9% on histogram-matched pairs and 53.2% on four-measurement pairs, versus 55.2% and 56.0% for the random encoder under the corresponding readout recipes. The comparisons also change which sites qualify. On Handmer’s original single-plane image, repeating the plane for the curvature encoder gave π/σ AUROCs of 0.364/0.453. The earlier detector trained directly on crackle labels reached 0.721/0.690 there. [Paired objectives](outputs/foundation/curvature_relief/report.md) · [Single-plane transfer check](outputs/foundation/plane_ssl/report.md) · [Directly supervised crackle control](outputs/foundation/original_crackle/report.md)
+
+<a id="ct-sampling"></a>
+
+## 56. Unrestricted rotations and through-plane sampling (2026-11-21)
+
+Whole-grid pretraining drew centers across the native scan and rotated three planes together over 3D space. A second arm skipped exactly zero fields. At 19,200 updates the small nonzero model reached 0.240 AP on Paris 4, versus 0.234 for a random encoder and 0.238 for a local voxel mean. Only seven of 71 Paris blocks contained both labels. Separately, fixing physical plane offsets improved relief prediction across acquisition pitches. At 9,600 updates, three versus eleven explicit depth tokens yielded 53.3% versus 52.9% on the three-specimen material-matched test. Hiding the center plane made extra depth useful for reconstruction, with no consistent ink gain. [Whole-volume orientations](outputs/foundation/whole_scan/report.md) · [Depth encodings](outputs/foundation/plane_depth/report.md) · [Hidden-center control](outputs/foundation/plane_depth/hidden_center/report.md)
+
+<a id="ct-reference"></a>
+
+## 57. Ink reference, acquisition and readout labels (2026-11-21)
+
+With the same frozen 19,200-update three-plane encoder, changing the readout supervision from rolled donors to infrared-traced fragments moved AP from 0.613 to 0.720 on exposed fragment 4 and from 0.557 to 0.737 on fragment 5. On the four-measurement matched test across three other specimens, pair wins moved from 54.8% to 55.3%. In a separate optical test, scrambling lateral positions while retaining each through-plane profile and refitting the readout reduced AP from 0.682 to 0.537 and from 0.720 to 0.638. Optical imagery provides an independent ink reference on exposed material. [Crossed label sources and resolution checks](outputs/foundation/plane_label_transfer/report.md) · [Spatial scramble](outputs/foundation/plane_ssl/report.md)
+
+On 39 pairs in seven Paris regions imaged in two registered acquisitions, the earlier fixed-three-plane encoder with a donor-only readout and binned input ranked 57.6% correctly. A locally fitted readout on the pretrained features reached 68.8%, the same fit on random features reached 56.0%, and a locally fitted multiscale SVM on binned CT reached 70.8%. The seven regions were held out in turn for local fitting. Two coarse-scan machine readers agreed on one visible deposit candidate. Both finer-scan readers judged it ambiguous. The published surface marks include model assistance, and the public 3D deposit map is itself a detector output. [Acquisition and visibility audit](outputs/foundation/paris_visible/report.md) · [Matched methods](outputs/foundation/paris_visible/published/compare_results.md) · [Reference provenance](outputs/foundation/paris_visible/reference.md)
+
+At identical Paris 4 locations, local CT descriptors ranked high versus low scores from the public 3D deposit detector on 83.5% of matched pairs at 2.4 µm pitch and 80.4% after binning to 9.6 µm. The gain was 3.1 points [1.2, 5.2] across 35 held-out cubes. On infrared-traced fragments 4 and 5, native-minus-binned AP for local descriptors was −0.006 and −0.021. Only the fragment comparison used an optical ink reference. [Matched-resolution experiments](outputs/foundation/plane_label_transfer/report.md)
+
+<a id="ct-scale"></a>
+
+## 58. Scaling the transformer and checking convergence (2026-11-21)
+
+At 38,400 updates the 0.179M, 1.01M and 4.36M encoders had seen identical examples drawn from 2,800 training chunks, with 560 reserved for validation. Donor-only model selection favored 1.01M. The initial 76,800-update endpoint still had falling validation loss. The two larger models continued at lower learning rates to 100,800 updates. The stopping rule required three consecutive 1,600-update windows without a qualifying 0.5% improvement on either CT target at the final learning rate. Fresh views in all 35 acquisitions improved over 76,800. Mean improvements in the last 4,800 updates were still 0.18–0.26%. This was an operational plateau in CT reconstruction. [Matched scaling and random seeds](outputs/foundation/plane_scale/report.md) · [Convergence curves and fresh validation](outputs/foundation/plane_convergence/report.md)
+
+At the final plateau the donor readouts won 46.1% (medium) and 50.0% (large) of the 861 historical Paris pairs, and 53.1% and 51.9% on three material-matched specimens. Keeping the 76,800-update features fixed and fitting the readout on 24 Paris regions changed 47.1% to 60.7% and 50.5% to 62.7% on 845 spatially buffered Paris pairs. A readout on the exact calculated CT targets also moved from 44.5% with donor labels to 62.9% with Paris labels on the historical test. This leaves the relative contributions of label choice, scan physics and negative sampling unresolved. [Readout swap, optical transfer and exact-target controls](outputs/foundation/plane_convergence/report.md)
+
+Seven untrained 1.01M encoders with fitted donor readouts spanned 56.7–68.7% pair wins on the 39 registered Paris pairs and 46.7–52.7% on the 861 historical pairs. In the optical control, 76,800 pretraining updates raised medium-model AP from 0.558 to 0.731 on fragment 4 and from 0.635 to 0.713 on fragment 5 versus its seed-matched untrained encoder. Appending raw mean and log-standard-deviation to the donor readout raised AUROC for marked ink versus nearly empty controls from 0.40 to 0.49 and left historical ink–groove pair wins at 45.9%. Switching from area-averaged inputs to point sampling changed the sign of the ranking difference between the two registered scans for each model. [Random seeds](outputs/foundation/plane_scale/random_repeats.json) · [Optical and gap controls](outputs/foundation/plane_convergence/controls.json) · [Density readout](outputs/foundation/plane_convergence/density_side_channel.json) · [Sampling comparison](outputs/foundation/plane_convergence/sampling.json)
+
+<a id="ct-rotations"></a>
+
+## 59. Rotating a slab around one physical point (2026-11-21)
+
+The first test used multiple views per angular range and compared fixed tangent, tilted, edge-on and unrestricted ensembles. A follow-up drew 36 independent near-tangent and 36 unrestricted orientations per site with the converged checkpoints. Unrestricted mean logits raised ink–groove pair wins from 63.6% to 70.5% (medium) and 65.9% to 72.7% (large) on 44 pairs in 11 regions. On 96 pairs in 24 other regions, the corresponding changes were 57.3% to 54.2% and 56.2% to 52.1%. The angular benefit depended on the cohort. [Initial ensembles](outputs/foundation/plane_angles/report.md) · [Per-site random draws](outputs/foundation/plane_footprint/report.md)
+
+<a id="ct-footprint"></a>
+
+## 60. Regrading “nearly empty” against the measured footprint (2026-11-21)
+
+The original density test defined “nearly empty” as more than zero and at most 5% of samples above a material threshold in the aligned slab. It described the input near the center. In the 37-cell test, all aligned slabs missed the mapped sheet, but 32 combined oblique footprints intersected marked ink, three crossed only reviewed bare surface, and two crossed incompletely marked surface. Ten of 11 calls removed by the medium model's veto were positives for ink anywhere in the measured views. The scores also failed to identify which individual view crossed ink (AUROC 0.502 medium, 0.486 large). Unmapped windings leave some physical negatives unresolved. [Density audit](outputs/foundation/paris_empty/report.md) · [Triangle intersections, view scores and a raw CT example](outputs/foundation/plane_footprint/report.md)
+
+At the earlier fixed 0.5 donor cutoff, the two small-model seeds each called 2 of 20 density-defined empty, sheet-parallel CT fields ink. They called 32 and 25 of 59 nearly empty fields ink. On that 59-site cohort the later geometry audit found that two aligned slabs already crossed a mapped mark. These counts record the operating point and why a low material fraction alone cannot establish a false ink call. [Threshold audit](outputs/foundation/paris_empty/report.md) · [Aligned footprints](outputs/foundation/plane_footprint/report.md)
+
+<a id="ct-maps"></a>
+
+## 61. Reconstructing a surface ink map from translated slabs (2026-11-21)
+
+Five scanner positions × 13 orientations × 17 translations supplied 1,105 readings per window, in addition to direct views. The two transformers and their donor readouts stayed frozen. A ridge readout fitted to 64 windows in 24 Paris regions combined raw CT, direct scores and medium-model sweep profiles. Across all 59 test regions its equal-region mean **within-window AUROC** was 0.588 [95% region-bootstrap interval 0.539, 0.636], versus 0.556 for raw CT sweeps. The paired gain was +0.032 [−0.022, +0.084]. With the direct views available to both methods, adding the transformer sweep profiles gained +0.028 [−0.026, +0.080]. The three test cohorts contained 25, 45 and 45 windows selected for both classes on this one scroll.
+
+| Within-window AUROC | First 11 regions | Second 24 | Final 24 |
+|---|---:|---:|---:|
+| Geometry alone | 0.503 | 0.512 | 0.440 |
+| Raw CT sweep statistics | 0.603 | 0.542 | 0.548 |
+| CT sweeps plus direct CT and transformer scores | 0.609 | 0.546 | 0.553 |
+| Same inputs plus transformer sweep profiles | 0.675 | 0.556 | 0.580 |
+
+Simple backprojection and a regularized inverse gave approximately chance localization on real model scores. The inverse recovered simulated footprint-integrated ink readings at AUROC 1.000. For the transformer-only learned maps, retaining the correct translation tags added about 0.060 AUROC over an independently shifted range control for each checkpoint. Both paired intervals extend just below zero. [Full acquisition, controls and cohort results](outputs/foundation/plane_radar/report.md) · [Pooled effects](outputs/foundation/plane_radar/pooled_map_auc.json) · [Representative map](outputs/foundation/plane_radar/radar.png)
+
+<a id="ct-bearing"></a>
+
+## 62. Moving toward ink and finding the sheet first (2026-11-21)
+
+In the final 24 regions, 695 eligible starts were on reviewed bare papyrus within about 60 µm of marked ink. Within three steps, a random walk reached ink 34.0% of the time, climbing the selected map 35.7%, and following the learned direction from signed transformer returns 42.4%. The latter gained 8.4 points over random [−0.2, +17.2], while a bearing estimator fitted and tested on range-scrambled returns reached **44.7%**. The scramble preserved each beam and its sequence of readings, circularly shifted against the physical translation tags. It equaled or exceeded the measured-range bearing in all three cohorts. [Directional estimates and paired uncertainty](outputs/foundation/plane_radar/bearings.json)
+
+In a separate test we displaced the origin along a known sheet normal, estimated the sheet depth from a coarse CT scan, then acquired a second scan at nine finer positions and seven angles. On the final cohort the coarse pass reduced mean absolute sheet-depth error from 34.2 to 29.5 µm. Recentring the transformer-only fine scan raised paired ink ranking from 60.4% to 66.7% [paired gain −10.4 to +25.0 points, 95% interval]. The combined fine CT and transformer readout moved from 56.2% to 52.1%. This test had one ink–bare pair per window and used the same acquisition budget for both fine scans. [First test](outputs/foundation/plane_radar/refinement.json) · [Second test](outputs/foundation/plane_radar/confirmation_refinement.json) · [Final test](outputs/foundation/plane_radar/bearing_refinement.json)
+
+The coarse pass also isolated which signal located the sheet at marked ink sites. In the three test cohorts, mean absolute depth errors using only the frozen medium model’s scores were 57.2, 49.0 and 43.1 µm. The same sheet-depth task using raw CT gave 25.0, 32.5 and 30.3 µm, against starting errors of 36.5, 35.3 and 33.1 µm. This comparison uses the ink site in each pair. The two-pass figures above average depth error across ink and bare sites. [First range test](outputs/foundation/plane_radar/range.json) · [Second range test](outputs/foundation/plane_radar/confirmation_range.json) · [Final range test](outputs/foundation/plane_radar/bearing_range.json)

@@ -1,0 +1,17 @@
+# Larger fixed-depth transformers for raw scroll CT
+
+The primary architecture has six spatial transformer blocks at width 128. The previous sizing estimate counted 36 token presentations per 24 × 24 three-plane CT field. At the original 19,200 updates and batch 24 this gave 16.59M presentations and suggested trying a roughly 1M-parameter model on fresh tissue. The approximately 20 tokens per parameter derived from language modeling is a budgeting reference. Repeated rotations and spatial correlation make the number of independent CT observations smaller. [Hoffmann et al.](https://arxiv.org/abs/2203.15556)
+
+Run the three encoders from seed 31. Every update gives all three exactly the same raw CT example, physical orientation, corruption, target and loss weighting. Sample the 35 acquisitions uniformly. Train on 80 new native CT chunks per acquisition and reserve 16 other new chunks for validation, excluding all chunks used by the previous depth experiment. Each chunk contributes eight anchor neighborhoods with eight candidate centers each. They can overlap within a chunk. All interpolation for a given patch stays inside its assigned chunk.
+
+| Size | Width | Blocks | Active pretraining parameters | Token presentations at full budget per active parameter |
+|---|---:|---:|---:|---:|
+| Original size | 64 | 3 | 178,624 | 248 |
+| Primary | 128 | 6 | 1,007,968 | 44 |
+| Large comparison | 256 | 7 | 4,360,928 | 10 |
+
+All arms use four attention heads, a convolutional tokenizer and skip connection, three physical depths (−19.2, 0 and +19.2 µm), 8 µm lateral sampling, and the original denoising targets for curvature and relief. AdamW uses learning rate 0.0004, weight decay 0.01 and gradient norm limit 2. Train for 38,400 updates at batch 32, exposing each model to 1,228,800 fields or 44,236,800 patch-token presentations. Compare the old token budget at step 14,400 and the full budget. Also compare checkpoints taken at the first 100-step boundary after 90 seconds of measured training-stream time, charging each arm once for shared input generation. This hardware-specific comparison includes optimizer work and excludes validation and checkpoint I/O.
+
+For the downstream comparison, freeze every checkpoint. Train the same 144-feature linear ink readout on PHerc0814, PHerc0841 and PHerc1667. Report average precision separately on each donor held out in turn, then average donors equally. Select the full-budget size by this donor-only criterion before evaluating the Paris transfer labels. Report the primary 1M result even if another size wins. Benchmark the 39 registered Paris pairs averaged across regions and acquisitions, the 861-pair historical cohort subject to common valid coverage, and the three held-out rolled specimens. Recheck the previously measured empty and nearly empty Paris fields at a 0.5 score threshold along with positive-site calls. Pretraining includes an unlabeled Paris 4 acquisition. Reusing existing downstream test regions measures reproducibility on those regions. All experiments in this run use the local DGX.
+
+Before opening the new Paris transfer scores, add a length comparison for the two larger arms. Continue the 1M and 4.36M encoders, optimizer states and sampling stream to 76,800 updates or 88.47M token presentations apiece. This brings the 4.36M encoder from about 10 to about 20 presentations per trained parameter and tests the primary model on the same longer stream. Report each against its own 38,400-update checkpoint. Keep the original three-way donor selection fixed.
