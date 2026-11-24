@@ -1,0 +1,1034 @@
+<title>Overnight Experiments Viewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* Layout: a light table for CT. Controls rail on the left; the flattened surface fills the stage; the surface in scroll space and the reading sit beneath it.
+   One dark world on purpose: ink maps are read on black, and the chrome takes the colour of carbonized papyrus. */
+:root {
+  color-scheme: dark;
+  --char: #14110e;      /* page: carbonized papyrus */
+  --soot: #1e1a16;      /* panels */
+  --rule: #352e27;      /* hairlines, tracks */
+  --ash: #9d9488;       /* secondary text */
+  --papyrus: #ece2cb;   /* primary text */
+  --ochre: #d9a352;     /* accent: active controls */
+  --gt: #62d8ea;        /* semantic: ground-truth ink outline */
+  --low: #e3866a;       /* semantic: below the comparison */
+  --f-display: "Spectral", Georgia, "Times New Roman", serif;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
+  --t-xs: 11.5px; --t-sm: 13px; --t-md: 14.5px; --t-lg: 18px; --t-xl: 30px;
+}
+* { box-sizing: border-box; }
+html { background: var(--char); }
+body {
+  background: var(--char); color: var(--papyrus); font: var(--t-md)/1.5 var(--f-ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: var(--s5) 64px;
+}
+a { color: var(--ochre); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: var(--t-xl); line-height: 1.15; }
+h2 { font-size: var(--t-lg); line-height: 1.3; }
+p { margin: 0; }
+.wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s5); }
+.eyebrow { font: 500 var(--t-xs)/1.4 var(--f-data); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ash); }
+.lede { max-width: 68ch; color: var(--papyrus); opacity: 0.9; }
+header.top { display: flex; flex-direction: column; gap: var(--s2); }
+
+/* gallery panels */
+.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.preset { text-align: left; background: var(--soot); color: var(--papyrus); border: 1px solid var(--rule); border-radius: 6px; padding: var(--s3); cursor: pointer; font: inherit; display: flex; gap: var(--s3); align-items: baseline; }
+.preset:hover { border-color: var(--ash); }
+.preset[aria-pressed="true"] { border-color: var(--ochre); box-shadow: inset 0 0 0 1px var(--ochre); }
+.preset .n { font: 500 var(--t-sm) var(--f-data); color: var(--ochre); }
+.preset .t { display: flex; flex-direction: column; gap: 2px; }
+.preset .t b { font-weight: 600; font-size: var(--t-sm); }
+.preset .t span { color: var(--ash); font-size: var(--t-xs); }
+
+/* app */
+.app { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.rail { display: flex; flex-direction: column; gap: var(--s4); background: var(--soot); border: 1px solid var(--rule); border-radius: 8px; padding: var(--s4); }
+.ctl { display: flex; flex-direction: column; gap: var(--s2); }
+.ctl + .ctl { border-top: 1px solid var(--rule); padding-top: var(--s4); }
+.lbl { font: 500 var(--t-xs)/1.3 var(--f-data); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ash); display: flex; justify-content: space-between; gap: var(--s2); }
+.lbl output { color: var(--papyrus); letter-spacing: 0; text-transform: none; }
+select { width: 100%; background: var(--char); color: var(--papyrus); border: 1px solid var(--rule); border-radius: 5px; padding: 7px 8px; font: var(--t-sm) var(--f-ui); }
+select:disabled { opacity: 0.45; }
+input[type=range] { width: 100%; accent-color: var(--ochre); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { text-align: center; padding: 6px 4px; cursor: pointer; font-size: var(--t-sm); color: var(--ash); }
+.seg label + input + label, .seg input + label ~ label { border-left: 1px solid var(--rule); }
+.seg input:checked + label { background: var(--ochre); color: #1a140c; font-weight: 600; }
+.seg input:focus-visible + label { outline: 2px solid var(--ochre); outline-offset: -2px; }
+.chip { font: var(--t-xs)/1.4 var(--f-data); color: var(--ash); font-variant-numeric: tabular-nums; }
+.chip b { color: var(--papyrus); font-weight: 500; }
+.desc { font-size: var(--t-xs); color: var(--ash); line-height: 1.45; }
+.check { display: flex; gap: var(--s2); align-items: center; font-size: var(--t-sm); cursor: pointer; }
+.check input { accent-color: var(--ochre); width: 15px; height: 15px; }
+.row { display: flex; gap: var(--s2); align-items: center; }
+.btn { background: var(--char); color: var(--papyrus); border: 1px solid var(--rule); border-radius: 5px; padding: 6px 10px; font: var(--t-sm) var(--f-ui); cursor: pointer; }
+.btn:hover { border-color: var(--ash); }
+.btn[aria-pressed="true"] { border-color: var(--ochre); color: var(--ochre); }
+.hint { font-size: var(--t-xs); color: var(--ash); }
+
+.stage { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.viewport { position: relative; background: #000; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.viewport.flat { aspect-ratio: 16 / 8.2; max-height: 72vh; width: 100%; }
+.viewport.mesh { aspect-ratio: 4 / 3; width: 100%; }
+.viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.viewport canvas.grabbing { cursor: grabbing; }
+.viewport canvas.splitting { cursor: ew-resize; }
+.tag { position: absolute; top: var(--s2); font: 500 var(--t-xs)/1.3 var(--f-data); background: rgba(20, 17, 14, 0.82); color: var(--papyrus); padding: 4px 7px; border-radius: 4px; pointer-events: none; max-width: 46%; }
+.tag.l { left: var(--s2); } .tag.r { right: var(--s2); text-align: right; }
+.tag .ap { color: var(--ochre); }
+.scalebar { position: absolute; left: var(--s3); bottom: var(--s3); display: flex; flex-direction: column; gap: 3px; pointer-events: none; font: var(--t-xs) var(--f-data); color: var(--papyrus); text-shadow: 0 0 3px #000; }
+.scalebar i { display: block; height: 4px; background: var(--papyrus); box-shadow: 0 0 2px #000; }
+.status { position: absolute; right: var(--s3); bottom: var(--s3); font: var(--t-xs) var(--f-data); color: var(--ash); background: rgba(20, 17, 14, 0.82); padding: 3px 7px; border-radius: 4px; pointer-events: none; }
+.status.err { color: var(--low); }
+.readout { font: var(--t-xs)/1.5 var(--f-data); color: var(--ash); font-variant-numeric: tabular-nums; min-height: 1.5em; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.readout b { color: var(--papyrus); font-weight: 500; }
+.lower { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.panel { display: flex; flex-direction: column; gap: var(--s3); }
+.cap { font-size: var(--t-sm); color: var(--ash); max-width: 70ch; }
+.reading { background: var(--soot); border: 1px solid var(--rule); border-radius: 8px; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.reading p { font-size: var(--t-sm); line-height: 1.55; max-width: 66ch; }
+.reading .src { font: 500 var(--t-xs)/1.3 var(--f-data); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ash); }
+.reading .claim { border-left: 2px solid var(--rule); padding-left: var(--s3); font-style: italic; color: var(--papyrus); }
+.reading .num { font-family: var(--f-data); font-size: 0.93em; font-variant-numeric: tabular-nums; color: var(--papyrus); }
+.reading .lowv { color: var(--low); }
+
+/* table */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--soot); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+thead th { font: 500 var(--t-xs)/1.3 var(--f-data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ash); position: sticky; top: 0; background: var(--soot); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: rgba(236, 226, 203, 0.04); }
+tbody tr.grp td { cursor: default; background: transparent; font: 500 var(--t-xs) var(--f-data); color: var(--ash); letter-spacing: 0.06em; text-transform: uppercase; padding-top: 14px; }
+tbody tr.isA td:first-child { box-shadow: inset 3px 0 0 var(--ochre); }
+tbody tr.isB td:first-child { box-shadow: inset 3px 0 0 var(--papyrus); }
+td.n { font-family: var(--f-data); font-size: var(--t-xs); text-align: right; white-space: nowrap; }
+td.bar { width: 150px; }
+.track { position: relative; height: 10px; background: var(--char); border-radius: 2px; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ochre); border-radius: 2px; opacity: 0.85; }
+.fill.null { background: var(--ash); opacity: 0.6; }
+.chance { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--papyrus); opacity: 0.7; }
+.legend { font-size: var(--t-xs); color: var(--ash); }
+
+/* prior art */
+.prior { display: flex; flex-direction: column; gap: var(--s3); }
+.prior .tablewrap table { min-width: 820px; }
+.prior td { vertical-align: top; font-size: var(--t-sm); }
+.prior tbody tr { cursor: default; }
+.prior td:first-child { white-space: nowrap; font-weight: 600; }
+.prior p { max-width: 74ch; font-size: var(--t-sm); }
+.notes { display: flex; flex-direction: column; gap: var(--s2); color: var(--ash); font-size: var(--t-sm); }
+.notes ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 90ch; }
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: var(--s5); color: var(--ash); font-size: var(--t-sm); }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .ctl + .ctl { border-top: 0; padding-top: 0; }
+  .lower { grid-template-columns: 1fr; }
+  .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .presets { grid-template-columns: 1fr; }
+  .viewport.flat { aspect-ratio: 4 / 3.4; }
+  h1 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">PHerc. 1447 · windings w058 and w060 · labels never used in training</p>
+    <h1>Overnight Experiments Viewer</h1>
+    <p class="lede">Neon's overnight gallery as something you can move through. Every ink map from its four panels is drawn on the exact locked evaluation crops: over the 16 CT layers of the flattened surface, and draped on the published surface mesh in scroll coordinates. The AP and AUC figures are recomputed on the same certainty-masked pixels.</p>
+  </header>
+
+  <nav class="presets" id="presets" aria-label="Gallery panels"></nav>
+
+  <div class="app">
+    <aside class="rail" aria-label="View controls">
+      <div class="ctl">
+        <span class="lbl">Winding</span>
+        <div class="seg" role="radiogroup" aria-label="Winding">
+          <input type="radio" name="winding" id="w058" value="w058" checked><label for="w058">w058</label>
+          <input type="radio" name="winding" id="w060" value="w060"><label for="w060">w060</label>
+        </div>
+        <span class="chip" id="windingInfo"></span>
+      </div>
+
+      <div class="ctl">
+        <label class="lbl" for="ovA">Overlay A <span class="chip" id="chipA"></span></label>
+        <select id="ovA"></select>
+        <p class="desc" id="descA"></p>
+      </div>
+
+      <div class="ctl">
+        <label class="check"><input type="checkbox" id="cmp" checked> Swipe-compare with overlay B</label>
+        <select id="ovB" aria-label="Overlay B"></select>
+        <span class="chip" id="chipB"></span>
+        <p class="desc" id="descB"></p>
+      </div>
+
+      <div class="ctl">
+        <label class="lbl" for="opacity">Overlay opacity <output id="opacityOut">100%</output></label>
+        <input type="range" id="opacity" min="0" max="100" value="100">
+        <label class="lbl" for="thresh">Hide ink probability below <output id="threshOut">0.00</output></label>
+        <input type="range" id="thresh" min="0" max="95" value="0">
+        <label class="lbl" for="cmap">Colour map</label>
+        <select id="cmap">
+          <option value="0">Magma (as in the gallery)</option>
+          <option value="1">Viridis</option>
+          <option value="2">Greyscale, ink white</option>
+        </select>
+      </div>
+
+      <div class="ctl">
+        <label class="lbl" for="layer">CT layer (model input order) <output id="layerOut">7 / 15</output></label>
+        <div class="row">
+          <input type="range" id="layer" min="0" max="15" value="7">
+          <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
+        </div>
+        <p class="desc">Lower the opacity to see the CT under the maps. Play steps through the 16 layers along the surface normal.</p>
+      </div>
+
+      <div class="ctl">
+        <span class="lbl">Ground-truth ink</span>
+        <div class="seg" role="radiogroup" aria-label="Ground-truth ink">
+          <input type="radio" name="gt" id="gt0" value="0"><label for="gt0">Off</label>
+          <input type="radio" name="gt" id="gt1" value="1" checked><label for="gt1">Outline</label>
+          <input type="radio" name="gt" id="gt2" value="2"><label for="gt2">Fill</label>
+        </div>
+        <label class="check"><input type="checkbox" id="dim" checked> Dim outside the labelled area</label>
+        <div class="row"><button class="btn" id="fit" type="button">Show whole crop</button></div>
+        <p class="hint">Drag to pan. Scroll or pinch to zoom. Drag the white line to swipe. Double-click to fit.</p>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="panel">
+        <div class="viewport flat" id="flatBox">
+          <canvas id="flat" aria-label="Flattened surface with ink overlays"></canvas>
+          <div class="tag l" id="tagA"></div>
+          <div class="tag r" id="tagB"></div>
+          <div class="scalebar" id="scalebar"><i></i><span></span></div>
+          <div class="status" id="status1" hidden></div>
+        </div>
+        <div class="readout" id="readout">Move over the map to read values.</div>
+      </div>
+
+      <div class="lower">
+        <div class="panel">
+          <h2>The same surface in the scroll</h2>
+          <div class="viewport mesh" id="meshBox">
+            <canvas id="mesh" aria-label="Published surface mesh of both windings in scroll coordinates"></canvas>
+            <div class="status" id="status2" hidden></div>
+          </div>
+          <p class="cap" id="meshCap">Published tifxyz surfaces of both crops in native 8.64 µm voxels. The active winding carries overlay A on the current CT layer; the other is shown plain. The pale box is the area in the flat view. Drag to orbit, scroll to zoom, double-click to reset.</p>
+        </div>
+        <section class="reading" id="reading" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+
+  <section class="panel">
+    <h2>Every overlay on the locked pixels</h2>
+    <p class="legend">AP and AUC over the certainty-masked pixels of each crop; “bare” is the mean prediction on unlabelled papyrus. The thin line in each bar is chance AP, which equals the ink prevalence. Click a row to show it as overlay A; shift-click sets overlay B.</p>
+    <div class="tablewrap"><table id="metrics"></table></div>
+  </section>
+
+  <section class="prior" aria-labelledby="priorH">
+    <h2 id="priorH">Viewers people on the project already use</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Who</th><th>Runs in</th><th>What it shows</th><th>Used here</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://scrollprize.org/data_browser/PHerc0814">Data browser</a> + <a href="https://github.com/google/neuroglancer">Neuroglancer</a></td><td>Vesuvius Challenge</td><td>Browser</td><td>CT volumes, 3D ink and surface predictions as Zarr layers streamed from the open-data bucket; per-segment ink JPG previews and TIFFs, each with a 3D link. <a href="https://scrollprize.substack.com/p/it-has-never-been-easier-to-look">Launch post, Aug 2024</a></td><td>Shader-side colour maps and thresholds on grey layers.</td></tr>
+          <tr><td><a href="https://github.com/ScrollPrize/villa/tree/main/volume-cartographer">VC3D</a></td><td>Vesuvius Challenge</td><td>Desktop</td><td>Segmentation and unwrapping; streams from the open-data catalogue and lists published surface predictions in an overlay selector. <a href="https://scrollprize.org/tutorial_VC3D">Tutorial</a></td><td>Overlay picker over a fixed surface.</td></tr>
+          <tr><td><a href="https://github.com/jrudolph/vesuvius-browser">Segment Browser</a></td><td>Johannes Rudolph</td><td>Browser (<a href="https://vesuvius.virtual-void.net/">hosted</a>)</td><td>Layers and open-source ink detection results for every released segment; OpenSeadragon deep zoom over a Pekko HTTP backend. MPL-2.0.</td><td>Flattened layers with ink maps on top, and a layer slider.</td></tr>
+          <tr><td><a href="https://github.com/Paul-G2/ScrollSleuth">ScrollSleuth</a></td><td>Paul Geiger</td><td>Browser (<a href="https://paul-g2.github.io/ScrollSleuth/">hosted</a>)</td><td>Volume rendering, MIP, X-ray and slice views of cropped segment surface volumes, with a heat map and linked viewports. MIT.</td><td>Working on cropped surface volumes in the GPU.</td></tr>
+          <tr><td><a href="https://github.com/tomhsiao1260/segment-viewer">Segment viewer</a></td><td>Yao Hsiao, Dalufishe</td><td>Browser</td><td>three.js view of segment meshes (OBJ) and chunked TIFF volumes. The same author's <a href="https://github.com/tomhsiao1260/vc-whiteboard">volume viewer</a>, <a href="https://github.com/tomhsiao1260/neuroglancer-mini">Neuroglancer Mini</a> and <a href="https://github.com/tomhsiao1260/wj-wt-ftt">wj-wt-ftt</a> (compares 3D ink predictions with the volume).</td><td>Ink map draped on the real surface mesh.</td></tr>
+          <tr><td><a href="https://web.archive.org/web/20241230173950/https://github.com/lukeboi/scroll-viewer">scroll-viewer</a></td><td>Luke Farritor</td><td>Browser</td><td>Early volumetric renderer for the campfire scroll. Archived.</td><td>None.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The full list is on <a href="https://scrollprize.org/community_projects">Awesome Scroll Tools</a>. This page ships its data with it, because an artifact can't reach the open-data bucket. That limits it to two crops, about 32 MB of images. At full-segment scale, use what the project already runs. Write each model's map as another Zarr layer beside the surface volume and open it in Neuroglancer, as the data browser does for 3D ink. For flattened maps, cut deep-zoom tiles for OpenSeadragon, as the Segment Browser does; that handles whole PHerc. 1447 windings of about 4,000 × 7,400 px per map.</p>
+  </section>
+
+  <section class="notes" aria-labelledby="notesH">
+    <h2 id="notesH">What the images are</h2>
+    <ul>
+      <li>CT and labels come from the Hugging Face dataset YoussefMoNader/ink-8um-pherc1447-surfaces (CC BY-NC 4.0). The labels are used here only to score and outline; no model saw them.</li>
+      <li>Crops match <code>locked_eval.py</code>: the certainty mask's bounding box plus 48 px on the 9.6 µm map grid. Maps are shown at 9.6 µm. CT is shown at half resolution (19.2 µm), contrast-stretched per winding.</li>
+      <li>Maps are stored as 8-bit JPEG for display. The scores in the table were computed in floating point before export.</li>
+      <li><code>h2_causality_controls.py</code> did not save the LetterSeg maps, so they were recomputed with LetterSeg v1 (folds A and B) on the same inputs. They match Neon's scores to within 0.001 AP. One exception: “sideways” here is the 90° view only, while Neon averaged 90° and 270° (0.652 vs 0.659 on w058).</li>
+      <li>The self-training maps are Neon's saved outputs. On w060 the model was adapted on unlabelled w058 CT, and on w058 on unlabelled w060 CT.</li>
+      <li>Regenerate with <code>code/viz/export_overnight_viewer.py</code> then <code>code/viz/build_overnight_viewer.py</code>.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+"use strict";
+const D = /*DATA*/null;
+
+const OVERLAYS = [
+  { id: "none", group: "None", label: "CT only", desc: "No overlay." },
+  { id: "argus", group: "CT ink models", label: "argus-v3, one pass", desc: "Published argus-v3, 128 px tiles, no test-time augmentation." },
+  { id: "argus_tta", group: "CT ink models", label: "argus-v3, 256 px + 8× TTA", desc: "argus-v3 on 256 px tiles averaged over 4 rotations × flip. The strongest single model here." },
+  { id: "hf9", group: "CT ink models", label: "Studio hf-epoch-9", desc: "Studio's 223M DeepResidualUNet after 74,250 updates on PHerc0814, 0841 and 0009B sparse labels. Seamless tiling." },
+  { id: "rn128", group: "CT ink models", label: "ResUNet128, 2 donor scrolls", desc: "Neon's 3D→2D ResUNet (scratch, 100% labels) trained on PHerc0814 and PHerc0009B." },
+  { id: "rn384", group: "CT ink models", label: "ResUNet384, 2 donor scrolls", desc: "Neon's 5-stage whole-letter ResUNet on 384 px tiles, trained from scratch on the same two donors." },
+  { id: "rn128_blur8", group: "Greek prior on ResUNet128", label: "Gaussian blur σ = 8 (control)", desc: "Generic smoothing control: the ResUNet128 map blurred with σ = 8 px." },
+  { id: "rn128_up", group: "Greek prior on ResUNet128", label: "LetterSeg upright", desc: "LetterSeg v1 (trained on Greek papyri and Scroll 1 noise) run on the ResUNet128 map in reading orientation. Output is LetterSeg's ink channel alone." },
+  { id: "rn128_side", group: "Greek prior on ResUNet128", label: "LetterSeg sideways 90° (control)", desc: "The same LetterSeg run on the map turned 90°, then turned back." },
+  { id: "rn128_mirror", group: "Greek prior on ResUNet128", label: "LetterSeg mirrored (control)", desc: "The same LetterSeg run on the mirrored map, then mirrored back." },
+  { id: "rn384_up", group: "Greek prior on ResUNet384", label: "LetterSeg upright", desc: "LetterSeg v1 upright on the ResUNet384 map." },
+  { id: "tta_up_b50", group: "Blends with argus TTA", label: "½ argus TTA + ½ LetterSeg upright", desc: "Average of argus-v3 TTA and LetterSeg upright run on it." },
+  { id: "tta_side_b50", group: "Blends with argus TTA", label: "½ argus TTA + ½ LetterSeg sideways", desc: "Average of argus-v3 TTA and LetterSeg run sideways on it." },
+  { id: "tta_hf_ens", group: "Blends with argus TTA", label: "0.7 argus TTA + 0.3 hf-epoch-9", desc: "Pixel-wise weighted average of the two strongest CT models." },
+  { id: "st_raw", group: "Cross-winding self-training (ResUNet384)", label: "Raw-confidence pseudo-labels", desc: "ResUNet384 adapted for 300 steps on unlabelled CT of the other winding (50% donor replay), pseudo-labels from its own confident pixels." },
+  { id: "st_greek", group: "Cross-winding self-training (ResUNet384)", label: "Greek-prior pseudo-labels", desc: "As above, with pseudo-labels from LetterSeg run on the map." },
+  { id: "argus_rev", group: "Reversed-depth nulls", label: "argus-v3, reversed depth", desc: "argus-v3 (one pass) on the CT layers in reverse order. Should find nothing." },
+  { id: "hf9_rev", group: "Reversed-depth nulls", label: "hf-epoch-9, reversed depth", desc: "Studio hf-epoch-9 on reversed layers." },
+  { id: "rn384_rev", group: "Reversed-depth nulls", label: "ResUNet384, reversed depth", desc: "ResUNet384 on reversed layers." },
+  { id: "rn384_rev_up", group: "Reversed-depth nulls", label: "ResUNet384 reversed + LetterSeg upright", desc: "LetterSeg upright on the reversed-depth ResUNet384 map: does the Greek prior invent letters from nothing?" },
+  { id: "st_rev", group: "Reversed-depth nulls", label: "Self-training on reversed depth", desc: "Neon's cross-winding self-training pipeline run on reversed-depth CT." },
+];
+const OV = Object.fromEntries(OVERLAYS.map(o => [o.id, o]));
+const NULLS = new Set(["argus_rev", "hf9_rev", "rn384_rev", "rn384_rev_up", "st_rev"]);
+
+const met = (w, id) => D.windings[w].metrics[id];
+const f3 = x => x.toFixed(3);
+const sgn = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(3);
+const N = (w, id, k = "ap") => `<span class="num">${f3(met(w, id)[k])}</span>`;
+const DLT = (w, a, b) => { const d = met(w, a).ap - met(w, b).ap; return `<span class="num${d < 0 ? " lowv" : ""}">${sgn(d)}</span>`; };
+
+const PRESETS = [
+  { n: 1, short: "Greek prior against controls", sub: "w058 · ResUNet128", w: "w058", A: "rn128_up", B: "rn128_side", rect: "w058_neon",
+    title: "Upright Greek prior against its controls",
+    body: () => `<p class="src">Gallery says</p>
+      <p class="claim">Upright LetterSeg snaps the ResUNet128 map into letters (Neon reads Α Ε Α Κ Α on the top line), while blur and sideways LetterSeg do not.</p>
+      <p class="src">On these pixels</p>
+      <p>Left of the line is LetterSeg upright; right is the same network turned 90°. On w058 the upright map scores ${N("w058","rn128_up")} AP against ${N("w058","rn128")} for the raw map, ${N("w058","rn128_blur8")} after a σ = 8 blur, ${N("w058","rn128_side")} sideways and ${N("w058","rn128_mirror")} mirrored.</p>
+      <p>On w060 the upright map scores ${N("w060","rn128_up")}, which is ${DLT("w060","rn128_up","rn128")} against the raw map. ResUNet384 shows the same pattern: ${DLT("w058","rn384_up","rn384")} on w058, ${DLT("w060","rn384_up","rn384")} on w060. Switch windings to look.</p>` },
+  { n: 2, short: "argus TTA with the prior", sub: "w058 · argus-v3", w: "w058", A: "argus_tta", B: "tta_up_b50", rect: "w058_neon",
+    title: "Blending the prior into argus-v3 TTA",
+    body: () => `<p class="src">Gallery says</p>
+      <p class="claim">Blending in the upright prior lifts argus256tta on both windings.</p>
+      <p class="src">On these pixels</p>
+      <p>Left is argus-v3 at 256 px with 8× TTA; right is half that map plus half of LetterSeg upright run on it. AP goes ${N("w058","argus_tta")} → ${N("w058","tta_up_b50")} on w058 (${DLT("w058","tta_up_b50","argus_tta")}) and ${N("w060","argus_tta")} → ${N("w060","tta_up_b50")} on w060 (${DLT("w060","tta_up_b50","argus_tta")}).</p>
+      <p>The sideways blend scores ${N("w058","tta_side_b50")} and ${N("w060","tta_side_b50")}, so most of the gap between upright and sideways is the sideways run hurting, on top of a gain under 0.01 AP for upright.</p>` },
+  { n: 3, short: "Studio model and ensemble", sub: "w060 · hf-epoch-9", w: "w060", A: "hf9", B: "tta_hf_ens", rect: "w060_strip",
+    title: "Studio hf-epoch-9 and the argus ensemble",
+    body: () => `<p class="src">Gallery says</p>
+      <p class="claim">Studio's hf-epoch-9 nearly matches argus TTA on w058 but drops on w060; mixing 30% of it into argus TTA lifts both windings.</p>
+      <p class="src">On these pixels</p>
+      <p>Left is hf-epoch-9; right is 0.7 × argus TTA + 0.3 × hf-epoch-9. hf-epoch-9 scores ${N("w058","hf9")} on w058 and ${N("w060","hf9")} on w060. The ensemble scores ${N("w058","tta_hf_ens")} and ${N("w060","tta_hf_ens")}, against ${N("w058","argus_tta")} and ${N("w060","argus_tta")} for argus TTA alone (${DLT("w058","tta_hf_ens","argus_tta")}, ${DLT("w060","tta_hf_ens","argus_tta")}).</p>
+      <p>That is the largest gain over argus TTA anywhere in the gallery. It comes from a second CT model, not from the letter prior.</p>` },
+  { n: 4, short: "Self-training and reversed depth", sub: "w060 · ResUNet384", w: "w060", A: "st_greek", B: "st_rev", rect: "w060_strip",
+    title: "Cross-winding self-training and the reversed-depth null",
+    body: () => `<p class="src">Gallery says</p>
+      <p class="claim">Adapting ResUNet384 on unlabelled CT from the other winding improves transfer, and the same pipeline on reversed-depth CT finds nothing.</p>
+      <p class="src">On these pixels</p>
+      <p>Left is Greek-prior self-training on unlabelled w058 CT, scored on w060; right is the same pipeline on reversed-depth CT. AP is ${N("w060","st_greek")} (raw-confidence pseudo-labels ${N("w060","st_raw")}; base ResUNet384 ${N("w060","rn384")}).</p>
+      <p>Reversed depth scores ${N("w060","st_rev")} AP and ${N("w060","st_rev","auc")} AUC, where chance AP is the ink prevalence, <span class="num">${f3(D.windings.w060.ink_prevalence)}</span>. LetterSeg run on reversed-depth ResUNet384 gives ${N("w060","rn384_rev_up","auc")} AUC on w060 and ${N("w058","rn384_rev_up","auc")} on w058.</p>` },
+];
+
+const S = {
+  w: "w058", A: "rn128_up", B: "rn128_side", cmp: true, opacity: 1, thresh: 0, cmap: 0, layer: 7, gt: 1, dim: true,
+  view: { cx: 0, cy: 0, scale: 0.3 }, split: 0.5, preset: 1,
+  cam: { yaw: 0.9, pitch: 0.35, dist: 3.1 },
+};
+const $ = id => document.getElementById(id);
+const sizeOf = w => D.windings[w].size;  // [W, H] at 9.6 um
+
+/* ---------- images ---------- */
+const imgCache = new Map();
+function loadImg(url) {
+  if (!imgCache.has(url)) {
+    imgCache.set(url, new Promise((res, rej) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.decoding = "async";
+      im.onload = () => res(im);
+      im.onerror = () => { imgCache.delete(url); rej(new Error(url)); };
+      im.src = url;
+    }));
+  }
+  return imgCache.get(url);
+}
+const ctURL = (w, k) => `${w}/ct_${String(k).padStart(2, "0")}.jpg`;
+const mapURL = (w, id) => `${w}/m_${id}.jpg`;
+const gtURL = w => `${w}/gt.png`;
+
+const pixCache = new Map();
+function pixels(url) {
+  if (pixCache.has(url)) return pixCache.get(url);
+  const p = loadImg(url).then(im => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      const r = new Uint8Array(c.width * c.height);
+      for (let i = 0, j = 0; i < r.length; i++, j += 4) r[i] = d[j];
+      return { w: c.width, h: c.height, data: r };
+    } catch (e) { return null; }
+  }).catch(() => null);
+  pixCache.set(url, p);
+  if (pixCache.size > 8) pixCache.delete(pixCache.keys().next().value);
+  return p;
+}
+
+/* ---------- GL plumbing ---------- */
+const GLSL_COMMON = `
+uniform sampler2D tCT, tA, tB, tGT;
+uniform float uOpacity, uThresh, uDim;
+uniform int uCmap, uHasA, uHasB, uGT;
+vec3 magma(float t) {
+  const vec3 c0 = vec3(-0.002136485053939582, -0.000749655052795221, -0.005386127855323933);
+  const vec3 c1 = vec3(0.2516605407371642, 0.6775232436837668, 2.494026599312351);
+  const vec3 c2 = vec3(8.353717279216625, -3.577719514958484, 0.3144679030132573);
+  const vec3 c3 = vec3(-27.66873308576866, 14.26473078096533, -13.64921318813922);
+  const vec3 c4 = vec3(52.17613981234068, -27.94360607168351, 12.94416944238394);
+  const vec3 c5 = vec3(-50.76852536473588, 29.04658282127291, 4.23415299384598);
+  const vec3 c6 = vec3(18.65570506591883, -11.48977351997711, -5.601961508734096);
+  return c0 + t * (c1 + t * (c2 + t * (c3 + t * (c4 + t * (c5 + t * c6)))));
+}
+vec3 viridis(float t) {
+  const vec3 c0 = vec3(0.2777273272234177, 0.005407344544966578, 0.3340998053353061);
+  const vec3 c1 = vec3(0.1050930431085774, 1.404613529898575, 1.384590162594685);
+  const vec3 c2 = vec3(-0.3308618287255563, 0.214847559468213, 0.09509516302823659);
+  const vec3 c3 = vec3(-4.634230498983486, -5.799100973351585, -19.33244095627987);
+  const vec3 c4 = vec3(6.228269936347081, 14.17993336680509, 56.69055260068105);
+  const vec3 c5 = vec3(4.776384997670288, -13.74514537774601, -65.35303263337234);
+  const vec3 c6 = vec3(-5.435455855934631, 4.645852612178535, 26.3124352495832);
+  return c0 + t * (c1 + t * (c2 + t * (c3 + t * (c4 + t * (c5 + t * c6)))));
+}
+vec3 cmap(float t) {
+  t = clamp(t, 0.0, 1.0);
+  vec3 c = uCmap == 0 ? magma(t) : (uCmap == 1 ? viridis(t) : vec3(t));
+  return clamp(c, 0.0, 1.0);
+}
+const vec3 GTC = vec3(0.384, 0.847, 0.918);
+float inkAt(vec2 uv) { return step(0.75, textureLod(tGT, uv, 0.0).r); }
+vec3 composite(vec2 uv, bool useB, vec2 d) {
+  float ct = texture(tCT, uv).r;
+  float pa = texture(tA, uv).r;
+  float pb = texture(tB, uv).r;
+  float g = textureLod(tGT, uv, 0.0).r;
+  vec3 col = vec3(ct);
+  float p = useB ? pb : pa;
+  int has = useB ? uHasB : uHasA;
+  if (has == 1) {
+    float a = uOpacity * smoothstep(uThresh, uThresh + 0.03, p + 0.0001);
+    col = mix(col, cmap(p), a);
+  }
+  if (uDim > 0.0 && g < 0.2) col *= 1.0 - uDim;
+  float c0 = inkAt(uv);
+  if (uGT == 2 && c0 > 0.5) col = mix(col, GTC, 0.42);
+  if (uGT == 1) {
+    float e = abs(c0 - inkAt(uv + vec2(d.x, 0.0))) + abs(c0 - inkAt(uv - vec2(d.x, 0.0)))
+            + abs(c0 - inkAt(uv + vec2(0.0, d.y))) + abs(c0 - inkAt(uv - vec2(0.0, d.y)));
+    if (e > 0.0) col = GTC;
+  }
+  return col;
+}`;
+
+function compile(gl, vs, fs) {
+  const mk = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const p = gl.createProgram();
+  gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+  return { p, u: new Proxy(u, { get: (t, k) => (k in t ? t[k] : null) }) };
+}
+
+class TexStore {
+  constructor(gl, cap) { this.gl = gl; this.cap = cap; this.m = new Map(); this.blank = this.make(null); }
+  make(im, nearest) {
+    const gl = this.gl, t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (im && !nearest) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    } else {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
+    return t;
+  }
+  get(url, im, nearest) {
+    if (this.m.has(url)) { const t = this.m.get(url); this.m.delete(url); this.m.set(url, t); return t; }
+    const t = this.make(im, nearest);
+    this.m.set(url, t);
+    while (this.m.size > this.cap) { const [k, old] = this.m.entries().next().value; this.gl.deleteTexture(old); this.m.delete(k); }
+    return t;
+  }
+}
+
+function makeGL(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: false });
+  if (!gl) return null;
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  return gl;
+}
+
+/* Each view keeps its own textures for ct / A / B / gt, resolved from urls. */
+function makeSlots(store) {
+  return {
+    store, ct: store.blank, A: store.blank, B: store.blank, gt: store.blank,
+    want: {},
+    set(slot, url, nearest, onReady) {
+      this.want[slot] = url;
+      if (!url) { this[slot] = store.blank; onReady(); return; }
+      loadImg(url).then(im => {
+        if (this.want[slot] !== url) return;
+        this[slot] = store.get(url, im, nearest);
+        onReady();
+      }).catch(err => setStatus(`Couldn't load ${err.message}. Reload the page to try again.`, true));
+    },
+  };
+}
+
+/* ---------- status ---------- */
+let pending = 0, errMsg = "";
+function setStatus(msg, err) {
+  if (err) errMsg = msg;
+  if (!msg && errMsg) { msg = errMsg; err = true; }
+  for (const id of ["status1", "status2"]) { const el = $(id); el.textContent = msg || ""; el.classList.toggle("err", !!err); el.hidden = !msg; }
+}
+function track(p) {
+  pending++; setStatus(`Loading ${pending} image${pending > 1 ? "s" : ""}…`);
+  return p.finally(() => { pending--; setStatus(pending ? `Loading ${pending} image${pending > 1 ? "s" : ""}…` : ""); });
+}
+
+/* ---------- flat view ---------- */
+const flat = { canvas: $("flat"), gl: null, prog: null, slots: null, dirty: true, dpr: 1 };
+const FLAT_VS = `#version 300 es
+in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+const FLAT_FS = `#version 300 es
+precision highp float;
+${GLSL_COMMON}
+uniform vec2 uSize, uCenter, uCanvas;
+uniform float uScale, uSplit, uDpr;
+out vec4 o;
+void main() {
+  vec2 fc = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);
+  vec2 p = (fc - 0.5 * uCanvas) / uScale + uCenter;
+  vec2 uv = p / uSize;
+  vec3 bg = vec3(0.0);
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { o = vec4(bg, 1.0); return; }
+  bool right = uSplit >= 0.0 && fc.x > uSplit;
+  vec2 d = vec2(1.3 * uDpr / uScale) / uSize;
+  vec3 col = composite(uv, right, d);
+  if (uSplit >= 0.0 && abs(fc.x - uSplit) < 1.0 * uDpr) col = vec3(1.0);
+  o = vec4(col, 1.0);
+}`;
+
+function initFlat() {
+  const gl = makeGL(flat.canvas);
+  if (!gl) return false;
+  flat.gl = gl;
+  flat.prog = compile(gl, FLAT_VS, FLAT_FS);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  flat.vao = gl.createVertexArray();
+  gl.bindVertexArray(flat.vao);
+  const loc = gl.getAttribLocation(flat.prog.p, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  flat.slots = makeSlots(new TexStore(gl, 7));
+  return true;
+}
+
+function bindCommon(gl, u, slots, useAforB) {
+  const units = [["tCT", slots.ct], ["tA", slots.A], ["tB", useAforB ? slots.A : slots.B], ["tGT", slots.gt]];
+  units.forEach(([name, tex], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u[name], i); });
+  gl.uniform1f(u.uOpacity, S.opacity);
+  gl.uniform1f(u.uThresh, S.thresh);
+  gl.uniform1f(u.uDim, S.dim ? 0.55 : 0.0);
+  gl.uniform1i(u.uCmap, S.cmap);
+  gl.uniform1i(u.uHasA, S.A !== "none" ? 1 : 0);
+  gl.uniform1i(u.uHasB, S.cmp && S.B !== "none" ? 1 : 0);
+  gl.uniform1i(u.uGT, S.gt);
+}
+
+function drawFlat() {
+  const gl = flat.gl; if (!gl) return;
+  const c = flat.canvas;
+  gl.viewport(0, 0, c.width, c.height);
+  gl.useProgram(flat.prog.p);
+  const u = flat.prog.u;
+  bindCommon(gl, u, flat.slots, false);
+  const [W, H] = sizeOf(S.w);
+  gl.uniform2f(u.uSize, W, H);
+  gl.uniform2f(u.uCenter, S.view.cx, S.view.cy);
+  gl.uniform2f(u.uCanvas, c.width, c.height);
+  gl.uniform1f(u.uScale, S.view.scale * flat.dpr);
+  gl.uniform1f(u.uDpr, flat.dpr);
+  gl.uniform1f(u.uSplit, S.cmp ? S.split * c.width : -1);
+  gl.bindVertexArray(flat.vao);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  updateScalebar();
+  updateTags();
+}
+
+function cssSize(el) { const r = el.getBoundingClientRect(); return [r.width, r.height]; }
+function fitRect(x0, y0, x1, y1) {
+  const [cw, ch] = cssSize(flat.canvas);
+  if (!cw || !ch) return;
+  S.view.scale = Math.min(cw / (x1 - x0), ch / (y1 - y0)) * 0.97;
+  S.view.cx = (x0 + x1) / 2; S.view.cy = (y0 + y1) / 2;
+}
+function fitAll() { const [W, H] = sizeOf(S.w); fitRect(0, 0, W, H); requestDraw(); }
+function screenToImage(mx, my) {
+  const [cw, ch] = cssSize(flat.canvas);
+  return [(mx - cw / 2) / S.view.scale + S.view.cx, (my - ch / 2) / S.view.scale + S.view.cy];
+}
+
+function updateScalebar() {
+  const pxPerMm = 1000 / D.map_pitch_um * S.view.scale;  // css px per mm
+  const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
+  let mm = steps[0];
+  for (const s of steps) if (s * pxPerMm <= 140) mm = s;
+  const bar = $("scalebar");
+  bar.querySelector("i").style.width = `${Math.round(mm * pxPerMm)}px`;
+  bar.querySelector("span").textContent = `${mm} mm`;
+}
+function apText(w, id) { if (id === "none") return ""; const m = met(w, id); return `AP ${f3(m.ap)} · AUC ${f3(m.auc)}`; }
+function updateTags() {
+  const a = $("tagA"), b = $("tagB");
+  a.innerHTML = S.A === "none" ? "CT only" : `${OV[S.A].label}<br><span class="ap">${apText(S.w, S.A)}</span>`;
+  b.hidden = !S.cmp;
+  if (S.cmp) b.innerHTML = S.B === "none" ? "CT only" : `${OV[S.B].label}<br><span class="ap">${apText(S.w, S.B)}</span>`;
+}
+
+/* ---------- mesh view ---------- */
+const mesh = { canvas: $("mesh"), gl: null, prog: null, slots: null, meshes: {}, rect: [0, 0, 1, 1] };
+const MESH_VS = `#version 300 es
+in vec3 aPos; in vec3 aNrm; in vec2 aUV;
+uniform mat4 uMVP;
+out vec3 vN; out vec2 vUV;
+void main() { vN = aNrm; vUV = aUV; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+const MESH_FS = `#version 300 es
+precision highp float;
+${GLSL_COMMON}
+uniform int uActive;
+uniform vec4 uRect;
+in vec3 vN; in vec2 vUV;
+out vec4 o;
+void main() {
+  vec3 n = normalize(vN);
+  float l = 0.42 + 0.58 * abs(dot(n, normalize(vec3(0.45, 0.75, 0.5))));
+  vec3 col;
+  float alpha = 1.0;
+  if (uActive == 1) {
+    vec2 fw = fwidth(vUV);
+    col = composite(vUV, false, fw * 1.2) * (0.35 + 0.65 * l);
+    bool inX = vUV.x > uRect.x - fw.x && vUV.x < uRect.z + fw.x;
+    bool inY = vUV.y > uRect.y - fw.y && vUV.y < uRect.w + fw.y;
+    bool edge = (inY && (abs(vUV.x - uRect.x) < 1.6 * fw.x || abs(vUV.x - uRect.z) < 1.6 * fw.x))
+             || (inX && (abs(vUV.y - uRect.y) < 1.6 * fw.y || abs(vUV.y - uRect.w) < 1.6 * fw.y));
+    if (edge) col = vec3(0.98, 0.86, 0.6);
+  } else {
+    col = vec3(0.56, 0.5, 0.42) * l;
+    alpha = 0.55;
+  }
+  o = vec4(col, alpha);
+}`;
+
+function b64buf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+
+function buildMesh(gl, w) {
+  const m = D.windings[w].mesh, R = m.rows, C = m.cols;
+  const xyz = new Int16Array(b64buf(m.xyz_i16)), val = new Uint8Array(b64buf(m.valid_u8));
+  const us = new Float32Array(b64buf(m.u_f32)), vs = new Float32Array(b64buf(m.v_f32));
+  const sc = 2 / Math.max(...D.mesh_extent_vox);
+  const n = R * C, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), nrm = new Float32Array(n * 3);
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const i = r * C + c;
+    // volume (x, y, z) -> GL (x, z, -y): slice axis up, right-handed
+    pos[3 * i] = xyz[3 * i] * sc; pos[3 * i + 1] = xyz[3 * i + 2] * sc; pos[3 * i + 2] = -xyz[3 * i + 1] * sc;
+    uv[2 * i] = us[c]; uv[2 * i + 1] = vs[r];
+  }
+  const P = (r, c) => { const i = r * C + c; return [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]]; };
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const i = r * C + c; if (!val[i]) continue;
+    const ca = Math.max(0, c - 1), cb = Math.min(C - 1, c + 1), ra = Math.max(0, r - 1), rb = Math.min(R - 1, r + 1);
+    const okc = val[r * C + ca] && val[r * C + cb], okr = val[ra * C + c] && val[rb * C + c];
+    if (!okc || !okr) { nrm[3 * i + 1] = 1; continue; }
+    const a = P(r, cb), b = P(r, ca), e = P(rb, c), f = P(ra, c);
+    const du = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dv = [e[0] - f[0], e[1] - f[1], e[2] - f[2]];
+    const x = du[1] * dv[2] - du[2] * dv[1], y = du[2] * dv[0] - du[0] * dv[2], z = du[0] * dv[1] - du[1] * dv[0];
+    const L = Math.hypot(x, y, z) || 1;
+    nrm[3 * i] = x / L; nrm[3 * i + 1] = y / L; nrm[3 * i + 2] = z / L;
+  }
+  const idx = [];
+  for (let r = 0; r < R - 1; r++) for (let c = 0; c < C - 1; c++) {
+    const i = r * C + c;
+    if (val[i] && val[i + 1] && val[i + C] && val[i + C + 1]) idx.push(i, i + 1, i + C, i + 1, i + C + 1, i + C);
+  }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const attr = (name, data, size) => {
+    const loc = gl.getAttribLocation(mesh.prog.p, name), b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  attr("aPos", pos, 3); attr("aNrm", nrm, 3); attr("aUV", uv, 2);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+function initMesh() {
+  const gl = makeGL(mesh.canvas);
+  if (!gl) return false;
+  mesh.gl = gl;
+  mesh.prog = compile(gl, MESH_VS, MESH_FS);
+  for (const w of ["w058", "w060"]) mesh.meshes[w] = buildMesh(gl, w);
+  mesh.slots = makeSlots(new TexStore(gl, 5));
+  return true;
+}
+
+const V3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+function perspective(fovy, asp, n, f) {
+  const t = 1 / Math.tan(fovy / 2);
+  return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]);
+}
+function lookAt(e, c, up) {
+  const z = V3.norm(V3.sub(e, c)), x = V3.norm(V3.cross(up, z)), y = V3.cross(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V3.dot(x, e), -V3.dot(y, e), -V3.dot(z, e), 1]);
+}
+function mul(a, b) {
+  const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; }
+  return o;
+}
+
+function drawMesh() {
+  const gl = mesh.gl; if (!gl) return;
+  const c = mesh.canvas;
+  gl.viewport(0, 0, c.width, c.height);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(mesh.prog.p);
+  const u = mesh.prog.u, cam = S.cam;
+  const eye = [cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.dist * Math.sin(cam.pitch), cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
+  const mvp = mul(perspective(0.62, c.width / c.height, 0.05, 30), lookAt(eye, [0, 0, 0], [0, 1, 0]));
+  gl.uniformMatrix4fv(u.uMVP, false, mvp);
+  bindCommon(gl, u, mesh.slots, true);
+  gl.uniform4f(u.uRect, ...mesh.rect);
+  // active winding first, opaque
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniform1i(u.uActive, 1);
+  const act = mesh.meshes[S.w];
+  gl.bindVertexArray(act.vao); gl.drawElements(gl.TRIANGLES, act.count, gl.UNSIGNED_INT, 0);
+  // the other winding, translucent
+  const other = S.w === "w058" ? "w060" : "w058";
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.uniform1i(u.uActive, 0);
+  const oth = mesh.meshes[other];
+  gl.bindVertexArray(oth.vao); gl.drawElements(gl.TRIANGLES, oth.count, gl.UNSIGNED_INT, 0);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);
+}
+
+function updateMeshRect() {
+  const [cw, ch] = cssSize(flat.canvas);
+  const [W, H] = sizeOf(S.w);
+  const [x0, y0] = screenToImage(0, 0), [x1, y1] = screenToImage(cw, ch);
+  mesh.rect = [Math.max(0, x0 / W), Math.max(0, y0 / H), Math.min(1, x1 / W), Math.min(1, y1 / H)];
+}
+
+/* ---------- drawing loop ---------- */
+let raf = 0;
+function requestDraw() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; updateMeshRect(); drawFlat(); drawMesh(); });
+}
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const v of [flat, mesh]) {
+    if (!v.gl) continue;
+    const [w, h] = cssSize(v.canvas);
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (v.canvas.width !== W || v.canvas.height !== H) { v.canvas.width = W; v.canvas.height = H; }
+    v.dpr = dpr;
+  }
+  requestDraw();
+}
+
+/* ---------- state -> textures ---------- */
+function setTextures() {
+  const w = S.w;
+  const jobs = [];
+  const want = (slot, url, nearest) => {
+    for (const v of [flat, mesh]) if (v.slots) jobs.push(new Promise(res => v.slots.set(slot, url, nearest, () => { requestDraw(); res(); })));
+    if (url) track(loadImg(url).catch(() => {}));
+  };
+  want("ct", ctURL(w, S.layer), false);
+  want("gt", gtURL(w), true);
+  want("A", S.A === "none" ? null : mapURL(w, S.A), false);
+  want("B", S.cmp && S.B !== "none" ? mapURL(w, S.B) : null, false);
+  return Promise.all(jobs);
+}
+
+/* ---------- controls ---------- */
+function fillSelect(sel) {
+  sel.innerHTML = "";
+  let og = null, last = null;
+  for (const o of OVERLAYS) {
+    if (o.group !== last) { og = document.createElement("optgroup"); og.label = o.group; sel.appendChild(og); last = o.group; }
+    const op = document.createElement("option"); op.value = o.id; op.textContent = o.label; og.appendChild(op);
+  }
+}
+function selfTrainNote(id) {
+  if (!id.startsWith("st_")) return "";
+  const src = S.w === "w058" ? "w060" : "w058";
+  return ` On this winding the model was adapted on unlabelled ${src} CT.`;
+}
+function syncControls() {
+  $(S.w).checked = true;
+  $("ovA").value = S.A; $("ovB").value = S.B;
+  $("cmp").checked = S.cmp; $("ovB").disabled = !S.cmp;
+  $("chipA").innerHTML = S.A === "none" ? "" : `<b>${apText(S.w, S.A)}</b>`;
+  $("chipB").innerHTML = S.cmp && S.B !== "none" ? `<b>${apText(S.w, S.B)}</b>` : "";
+  $("descA").textContent = OV[S.A].desc + selfTrainNote(S.A);
+  $("descB").textContent = S.cmp ? OV[S.B].desc + selfTrainNote(S.B) : "";
+  $("opacity").value = Math.round(S.opacity * 100); $("opacityOut").textContent = `${Math.round(S.opacity * 100)}%`;
+  $("thresh").value = Math.round(S.thresh * 100); $("threshOut").textContent = S.thresh.toFixed(2);
+  $("cmap").value = String(S.cmap);
+  $("layer").value = S.layer; $("layerOut").textContent = `${S.layer} / 15`;
+  $(`gt${S.gt}`).checked = true;
+  $("dim").checked = S.dim;
+  const wd = D.windings[S.w], [W, H] = wd.size;
+  $("windingInfo").innerHTML = `${(W * D.map_pitch_um / 1000).toFixed(1)} × ${(H * D.map_pitch_um / 1000).toFixed(1)} mm crop · ink prevalence <b>${f3(wd.ink_prevalence)}</b>`;
+  document.querySelectorAll(".preset").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === S.preset)));
+  renderTable();
+  updateTags();
+}
+
+function applyPreset(n) {
+  const p = PRESETS.find(q => q.n === n);
+  const changedW = S.w !== p.w;
+  Object.assign(S, { w: p.w, A: p.A, B: p.B, cmp: true, preset: n, split: 0.5 });
+  const r = D.rects[p.rect];
+  fitRect(r[0], r[1], r[2], r[3]);
+  $("reading").innerHTML = `<h2>${p.n} · ${p.title}</h2>${p.body()}`;
+  syncControls(); setTextures(); requestDraw();
+  if (changedW) prefetchLayers();
+}
+
+function buildPresets() {
+  const nav = $("presets");
+  for (const p of PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "preset"; b.dataset.n = p.n; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="n">${p.n}</span><span class="t"><b>${p.short}</b><span>${p.sub}</span></span>`;
+    b.addEventListener("click", () => applyPreset(p.n));
+    nav.appendChild(b);
+  }
+}
+
+function renderTable() {
+  const t = $("metrics");
+  const ws = ["w058", "w060"];
+  let h = `<thead><tr><th>Overlay</th>${ws.map(w => `<th>${w} AP</th><th></th><th>AUC</th><th>bare</th>`).join("")}</tr></thead><tbody>`;
+  let last = null;
+  for (const o of OVERLAYS) {
+    if (o.id === "none") continue;
+    if (o.group !== last) { h += `<tr class="grp"><td colspan="9">${o.group}</td></tr>`; last = o.group; }
+    const cls = [o.id === S.A ? "isA" : "", S.cmp && o.id === S.B ? "isB" : ""].join(" ").trim();
+    h += `<tr data-id="${o.id}" class="${cls}" title="Click: overlay A · Shift-click: overlay B"><td>${o.label}</td>`;
+    for (const w of ws) {
+      const m = met(w, o.id), prev = D.windings[w].ink_prevalence;
+      h += `<td class="n">${f3(m.ap)}</td><td class="bar"><div class="track"><div class="fill${NULLS.has(o.id) ? " null" : ""}" style="width:${(m.ap * 100).toFixed(1)}%"></div><div class="chance" style="left:${(prev * 100).toFixed(1)}%"></div></div></td><td class="n">${f3(m.auc)}</td><td class="n">${f3(m.bare)}</td>`;
+    }
+    h += `</tr>`;
+  }
+  t.innerHTML = h + "</tbody>";
+}
+
+function bindControls() {
+  fillSelect($("ovA")); fillSelect($("ovB"));
+  document.querySelectorAll('input[name="winding"]').forEach(r => r.addEventListener("change", () => {
+    S.w = r.value; S.preset = 0; fitAll(); syncControls(); setTextures(); prefetchLayers();
+  }));
+  $("ovA").addEventListener("change", e => { S.A = e.target.value; syncControls(); setTextures(); });
+  $("ovB").addEventListener("change", e => { S.B = e.target.value; syncControls(); setTextures(); });
+  $("cmp").addEventListener("change", e => { S.cmp = e.target.checked; syncControls(); setTextures(); requestDraw(); });
+  $("opacity").addEventListener("input", e => { S.opacity = +e.target.value / 100; $("opacityOut").textContent = `${e.target.value}%`; requestDraw(); });
+  $("thresh").addEventListener("input", e => { S.thresh = +e.target.value / 100; $("threshOut").textContent = S.thresh.toFixed(2); requestDraw(); });
+  $("cmap").addEventListener("change", e => { S.cmap = +e.target.value; requestDraw(); });
+  $("layer").addEventListener("input", e => { setLayer(+e.target.value); });
+  document.querySelectorAll('input[name="gt"]').forEach(r => r.addEventListener("change", () => { S.gt = +r.value; requestDraw(); }));
+  $("dim").addEventListener("change", e => { S.dim = e.target.checked; requestDraw(); });
+  $("fit").addEventListener("click", fitAll);
+  $("play").addEventListener("click", togglePlay);
+  $("metrics").addEventListener("click", e => {
+    const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+    if (e.shiftKey) { S.B = tr.dataset.id; S.cmp = true; } else S.A = tr.dataset.id;
+    syncControls(); setTextures();
+  });
+}
+
+function setLayer(k) {
+  S.layer = k; $("layer").value = k; $("layerOut").textContent = `${k} / 15`;
+  setTextures();
+}
+let playTimer = 0;
+function togglePlay() {
+  const btn = $("play");
+  if (playTimer) { clearTimeout(playTimer); playTimer = 0; btn.setAttribute("aria-pressed", "false"); btn.textContent = "Play"; return; }
+  btn.setAttribute("aria-pressed", "true"); btn.textContent = "Stop";
+  const step = () => {
+    const k = (S.layer + 1) % 16;
+    loadImg(ctURL(S.w, k)).then(() => { if (!playTimer) return; setLayer(k); playTimer = setTimeout(step, 260); }).catch(() => togglePlay());
+  };
+  playTimer = setTimeout(step, 10);
+}
+let prefetchToken = 0;
+async function prefetchLayers() {
+  const tok = ++prefetchToken, w = S.w;
+  for (let k = 0; k < 16; k++) { if (tok !== prefetchToken) return; try { await loadImg(ctURL(w, k)); } catch (e) { /* shown on use */ } }
+}
+
+/* ---------- pointer interaction ---------- */
+function pointerZoom(cx, cy, f) {
+  const [ix, iy] = screenToImage(cx, cy);
+  const s = Math.min(Math.max(S.view.scale * f, 0.03), 12);
+  const [cw, ch] = cssSize(flat.canvas);
+  S.view.scale = s;
+  S.view.cx = ix - (cx - cw / 2) / s; S.view.cy = iy - (cy - ch / 2) / s;
+  requestDraw();
+}
+function bindFlatPointer() {
+  const c = flat.canvas, pts = new Map();
+  let mode = null, last = null, pinch0 = 0;
+  const local = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const nearSplit = x => S.cmp && Math.abs(x - S.split * cssSize(c)[0]) < 14;
+  c.addEventListener("pointerdown", e => {
+    c.setPointerCapture(e.pointerId);
+    const p = local(e); pts.set(e.pointerId, p);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); mode = "pinch"; return; }
+    mode = nearSplit(p[0]) ? "split" : "pan"; last = p;
+    c.classList.toggle("grabbing", mode === "pan");
+  });
+  c.addEventListener("pointermove", e => {
+    const p = local(e);
+    if (!pts.has(e.pointerId)) { c.classList.toggle("splitting", nearSplit(p[0])); hover(p); return; }
+    pts.set(e.pointerId, p);
+    if (mode === "pinch" && pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch0 > 0) pointerZoom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch0);
+      pinch0 = d; return;
+    }
+    if (mode === "split") { S.split = Math.min(0.98, Math.max(0.02, p[0] / cssSize(c)[0])); requestDraw(); return; }
+    if (mode === "pan") {
+      S.view.cx -= (p[0] - last[0]) / S.view.scale; S.view.cy -= (p[1] - last[1]) / S.view.scale; last = p; requestDraw();
+    }
+    hover(p);
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size === 0) { mode = null; c.classList.remove("grabbing"); } else if (pts.size === 1) { mode = "pan"; last = [...pts.values()][0]; } };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  c.addEventListener("pointerleave", () => { if (!pts.size) $("readout").textContent = "Move over the map to read values."; });
+  c.addEventListener("wheel", e => { e.preventDefault(); const p = local(e); pointerZoom(p[0], p[1], Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  c.addEventListener("dblclick", fitAll);
+}
+
+let hoverSeq = 0;
+function hover(p) {
+  const [ix, iy] = screenToImage(p[0], p[1]);
+  const [W, H] = sizeOf(S.w);
+  const x = Math.floor(ix), y = Math.floor(iy);
+  const out = $("readout");
+  if (x < 0 || y < 0 || x >= W || y >= H) { out.textContent = "Move over the map to read values."; return; }
+  const seq = ++hoverSeq, w = S.w;
+  const useB = S.cmp && p[0] > S.split * cssSize(flat.canvas)[0];
+  const urls = [gtURL(w), S.A !== "none" ? mapURL(w, S.A) : null, S.cmp && S.B !== "none" ? mapURL(w, S.B) : null, ctURL(w, S.layer)];
+  Promise.all(urls.map(u => (u ? pixels(u) : Promise.resolve(null)))).then(([g, a, b, ct]) => {
+    if (seq !== hoverSeq) return;
+    const val = (im, xx, yy) => (im && xx < im.w && yy < im.h ? im.data[yy * im.w + xx] : null);
+    const gv = val(g, x, y);
+    const lab = gv == null ? "–" : gv > 190 ? "ink" : gv > 50 ? "bare papyrus" : "outside labels";
+    const parts = [`x <b>${(x * D.map_pitch_um / 1000).toFixed(2)}</b> mm`, `y <b>${(y * D.map_pitch_um / 1000).toFixed(2)}</b> mm`, `label <b>${lab}</b>`];
+    const av = val(a, x, y), bv = val(b, x, y), cv = val(ct, x >> 1, y >> 1);
+    if (av != null) parts.push(`A <b>${(av / 255).toFixed(2)}</b>${useB ? "" : " ◂"}`);
+    if (bv != null) parts.push(`B <b>${(bv / 255).toFixed(2)}</b>${useB ? " ◂" : ""}`);
+    if (cv != null) parts.push(`CT layer ${S.layer} <b>${cv}</b>/255`);
+    out.innerHTML = parts.map(s => `<span>${s}</span>`).join("");
+  });
+}
+
+function bindMeshPointer() {
+  const c = mesh.canvas, pts = new Map();
+  let last = null, pinch0 = 0;
+  const local = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener("pointerdown", e => { c.setPointerCapture(e.pointerId); const p = local(e); pts.set(e.pointerId, p); last = p; c.classList.add("grabbing");
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  c.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = local(e); pts.set(e.pointerId, p);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0) S.cam.dist = Math.min(8, Math.max(0.6, S.cam.dist * pinch0 / d)); pinch0 = d; requestDraw(); return; }
+    S.cam.yaw -= (p[0] - last[0]) * 0.008; S.cam.pitch = Math.min(1.5, Math.max(-1.5, S.cam.pitch + (p[1] - last[1]) * 0.008)); last = p; requestDraw();
+  });
+  const end = e => { pts.delete(e.pointerId); if (!pts.size) c.classList.remove("grabbing"); else last = [...pts.values()][0]; };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  c.addEventListener("wheel", e => { e.preventDefault(); S.cam.dist = Math.min(8, Math.max(0.6, S.cam.dist * Math.exp(e.deltaY * 0.0012))); requestDraw(); }, { passive: false });
+  c.addEventListener("dblclick", () => { Object.assign(S.cam, { yaw: 0.9, pitch: 0.35, dist: 3.1 }); requestDraw(); });
+}
+
+/* ---------- boot ---------- */
+function noGL(box, msg) { const d = document.createElement("div"); d.className = "nogl"; d.textContent = msg; $(box).appendChild(d); }
+function start() {
+  buildPresets(); bindControls();
+  let okF = false, okM = false;
+  try { okF = initFlat(); } catch (e) { console.error(e); }
+  try { okM = initMesh(); } catch (e) { console.error(e); }
+  if (!okF) noGL("flatBox", "This view needs WebGL 2, which this browser didn't provide. The table below still has every score.");
+  if (!okM) noGL("meshBox", "The 3D view needs WebGL 2.");
+  if (okF) bindFlatPointer();
+  if (okM) bindMeshPointer();
+  const ro = new ResizeObserver(() => resize());
+  ro.observe(flat.canvas); ro.observe(mesh.canvas);
+  resize();
+  applyPreset(1);
+  prefetchLayers();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+</script>
