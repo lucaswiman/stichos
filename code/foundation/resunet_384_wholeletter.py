@@ -612,7 +612,7 @@ def save_visual_letter_gallery(w058_item, w060_item, viz_maps_58, viz_maps_60, r
     rows = [
         ("Raw CT (unseen PHerc. 1447 w058 — ~2 cm wide strip)", w058_item["ct"][6, y0:y1, x0:x1], "gray", None),
         ("Ground-Truth Ink (unseen during training)", w058_item["ink"][y0:y1, x0:x1].astype(float), "gray", (0, 1)),
-        ("Reference: argus-v3 (trained WITH PHerc. 1447)", arg_wide, "magma", (0, 1)),
+        ("Reference: argus-v3 (zero-shot on PHerc. 1447)", arg_wide, "magma", (0, 1)),
     ]
     for k in viz_maps_58:
         r = results[k]["PHerc1447_w058"]
@@ -637,7 +637,7 @@ def save_visual_letter_gallery(w058_item, w060_item, viz_maps_58, viz_maps_60, r
 
     cols = [
         ("GT Ink (K A)", w058_item["ink"][fy : fy + 1024, fx : fx + 1024].astype(float), "gray", (0, 1)),
-        ("argus-v3 (trained w/ 1447)", arg_ka, "magma", (0, 1)),
+        ("argus-v3 (zero-shot)", arg_ka, "magma", (0, 1)),
     ]
     for k in viz_maps_58:
         r = results[k]["PHerc1447_w058"]

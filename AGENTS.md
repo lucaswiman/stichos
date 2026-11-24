@@ -21,7 +21,7 @@ This is a **personal project** with a tight budget. The overarching goal is to g
 ### 2. Stream Directly From/To S3 (Minimize Egress & EBS Overhead)
 - Read inputs from and write outputs directly to **S3** rather than maintaining persistent EBS volumes or manual file copies.
 - Co-locate AWS Batch compute, ECR, CodeBuild, and our project S3 bucket in **`us-east-2`** (our quota-approved region) so all compute↔project-S3 traffic is free (`$0`) and high-bandwidth.
-- Because the public Vesuvius open-data bucket is in `us-east-1` (cross-region transfer is `~$0.02/GB` if billed), **do not stream terabytes repeatedly cross-region across epochs**; instead, materialize compact, curated training shards/chunks into our `us-east-2` S3 bucket once (or under `tmp/` with expiration) and read from `us-east-2` during multi-epoch training.
+- Because `vesuvius-challenge-open-data` (`us-east-1`) is a public AWS Open Data bucket (not Requester Pays; unsigned reads work), streaming from it into `us-east-2` incurs `$0` transfer cost on our account—prefer direct streaming/local-NVMe caching during training rather than paying to duplicate terabytes into our own S3 bucket, only materializing compact shards into our `us-east-2` `tmp/` prefix if cross-region latency bottlenecks GPU utilization.
 - *Judgment call:* When training repeatedly over chunks/shards, staging compressed shards onto the instance's free **ephemeral local NVMe SSD** (instead of paying for large EBS volumes or starving the GPU on repeated HTTP GETs) aligns with this goal—keep persistent state in S3.
 
 ### 3. Infrequent Access Tier for Permanent Artifacts
