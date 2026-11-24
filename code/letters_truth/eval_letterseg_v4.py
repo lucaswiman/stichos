@@ -34,7 +34,7 @@ def load_v4(tag):
 
 
 @torch.no_grad()
-def infer_v4(net, P):
+def infer_v4(net, P, res=256):
     Pt = torch.from_numpy(np.ascontiguousarray(P, dtype=np.float32)).to(dev)
     H = P.shape[0]
     h = H // 4
@@ -45,7 +45,7 @@ def infer_v4(net, P):
     n4 = torch.zeros(h, h, device=dev)
     for y in range(0, H - 1023, 256):
         for x in range(0, H - 1023, 256):
-            inp = pages.soft_rank(F.interpolate(Pt[y : y + 1024, x : x + 1024][None, None], size=256, mode="area")).view(1, 1, 256, 256)
+            inp = pages.soft_rank(F.interpolate(Pt[y : y + 1024, x : x + 1024][None, None], size=res, mode="area")).view(1, 1, res, res)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 zi, zc, zh = net(inp)
             ink[y : y + 1024, x : x + 1024] += F.interpolate(torch.sigmoid(zi.float()), size=1024, mode="bilinear", align_corners=False)[0, 0]
@@ -58,6 +58,7 @@ def infer_v4(net, P):
 
 def main():
     tags = sys.argv[1:3] if len(sys.argv) >= 3 else ["foldA_v4", "foldB_v4"]
+    img_res = int(sys.argv[3]) if len(sys.argv) >= 4 else (192 if "v5" in tags[0] else 256)
     nets = [load_v4(t) for t in tags]
     T = [t for t in json.load(open(R / "outputs/letters_truth/truth.json")) if t["ed_status"] in ("r", "u")]
     regs = sorted(set(t["reg"] for t in T))
@@ -134,7 +135,7 @@ def main():
         C = DL.canon(reg)
         P0 = np.load(f"{R}/outputs/scorer_loss/wtl/P0_{reg}.npy").astype(np.float32)
         for name, img in (("standard map", C), ("weak map", P0)):
-            ink, cls, ctr = infer_v4(net, img)
+            ink, cls, ctr = infer_v4(net, img, res=img_res)
             told, found, ident, dets, ident2 = read(ink, cls, ctr, Tr, img)
             r = dict(n=len(Tr), told=told, found=found, ident=ident, ident_clf=ident2)
             if name == "weak map":

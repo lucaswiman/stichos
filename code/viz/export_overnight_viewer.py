@@ -93,7 +93,9 @@ def b64(a):
 def main():
     torch.set_float32_matmul_precision("high")
     OUT.mkdir(parents=True, exist_ok=True)
-    res, nets = load_letterseg_suites(device="cuda")["v1"]
+    suites = load_letterseg_suites(device="cuda")
+    res, nets = suites["v1"]
+    res5, nets5 = suites["v5"]
     hf = np.load(CACHE / "hf_epoch9_1447.npz")
     rn128 = np.load(CACHE / "scratch_scaled_100pct.npz")
     rn384 = np.load(CACHE / "resunet384_scratch.npz")
@@ -144,6 +146,17 @@ def main():
         maps["tta_hf_ens"] = 0.7 * tta + 0.3 * base["hf9"]
         maps["rn384_up"] = ls_view(nets, res, base["rn384"], 0)
         maps["rn384_rev_up"] = ls_view(nets, res, base["rn384_rev"], 0)
+        # LetterSeg v5 (noisy-CT prior) overlays + reversed-depth null
+        rn128_v5 = ls_view(nets5, res5, base["rn128"], 0)
+        maps["rn128_v5_up"] = rn128_v5
+        maps["rn128_v5_b50"] = 0.5 * np.nan_to_num(base["rn128"]) + 0.5 * rn128_v5
+        maps["rn128_v5_side"] = ls_view(nets5, res5, base["rn128"], 1)
+        hf9_v5 = ls_view(nets5, res5, base["hf9"], 0)
+        maps["hf9_v5_b50"] = 0.5 * np.nan_to_num(base["hf9"]) + 0.5 * hf9_v5
+        tta_v5 = ls_view(nets5, res5, base["argus_tta"], 0)
+        maps["tta_v5_up"] = tta_v5
+        maps["tta_v5_b50"] = 0.5 * tta + 0.5 * tta_v5
+        maps["rn384_rev_v5_up"] = ls_view(nets5, res5, base["rn384_rev"], 0)
         src = other[w]
         for tag, fn in (("st_raw", "raw_conf_selftrain"), ("st_greek", "greek_prior_selftrain"), ("st_rev", "rev_null_control")):
             fp = H2 / f"{src}_to_{w}_{fn}_prob.npy"

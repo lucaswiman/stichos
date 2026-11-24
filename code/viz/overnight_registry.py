@@ -21,24 +21,35 @@ OVERLAYS = [
     {"id": "tta_up_b50", "group": "Blends with argus TTA", "label": "½ argus TTA + ½ LetterSeg upright", "desc": "Average of argus-v3 TTA and LetterSeg upright run on it."},
     {"id": "tta_side_b50", "group": "Blends with argus TTA", "label": "½ argus TTA + ½ LetterSeg sideways", "desc": "Average of argus-v3 TTA and LetterSeg run sideways on it."},
     {"id": "tta_hf_ens", "group": "Blends with argus TTA", "label": "0.7 argus TTA + 0.3 hf-epoch-9", "desc": "Pixel-wise weighted average of the two strongest CT models."},
+    {"id": "rn128_v5_up", "group": "LetterSeg v5 (noisy-CT prior)", "label": "ResUNet128 + LetterSeg v5 upright (pure)", "desc": "LetterSeg v5 (ResNet-34 + 2D-RoPE @ 192px, 85% HomerComp + noisy-CT clutter) run upright on ResUNet128."},
+    {"id": "rn128_v5_b50", "group": "LetterSeg v5 (noisy-CT prior)", "label": "½ ResUNet128 + ½ LetterSeg v5 upright", "desc": "50/50 blend of ResUNet128 and upright LetterSeg v5 (lifts w060 0.572 -> 0.587 AP / 0.766 AUC)."},
+    {"id": "rn128_v5_side", "group": "LetterSeg v5 (noisy-CT prior)", "label": "ResUNet128 + LetterSeg v5 sideways 90° (control)", "desc": "LetterSeg v5 run on ResUNet128 turned 90°, then turned back."},
+    {"id": "hf9_v5_b50", "group": "LetterSeg v5 (noisy-CT prior)", "label": "½ hf-epoch-9 + ½ LetterSeg v5 upright", "desc": "50/50 blend of Studio hf-epoch-9 and upright LetterSeg v5 (lifts w060 0.578 -> 0.605 AP / 0.724 AUC)."},
+    {"id": "tta_v5_up", "group": "LetterSeg v5 (noisy-CT prior)", "label": "argus TTA + LetterSeg v5 upright (pure)", "desc": "Pure upright LetterSeg v5 on argus-v3 TTA (lifts w058 0.763/0.872 -> 0.771 AP / 0.884 AUC)."},
+    {"id": "tta_v5_b50", "group": "LetterSeg v5 (noisy-CT prior)", "label": "½ argus TTA + ½ LetterSeg v5 upright", "desc": "50/50 blend of argus-v3 TTA and upright LetterSeg v5."},
     {"id": "st_raw", "group": "Cross-winding self-training (ResUNet384)", "label": "Raw-confidence pseudo-labels", "desc": "ResUNet384 adapted for 300 steps on unlabelled CT of the other winding (50% donor replay), pseudo-labels from its own confident pixels."},
     {"id": "st_greek", "group": "Cross-winding self-training (ResUNet384)", "label": "Greek-prior pseudo-labels", "desc": "As above, with pseudo-labels from LetterSeg run on the map."},
     {"id": "argus_rev", "group": "Reversed-depth nulls", "label": "argus-v3, reversed depth", "desc": "argus-v3 (one pass) on the CT layers in reverse order. Should find nothing.", "null": True},
     {"id": "hf9_rev", "group": "Reversed-depth nulls", "label": "hf-epoch-9, reversed depth", "desc": "Studio hf-epoch-9 on reversed layers.", "null": True},
     {"id": "rn384_rev", "group": "Reversed-depth nulls", "label": "ResUNet384, reversed depth", "desc": "ResUNet384 on reversed layers.", "null": True},
-    {"id": "rn384_rev_up", "group": "Reversed-depth nulls", "label": "ResUNet384 reversed + LetterSeg upright", "desc": "LetterSeg upright on the reversed-depth ResUNet384 map: does the Greek prior invent letters from nothing?", "null": True},
+    {"id": "rn384_rev_up", "group": "Reversed-depth nulls", "label": "ResUNet384 reversed + LetterSeg v1 upright", "desc": "LetterSeg v1 upright on the reversed-depth ResUNet384 map: does the Greek prior invent letters from nothing?", "null": True},
+    {"id": "rn384_rev_v5_up", "group": "Reversed-depth nulls", "label": "ResUNet384 reversed + LetterSeg v5 upright", "desc": "LetterSeg v5 upright on the reversed-depth ResUNet384 map (null control).", "null": True},
     {"id": "st_rev", "group": "Reversed-depth nulls", "label": "Self-training on reversed depth", "desc": "Neon's cross-winding self-training pipeline run on reversed-depth CT.", "null": True},
 ]
 
-# LetterSeg v1 runs whose letters (class map, centres) the viewer draws.
+# LetterSeg runs whose letters (class map, centres) the viewer draws.
 # input: a base map computed in export_overnight_letters.py; k: dihedral view (0 upright, 1 turned 90° CCW, 4 mirrored);
-# ink: overlay id whose map is this run's ink output, or None to write m_ls_{id}.jpg
+# suite: "v1" (default) or "v5"; ink: overlay id whose map is this run's ink output, or None to write m_ls_{id}.jpg
 LETTER_RUNS = [
-    {"id": "rn128_up", "input": "rn128", "k": 0, "ink": "rn128_up", "label": "On ResUNet128, upright"},
-    {"id": "rn128_side", "input": "rn128", "k": 1, "ink": "rn128_side", "label": "On ResUNet128, turned 90° (control)"},
-    {"id": "rn128_mirror", "input": "rn128", "k": 4, "ink": "rn128_mirror", "label": "On ResUNet128, mirrored (control)"},
-    {"id": "rn384_up", "input": "rn384", "k": 0, "ink": "rn384_up", "label": "On ResUNet384, upright"},
-    {"id": "tta_up", "input": "argus_tta", "k": 0, "ink": None, "label": "On argus-v3 TTA, upright"},
-    {"id": "rn384_rev_up", "input": "rn384_rev", "k": 0, "ink": "rn384_rev_up", "label": "On reversed-depth ResUNet384 (null)"},
-    {"id": "gt_up", "input": "gt", "k": 0, "ink": None, "label": "On the ground-truth ink (reference)"},
+    {"id": "rn128_up", "input": "rn128", "k": 0, "suite": "v1", "ink": "rn128_up", "label": "v1 on ResUNet128, upright"},
+    {"id": "rn128_side", "input": "rn128", "k": 1, "suite": "v1", "ink": "rn128_side", "label": "v1 on ResUNet128, turned 90° (control)"},
+    {"id": "rn128_mirror", "input": "rn128", "k": 4, "suite": "v1", "ink": "rn128_mirror", "label": "v1 on ResUNet128, mirrored (control)"},
+    {"id": "rn384_up", "input": "rn384", "k": 0, "suite": "v1", "ink": "rn384_up", "label": "v1 on ResUNet384, upright"},
+    {"id": "tta_up", "input": "argus_tta", "k": 0, "suite": "v1", "ink": None, "label": "v1 on argus-v3 TTA, upright"},
+    {"id": "rn384_rev_up", "input": "rn384_rev", "k": 0, "suite": "v1", "ink": "rn384_rev_up", "label": "v1 on reversed-depth ResUNet384 (null)"},
+    {"id": "gt_up", "input": "gt", "k": 0, "suite": "v1", "ink": None, "label": "v1 on the ground-truth ink (reference)"},
+    {"id": "rn128_v5_up", "input": "rn128", "k": 0, "suite": "v5", "ink": "rn128_v5_up", "label": "v5 on ResUNet128, upright"},
+    {"id": "tta_v5_up", "input": "argus_tta", "k": 0, "suite": "v5", "ink": "tta_v5_up", "label": "v5 on argus-v3 TTA, upright"},
+    {"id": "rn384_rev_v5_up", "input": "rn384_rev", "k": 0, "suite": "v5", "ink": "rn384_rev_v5_up", "label": "v5 on reversed-depth ResUNet384 (null)"},
+    {"id": "gt_v5_up", "input": "gt", "k": 0, "suite": "v5", "ink": None, "label": "v5 on the ground-truth ink (reference)"},
 ]

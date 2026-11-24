@@ -298,6 +298,12 @@ def load_letterseg_suites(device="cuda"):
         nB = LetterSegV4(pretrained_backbone=False).to(device)
         nB.load_state_dict(torch.load(ROOT / "outputs/letterseg/foldB_v4.pt", map_location="cpu", weights_only=True))
         suites["v4"] = (256, {"A": nA.eval(), "B": nB.eval()})
+    if (ROOT / "outputs/letterseg/foldA_v5.pt").exists() and (ROOT / "outputs/letterseg/foldB_v5.pt").exists():
+        nA = LetterSegV4(pretrained_backbone=False).to(device)
+        nA.load_state_dict(torch.load(ROOT / "outputs/letterseg/foldA_v5.pt", map_location="cpu", weights_only=True))
+        nB = LetterSegV4(pretrained_backbone=False).to(device)
+        nB.load_state_dict(torch.load(ROOT / "outputs/letterseg/foldB_v5.pt", map_location="cpu", weights_only=True))
+        suites["v5"] = (192, {"A": nA.eval(), "B": nB.eval()})
     return suites
 
 

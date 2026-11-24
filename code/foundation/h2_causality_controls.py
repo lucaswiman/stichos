@@ -225,10 +225,10 @@ def main():
         ("Ground-Truth Ink (unseen)", w58["ink"][y0:y1, x0:x1].astype(float), "gray", (0, 1)),
         (f"Zero-Shot Our ResUNet (2 scrolls, scratch_scaled) | AP={r_sc['base']['ap']:.3f} AUC={r_sc['base']['auc']:.3f}", saved_viz["scratch_scaled_100pct"]["raw"][y0:y1, x0:x1], "magma", (0, 1)),
         (f"Control: Generic Gaussian Blur (s=8) on Our ResUNet | AP={r_sc['all_generic_spatial']['gauss_s8']['ap']:.3f} AUC={r_sc['all_generic_spatial']['gauss_s8']['auc']:.3f}", saved_viz["scratch_scaled_100pct"]["gauss"][y0:y1, x0:x1], "magma", (0, 1)),
-        (f"Control: LetterSeg v1 SIDEWAYS (90°) on Our ResUNet | AP={r_sc['views']['k1_rot90']['pure_ls_ap']:.3f} AUC={r_sc['views']['k1_rot90']['pure_ls_auc']:.3f}", saved_viz["scratch_scaled_100pct"]["rot90"][y0:y1, x0:x1], "magma", (0, 1)),
-        (f"Hypothesis (2): LetterSeg v1 UPRIGHT Ancient Greek on Our ResUNet | AP={r_sc['views']['k0_upright']['pure_ls_ap']:.3f} AUC={r_sc['views']['k0_upright']['pure_ls_auc']:.3f}", saved_viz["scratch_scaled_100pct"]["upright"][y0:y1, x0:x1], "magma", (0, 1)),
+        (f"Control: LetterSeg {sname} SIDEWAYS (90°) on Our ResUNet | AP={r_sc['views']['k1_rot90']['pure_ls_ap']:.3f} AUC={r_sc['views']['k1_rot90']['pure_ls_auc']:.3f}", saved_viz["scratch_scaled_100pct"]["rot90"][y0:y1, x0:x1], "magma", (0, 1)),
+        (f"Hypothesis (2): LetterSeg {sname} UPRIGHT Ancient Greek on Our ResUNet | AP={r_sc['views']['k0_upright']['pure_ls_ap']:.3f} AUC={r_sc['views']['k0_upright']['pure_ls_auc']:.3f}", saved_viz["scratch_scaled_100pct"]["upright"][y0:y1, x0:x1], "magma", (0, 1)),
         (f"Reference: argus256tta (zero-shot) | AP={r_ar['base']['ap']:.3f} AUC={r_ar['base']['auc']:.3f}", saved_viz["argus256tta"]["raw"][y0:y1, x0:x1], "magma", (0, 1)),
-        (f"Hypothesis (2): LetterSeg v1 UPRIGHT Ancient Greek on argus256tta | AP={r_ar['views']['k0_upright']['pure_ls_ap']:.3f} AUC={r_ar['views']['k0_upright']['pure_ls_auc']:.3f}", saved_viz["argus256tta"]["upright"][y0:y1, x0:x1], "magma", (0, 1)),
+        (f"Hypothesis (2): LetterSeg {sname} UPRIGHT Ancient Greek on argus256tta | AP={r_ar['views']['k0_upright']['pure_ls_ap']:.3f} AUC={r_ar['views']['k0_upright']['pure_ls_auc']:.3f}", saved_viz["argus256tta"]["upright"][y0:y1, x0:x1], "magma", (0, 1)),
     ]
     fig, axes = plt.subplots(len(rows), 1, figsize=(15, 3.2 * len(rows)), dpi=130, facecolor="white")
     for ax, (title, img, cm, cl) in zip(axes, rows):

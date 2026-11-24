@@ -74,7 +74,7 @@ def peaks(ctr, cls, ink4, gt_ink, mask):
 
 def main():
     torch.set_float32_matmul_precision("high")
-    res, nets = load_letterseg_suites(device="cuda")["v1"]
+    suites = load_letterseg_suites(device="cuda")
     hf_rn128 = np.load(CACHE / "scratch_scaled_100pct.npz")
     hf_rn384 = np.load(CACHE / "resunet384_scratch.npz")
     letters = {"classes": LET, "window_px": WIN, "runs": {r["id"]: r for r in LETTER_RUNS}, "windings": {}}
@@ -93,8 +93,9 @@ def main():
         letters["windings"][wn] = {}
         for r in LETTER_RUNS:
             run, src, k = r["id"], r["input"], r["k"]
+            res_r, nets_r = suites[r.get("suite", "v1")]
             ink_name = f"m_{r['ink']}" if r["ink"] else None
-            ink, ctr, cls, ink4 = run_letters(nets, res, base[src], k, h, w)
+            ink, ctr, cls, ink4 = run_letters(nets_r, res_r, base[src], k, h, w)
             let = cls.sum(-1)
             Image.fromarray(cls.argmax(-1).astype(np.uint8)).save(wd / f"l_{run}_cls.png", optimize=True)
             Image.fromarray(np.clip(let * 255 + 0.5, 0, 255).astype(np.uint8)).save(wd / f"l_{run}_let.png", optimize=True)
