@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;600&family=Noto+Serif:wght@600&display=swap">
 <style>
 /* Layout: a light table for CT. Controls rail on the left; the flattened surface fills the stage; the surface in scroll space and the reading sit beneath it.
    One dark world on purpose: ink maps are read on black, and the chrome takes the colour of carbonized papyrus. */
@@ -19,6 +19,7 @@
   --f-display: "Spectral", Georgia, "Times New Roman", serif;
   --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --f-greek: "Noto Serif", "Times New Roman", serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
   --t-xs: 11.5px; --t-sm: 13px; --t-md: 14.5px; --t-lg: 18px; --t-xl: 30px;
 }
@@ -41,7 +42,7 @@ p { margin: 0; }
 header.top { display: flex; flex-direction: column; gap: var(--s2); }
 
 /* gallery panels */
-.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); }
 .preset { text-align: left; background: var(--soot); color: var(--papyrus); border: 1px solid var(--rule); border-radius: 6px; padding: var(--s3); cursor: pointer; font: inherit; display: flex; gap: var(--s3); align-items: baseline; }
 .preset:hover { border-color: var(--ash); }
 .preset[aria-pressed="true"] { border-color: var(--ochre); box-shadow: inset 0 0 0 1px var(--ochre); }
@@ -83,6 +84,7 @@ input[type=range] { width: 100%; accent-color: var(--ochre); }
 .viewport.mesh { aspect-ratio: 4 / 3; width: 100%; }
 .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .viewport canvas.grabbing { cursor: grabbing; }
+.viewport canvas.labels { pointer-events: none; cursor: default; }
 .viewport canvas.splitting { cursor: ew-resize; }
 .tag { position: absolute; top: var(--s2); font: 500 var(--t-xs)/1.3 var(--f-data); background: rgba(20, 17, 14, 0.82); color: var(--papyrus); padding: 4px 7px; border-radius: 4px; pointer-events: none; max-width: 46%; }
 .tag.l { left: var(--s2); } .tag.r { right: var(--s2); text-align: right; }
@@ -102,6 +104,11 @@ input[type=range] { width: 100%; accent-color: var(--ochre); }
 .reading .claim { border-left: 2px solid var(--rule); padding-left: var(--s3); font-style: italic; color: var(--papyrus); }
 .reading .num { font-family: var(--f-data); font-size: 0.93em; font-variant-numeric: tabular-nums; color: var(--papyrus); }
 .reading .lowv { color: var(--low); }
+.mini { overflow-x: auto; }
+.mini table { min-width: 0; font-size: var(--t-xs); }
+.mini th, .mini td { padding: 5px 8px; }
+.mini tbody tr { cursor: default; }
+.glyph { font-family: var(--f-greek); color: var(--papyrus); }
 
 /* table */
 .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--soot); }
@@ -137,7 +144,7 @@ td.bar { width: 150px; }
   .rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
   .ctl + .ctl { border-top: 0; padding-top: 0; }
   .lower { grid-template-columns: 1fr; }
-  .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .presets { grid-template-columns: 1fr; }
@@ -151,7 +158,7 @@ td.bar { width: 150px; }
   <header class="top">
     <p class="eyebrow">PHerc. 1447 · windings w058 and w060 · labels never used in training</p>
     <h1>Overnight Experiments Viewer</h1>
-    <p class="lede">Neon's overnight gallery as something you can move through. Every ink map from its four panels is drawn on the exact locked evaluation crops: over the 16 CT layers of the flattened surface, and draped on the published surface mesh in scroll coordinates. The AP and AUC figures are recomputed on the same certainty-masked pixels.</p>
+    <p class="lede">Neon's overnight gallery as something you can move through. Every ink map from its four panels is drawn on the exact locked evaluation crops: over the 16 CT layers of the flattened surface, and draped on the published surface mesh in scroll coordinates. LetterSeg's own reading is shown too: the letter it names at each place and where it puts letter centres. The AP and AUC figures are recomputed on the same certainty-masked pixels.</p>
   </header>
 
   <nav class="presets" id="presets" aria-label="Gallery panels"></nav>
@@ -194,6 +201,16 @@ td.bar { width: 150px; }
       </div>
 
       <div class="ctl">
+        <label class="lbl" for="lsRun">LetterSeg letters</label>
+        <select id="lsRun"></select>
+        <label class="check"><input type="checkbox" id="lsColor" checked> Colour strokes by named letter</label>
+        <label class="check"><input type="checkbox" id="lsLabels" checked> Mark letter centres</label>
+        <label class="lbl" for="lsMin">Minimum centre strength <output id="lsMinOut">0.20</output></label>
+        <input type="range" id="lsMin" min="3" max="80" value="20">
+        <p class="desc" id="lsDesc"></p>
+      </div>
+
+      <div class="ctl">
         <label class="lbl" for="layer">CT layer (model input order) <output id="layerOut">7 / 15</output></label>
         <div class="row">
           <input type="range" id="layer" min="0" max="15" value="7">
@@ -219,6 +236,7 @@ td.bar { width: 150px; }
       <div class="panel">
         <div class="viewport flat" id="flatBox">
           <canvas id="flat" aria-label="Flattened surface with ink overlays"></canvas>
+          <canvas id="flatLabels" class="labels" aria-hidden="true"></canvas>
           <div class="tag l" id="tagA"></div>
           <div class="tag r" id="tagB"></div>
           <div class="scalebar" id="scalebar"><i></i><span></span></div>
@@ -234,7 +252,7 @@ td.bar { width: 150px; }
             <canvas id="mesh" aria-label="Published surface mesh of both windings in scroll coordinates"></canvas>
             <div class="status" id="status2" hidden></div>
           </div>
-          <p class="cap" id="meshCap">Published tifxyz surfaces of both crops in native 8.64 µm voxels. The active winding carries overlay A on the current CT layer; the other is shown plain. The pale box is the area in the flat view. Drag to orbit, scroll to zoom, double-click to reset.</p>
+          <p class="cap" id="meshCap">Published tifxyz surfaces of both crops in native 8.64 µm voxels. The active winding carries overlay A on the current CT layer, and LetterSeg's letter colours when they are on; the other is shown plain. The pale box is the area in the flat view. Drag to orbit, scroll to zoom, double-click to reset.</p>
         </div>
         <section class="reading" id="reading" aria-live="polite"></section>
       </div>
@@ -272,8 +290,9 @@ td.bar { width: 150px; }
       <li>Crops match <code>locked_eval.py</code>: the certainty mask's bounding box plus 48 px on the 9.6 µm map grid. Maps are shown at 9.6 µm. CT is shown at half resolution (19.2 µm), contrast-stretched per winding.</li>
       <li>Maps are stored as 8-bit JPEG for display. The scores in the table were computed in floating point before export.</li>
       <li><code>h2_causality_controls.py</code> did not save the LetterSeg maps, so they were recomputed with LetterSeg v1 (folds A and B) on the same inputs. They match Neon's scores to within 0.001 AP. One exception: “sideways” here is the 90° view only, while Neon averaged 90° and 270° (0.652 vs 0.659 on w058).</li>
+      <li>LetterSeg letters come from re-running LetterSeg v1 and keeping its class and centre outputs. Centres are peaks of the centre map with no stronger peak within 2.7 mm (Neon's 71-cell window); each is named by the letter with the largest share of class × ink mass within 41 cells (1.6 mm). For turned or mirrored runs every output is mapped back to the original frame. The ground-truth reference run feeds LetterSeg the human ink labels instead of a model map.</li>
       <li>The self-training maps are Neon's saved outputs. On w060 the model was adapted on unlabelled w058 CT, and on w058 on unlabelled w060 CT.</li>
-      <li>Regenerate with <code>code/viz/export_overnight_viewer.py</code> then <code>code/viz/build_overnight_viewer.py</code>.</li>
+      <li>Regenerate everything with <code>.venv/bin/python -I code/viz/overnight_viewer.py</code> (add <code>--serve</code> to view it locally). Overlays and LetterSeg runs are listed in <code>code/viz/overnight_registry.py</code>.</li>
     </ul>
   </section>
 </div>
@@ -282,31 +301,15 @@ td.bar { width: 150px; }
 "use strict";
 const D = /*DATA*/null;
 
-const OVERLAYS = [
-  { id: "none", group: "None", label: "CT only", desc: "No overlay." },
-  { id: "argus", group: "CT ink models", label: "argus-v3, one pass", desc: "Published argus-v3, 128 px tiles, no test-time augmentation." },
-  { id: "argus_tta", group: "CT ink models", label: "argus-v3, 256 px + 8× TTA", desc: "argus-v3 on 256 px tiles averaged over 4 rotations × flip. The strongest single model here." },
-  { id: "hf9", group: "CT ink models", label: "Studio hf-epoch-9", desc: "Studio's 223M DeepResidualUNet after 74,250 updates on PHerc0814, 0841 and 0009B sparse labels. Seamless tiling." },
-  { id: "rn128", group: "CT ink models", label: "ResUNet128, 2 donor scrolls", desc: "Neon's 3D→2D ResUNet (scratch, 100% labels) trained on PHerc0814 and PHerc0009B." },
-  { id: "rn384", group: "CT ink models", label: "ResUNet384, 2 donor scrolls", desc: "Neon's 5-stage whole-letter ResUNet on 384 px tiles, trained from scratch on the same two donors." },
-  { id: "rn128_blur8", group: "Greek prior on ResUNet128", label: "Gaussian blur σ = 8 (control)", desc: "Generic smoothing control: the ResUNet128 map blurred with σ = 8 px." },
-  { id: "rn128_up", group: "Greek prior on ResUNet128", label: "LetterSeg upright", desc: "LetterSeg v1 (trained on Greek papyri and Scroll 1 noise) run on the ResUNet128 map in reading orientation. Output is LetterSeg's ink channel alone." },
-  { id: "rn128_side", group: "Greek prior on ResUNet128", label: "LetterSeg sideways 90° (control)", desc: "The same LetterSeg run on the map turned 90°, then turned back." },
-  { id: "rn128_mirror", group: "Greek prior on ResUNet128", label: "LetterSeg mirrored (control)", desc: "The same LetterSeg run on the mirrored map, then mirrored back." },
-  { id: "rn384_up", group: "Greek prior on ResUNet384", label: "LetterSeg upright", desc: "LetterSeg v1 upright on the ResUNet384 map." },
-  { id: "tta_up_b50", group: "Blends with argus TTA", label: "½ argus TTA + ½ LetterSeg upright", desc: "Average of argus-v3 TTA and LetterSeg upright run on it." },
-  { id: "tta_side_b50", group: "Blends with argus TTA", label: "½ argus TTA + ½ LetterSeg sideways", desc: "Average of argus-v3 TTA and LetterSeg run sideways on it." },
-  { id: "tta_hf_ens", group: "Blends with argus TTA", label: "0.7 argus TTA + 0.3 hf-epoch-9", desc: "Pixel-wise weighted average of the two strongest CT models." },
-  { id: "st_raw", group: "Cross-winding self-training (ResUNet384)", label: "Raw-confidence pseudo-labels", desc: "ResUNet384 adapted for 300 steps on unlabelled CT of the other winding (50% donor replay), pseudo-labels from its own confident pixels." },
-  { id: "st_greek", group: "Cross-winding self-training (ResUNet384)", label: "Greek-prior pseudo-labels", desc: "As above, with pseudo-labels from LetterSeg run on the map." },
-  { id: "argus_rev", group: "Reversed-depth nulls", label: "argus-v3, reversed depth", desc: "argus-v3 (one pass) on the CT layers in reverse order. Should find nothing." },
-  { id: "hf9_rev", group: "Reversed-depth nulls", label: "hf-epoch-9, reversed depth", desc: "Studio hf-epoch-9 on reversed layers." },
-  { id: "rn384_rev", group: "Reversed-depth nulls", label: "ResUNet384, reversed depth", desc: "ResUNet384 on reversed layers." },
-  { id: "rn384_rev_up", group: "Reversed-depth nulls", label: "ResUNet384 reversed + LetterSeg upright", desc: "LetterSeg upright on the reversed-depth ResUNet384 map: does the Greek prior invent letters from nothing?" },
-  { id: "st_rev", group: "Reversed-depth nulls", label: "Self-training on reversed depth", desc: "Neon's cross-winding self-training pipeline run on reversed-depth CT." },
-];
+const OVERLAYS = [{ id: "none", group: "None", label: "CT only", desc: "No overlay." }].concat(D.overlays);
 const OV = Object.fromEntries(OVERLAYS.map(o => [o.id, o]));
-const NULLS = new Set(["argus_rev", "hf9_rev", "rn384_rev", "rn384_rev_up", "st_rev"]);
+const NULLS = new Set(D.overlays.filter(o => o.null).map(o => o.id));
+const LET = D.letters.classes;
+const LRUNS = D.letters.runs;
+function hsl2rgb(h, s, l) { const a = s * Math.min(l, 1 - l); const f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
+const PAL = Array.from({ length: 24 }, (_, i) => hsl2rgb((i * 137.508 + 20) % 360, 0.72, 0.62));
+const PAL_FLAT = new Float32Array(PAL.flat());
+const rgbCss = c => `rgb(${c.map(v => Math.round(v * 255)).join(",")})`;
 
 const met = (w, id) => D.windings[w].metrics[id];
 const f3 = x => x.toFixed(3);
@@ -343,11 +346,28 @@ const PRESETS = [
       <p class="src">On these pixels</p>
       <p>Left is Greek-prior self-training on unlabelled w058 CT, scored on w060; right is the same pipeline on reversed-depth CT. AP is ${N("w060","st_greek")} (raw-confidence pseudo-labels ${N("w060","st_raw")}; base ResUNet384 ${N("w060","rn384")}).</p>
       <p>Reversed depth scores ${N("w060","st_rev")} AP and ${N("w060","st_rev","auc")} AUC, where chance AP is the ink prevalence, <span class="num">${f3(D.windings.w060.ink_prevalence)}</span>. LetterSeg run on reversed-depth ResUNet384 gives ${N("w060","rn384_rev_up","auc")} AUC on w060 and ${N("w058","rn384_rev_up","auc")} on w058.</p>` },
+  { n: 5, short: "Letters LetterSeg named", sub: "w058 · ResUNet128", w: "w058", A: "none", B: "none", cmp: false, ls: "rn128_up", rect: "w058_neon",
+    title: "Which letters LetterSeg names, and where", body: () => lettersBody() },
 ];
+
+function lettersBody() {
+  const L = D.letters, thr = "0.2";
+  const rows = Object.values(LRUNS).map(r => {
+    const cells = ["w058", "w060"].map(w => { const m = L.windings[w][r.id].summary[thr]; return `<td class="n">${m.n}</td><td class="n">${m.ink_density == null ? "–" : f3(m.ink_density)}</td>`; }).join("");
+    return `<tr><td>${r.label}</td>${cells}</tr>`;
+  }).join("");
+  return `<p class="src">What this shows</p>
+    <p>LetterSeg outputs three things: ink strokes, which of 24 Greek letters each place belongs to, and letter centres. A letter is a centre peak, its letter and the strokes around it. Coloured strokes show the letter LetterSeg assigns to each place. Glyphs mark its centres, drawn the way LetterSeg saw them: turned for the 90° run, mirrored for the mirrored run.</p>
+    <p class="src">Letters named in the labelled area, centre ≥ 0.2</p>
+    <div class="mini"><table><thead><tr><th>LetterSeg run</th><th>w058 n</th><th>ink</th><th>w060 n</th><th>ink</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p>“ink” is the share of ground-truth ink in a 2.5 mm box around each named centre, averaged over centres. Ink prevalence is <span class="num">${f3(D.windings.w058.ink_prevalence)}</span> on w058 and <span class="num">${f3(D.windings.w060.ink_prevalence)}</span> on w060. Centres closer than 2.7 mm are merged, so each run names only 10–16 letters per crop, and differences of a few hundredths are noise.</p>
+    <p>Pick other runs under LetterSeg letters. Hover a glyph to see LetterSeg's runner-up letter.</p>`;
+}
 
 const S = {
   w: "w058", A: "rn128_up", B: "rn128_side", cmp: true, opacity: 1, thresh: 0, cmap: 0, layer: 7, gt: 1, dim: true,
   view: { cx: 0, cy: 0, scale: 0.3 }, split: 0.5, preset: 1,
+  ls: "none", lsColor: true, lsLabels: true, lsMin: 0.2,
   cam: { yaw: 0.9, pitch: 0.35, dist: 3.1 },
 };
 const $ = id => document.getElementById(id);
@@ -394,9 +414,11 @@ function pixels(url) {
 
 /* ---------- GL plumbing ---------- */
 const GLSL_COMMON = `
-uniform sampler2D tCT, tA, tB, tGT;
+uniform sampler2D tCT, tA, tB, tGT, tLSink, tLScls, tLSlet;
 uniform float uOpacity, uThresh, uDim;
-uniform int uCmap, uHasA, uHasB, uGT;
+uniform int uCmap, uHasA, uHasB, uGT, uLS;
+uniform vec3 uPal[24];
+uniform vec2 uSize;
 vec3 magma(float t) {
   const vec3 c0 = vec3(-0.002136485053939582, -0.000749655052795221, -0.005386127855323933);
   const vec3 c1 = vec3(0.2516605407371642, 0.6775232436837668, 2.494026599312351);
@@ -435,6 +457,15 @@ vec3 composite(vec2 uv, bool useB, vec2 d) {
   if (has == 1) {
     float a = uOpacity * smoothstep(uThresh, uThresh + 0.03, p + 0.0001);
     col = mix(col, cmap(p), a);
+  }
+  if (uLS == 1) {
+    vec2 px = uv * uSize;
+    ivec2 q = clamp(ivec2(px / 4.0), ivec2(0), textureSize(tLScls, 0) - 1);
+    int ci = int(texelFetch(tLScls, q, 0).r * 255.0 + 0.5);
+    float lt = texture(tLSlet, (px / 4.0) / vec2(textureSize(tLSlet, 0))).r;
+    float ik = texture(tLSink, uv).r;
+    if (has == 0) col *= 0.45;
+    if (ci < 24) col = mix(col, uPal[ci], 0.9 * smoothstep(0.2, 0.45, ik) * smoothstep(0.15, 0.4, lt));
   }
   if (uDim > 0.0 && g < 0.2) col *= 1.0 - uDim;
   float c0 = inkAt(uv);
@@ -503,7 +534,7 @@ function makeGL(canvas) {
 /* Each view keeps its own textures for ct / A / B / gt, resolved from urls. */
 function makeSlots(store) {
   return {
-    store, ct: store.blank, A: store.blank, B: store.blank, gt: store.blank,
+    store, ct: store.blank, A: store.blank, B: store.blank, gt: store.blank, lsInk: store.blank, lsCls: store.blank, lsLet: store.blank,
     want: {},
     set(slot, url, nearest, onReady) {
       this.want[slot] = url;
@@ -536,7 +567,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const FLAT_FS = `#version 300 es
 precision highp float;
 ${GLSL_COMMON}
-uniform vec2 uSize, uCenter, uCanvas;
+uniform vec2 uCenter, uCanvas;
 uniform float uScale, uSplit, uDpr;
 out vec4 o;
 void main() {
@@ -570,7 +601,7 @@ function initFlat() {
 }
 
 function bindCommon(gl, u, slots, useAforB) {
-  const units = [["tCT", slots.ct], ["tA", slots.A], ["tB", useAforB ? slots.A : slots.B], ["tGT", slots.gt]];
+  const units = [["tCT", slots.ct], ["tA", slots.A], ["tB", useAforB ? slots.A : slots.B], ["tGT", slots.gt], ["tLSink", slots.lsInk], ["tLScls", slots.lsCls], ["tLSlet", slots.lsLet]];
   units.forEach(([name, tex], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u[name], i); });
   gl.uniform1f(u.uOpacity, S.opacity);
   gl.uniform1f(u.uThresh, S.thresh);
@@ -579,6 +610,10 @@ function bindCommon(gl, u, slots, useAforB) {
   gl.uniform1i(u.uHasA, S.A !== "none" ? 1 : 0);
   gl.uniform1i(u.uHasB, S.cmp && S.B !== "none" ? 1 : 0);
   gl.uniform1i(u.uGT, S.gt);
+  gl.uniform1i(u.uLS, S.ls !== "none" && S.lsColor ? 1 : 0);
+  gl.uniform3fv(u["uPal[0]"], PAL_FLAT);
+  const [W, H] = sizeOf(S.w);
+  gl.uniform2f(u.uSize, W, H);
 }
 
 function drawFlat() {
@@ -588,8 +623,6 @@ function drawFlat() {
   gl.useProgram(flat.prog.p);
   const u = flat.prog.u;
   bindCommon(gl, u, flat.slots, false);
-  const [W, H] = sizeOf(S.w);
-  gl.uniform2f(u.uSize, W, H);
   gl.uniform2f(u.uCenter, S.view.cx, S.view.cy);
   gl.uniform2f(u.uCanvas, c.width, c.height);
   gl.uniform1f(u.uScale, S.view.scale * flat.dpr);
@@ -599,6 +632,37 @@ function drawFlat() {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   updateScalebar();
   updateTags();
+  drawLabels();
+}
+
+function drawLabels() {
+  const lc = $("flatLabels"), fc = flat.canvas;
+  if (lc.width !== fc.width || lc.height !== fc.height) { lc.width = fc.width; lc.height = fc.height; }
+  const ctx = lc.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, lc.width, lc.height);
+  if (S.ls === "none" || !S.lsLabels) return;
+  const run = D.letters.windings[S.w][S.ls], k = LRUNS[S.ls].k;
+  const [cw, ch] = cssSize(fc);
+  const fs = Math.min(72, Math.max(10, 150 * S.view.scale));
+  ctx.scale(flat.dpr, flat.dpr);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  ctx.font = `600 ${fs}px "Noto Serif", "Times New Roman", serif`;
+  for (const q of run.peaks) {
+    if (q[3] < S.lsMin) continue;
+    const sx = (q[0] - S.view.cx) * S.view.scale + cw / 2, sy = (q[1] - S.view.cy) * S.view.scale + ch / 2;
+    if (sx < -fs || sy < -fs || sx > cw + fs || sy > ch + fs) continue;
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (k >= 4) ctx.scale(-1, 1);          // view = rot90(mirror(map), k % 4): undo the rotation, then the mirror
+    ctx.rotate((k % 4) * Math.PI / 2);
+    ctx.globalAlpha = 0.6 + 0.4 * Math.min(1, q[3] / 0.6);
+    ctx.lineWidth = Math.max(2.5, fs * 0.14); ctx.strokeStyle = "rgba(0,0,0,0.9)";
+    ctx.strokeText(LET[q[2]], 0, 0);
+    ctx.fillStyle = rgbCss(PAL[q[2]]);
+    ctx.fillText(LET[q[2]], 0, 0);
+    ctx.restore();
+  }
 }
 
 function cssSize(el) { const r = el.getBoundingClientRect(); return [r.width, r.height]; }
@@ -626,7 +690,8 @@ function updateScalebar() {
 function apText(w, id) { if (id === "none") return ""; const m = met(w, id); return `AP ${f3(m.ap)} · AUC ${f3(m.auc)}`; }
 function updateTags() {
   const a = $("tagA"), b = $("tagB");
-  a.innerHTML = S.A === "none" ? "CT only" : `${OV[S.A].label}<br><span class="ap">${apText(S.w, S.A)}</span>`;
+  a.innerHTML = (S.A === "none" ? "CT only" : `${OV[S.A].label}<br><span class="ap">${apText(S.w, S.A)}</span>`)
+    + (S.ls !== "none" ? `<br>LetterSeg letters: ${LRUNS[S.ls].label}` : "");
   b.hidden = !S.cmp;
   if (S.cmp) b.innerHTML = S.B === "none" ? "CT only" : `${OV[S.B].label}<br><span class="ap">${apText(S.w, S.B)}</span>`;
 }
@@ -805,6 +870,10 @@ function setTextures() {
   want("gt", gtURL(w), true);
   want("A", S.A === "none" ? null : mapURL(w, S.A), false);
   want("B", S.cmp && S.B !== "none" ? mapURL(w, S.B) : null, false);
+  const lr = S.ls !== "none" && S.lsColor ? D.letters.windings[w][S.ls] : null;
+  want("lsInk", lr ? `${w}/${lr.ink}.jpg` : null, false);
+  want("lsCls", lr ? `${w}/l_${S.ls}_cls.png` : null, true);
+  want("lsLet", lr ? `${w}/l_${S.ls}_let.png` : null, false);
   return Promise.all(jobs);
 }
 
@@ -836,6 +905,9 @@ function syncControls() {
   $("layer").value = S.layer; $("layerOut").textContent = `${S.layer} / 15`;
   $(`gt${S.gt}`).checked = true;
   $("dim").checked = S.dim;
+  $("lsRun").value = S.ls; $("lsColor").checked = S.lsColor; $("lsLabels").checked = S.lsLabels;
+  $("lsMin").value = Math.round(S.lsMin * 100); $("lsMinOut").textContent = S.lsMin.toFixed(2);
+  $("lsDesc").textContent = lsSummary();
   const wd = D.windings[S.w], [W, H] = wd.size;
   $("windingInfo").innerHTML = `${(W * D.map_pitch_um / 1000).toFixed(1)} × ${(H * D.map_pitch_um / 1000).toFixed(1)} mm crop · ink prevalence <b>${f3(wd.ink_prevalence)}</b>`;
   document.querySelectorAll(".preset").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === S.preset)));
@@ -843,10 +915,19 @@ function syncControls() {
   updateTags();
 }
 
+function lsSummary() {
+  if (S.ls === "none") return "Off. Pick a run to see the letters LetterSeg names and where it puts their centres.";
+  const run = D.letters.windings[S.w][S.ls], k = LRUNS[S.ls].k;
+  const sel = run.peaks.filter(q => q[7] >= 0.5 && q[3] >= S.lsMin);
+  const dens = sel.length ? sel.reduce((t, q) => t + q[8], 0) / sel.length : null;
+  const orient = k === 0 ? "" : k >= 4 ? " Glyphs are mirrored, as LetterSeg saw them." : " Glyphs are turned, as LetterSeg saw them.";
+  return `${sel.length} letters named in the labelled area at centre ≥ ${S.lsMin.toFixed(2)}. Ground-truth ink fills ${dens == null ? "–" : Math.round(dens * 100) + "%"} of the 2.5 mm box around a centre on average (prevalence ${Math.round(D.windings[S.w].ink_prevalence * 100)}%).${orient}`;
+}
+
 function applyPreset(n) {
   const p = PRESETS.find(q => q.n === n);
   const changedW = S.w !== p.w;
-  Object.assign(S, { w: p.w, A: p.A, B: p.B, cmp: true, preset: n, split: 0.5 });
+  Object.assign(S, { w: p.w, A: p.A, B: p.B, cmp: p.cmp === undefined ? true : p.cmp, ls: p.ls || "none", preset: n, split: 0.5 });
   const r = D.rects[p.rect];
   fitRect(r[0], r[1], r[2], r[3]);
   $("reading").innerHTML = `<h2>${p.n} · ${p.title}</h2>${p.body()}`;
@@ -886,6 +967,12 @@ function renderTable() {
 
 function bindControls() {
   fillSelect($("ovA")); fillSelect($("ovB"));
+  const lsSel = $("lsRun");
+  lsSel.innerHTML = `<option value="none">Off</option>` + Object.values(LRUNS).map(r => `<option value="${r.id}">${r.label}</option>`).join("");
+  lsSel.addEventListener("change", e => { S.ls = e.target.value; syncControls(); setTextures(); requestDraw(); });
+  $("lsColor").addEventListener("change", e => { S.lsColor = e.target.checked; setTextures(); requestDraw(); });
+  $("lsLabels").addEventListener("change", e => { S.lsLabels = e.target.checked; requestDraw(); });
+  $("lsMin").addEventListener("input", e => { S.lsMin = +e.target.value / 100; $("lsMinOut").textContent = S.lsMin.toFixed(2); $("lsDesc").textContent = lsSummary(); requestDraw(); });
   document.querySelectorAll('input[name="winding"]').forEach(r => r.addEventListener("change", () => {
     S.w = r.value; S.preset = 0; fitAll(); syncControls(); setTextures(); prefetchLayers();
   }));
@@ -979,6 +1066,12 @@ function hover(p) {
   const out = $("readout");
   if (x < 0 || y < 0 || x >= W || y >= H) { out.textContent = "Move over the map to read values."; return; }
   const seq = ++hoverSeq, w = S.w;
+  let lsPart = "";
+  if (S.ls !== "none" && S.lsLabels) {
+    let best = null, bd = 1e9;
+    for (const q of D.letters.windings[w][S.ls].peaks) { if (q[3] < S.lsMin) continue; const dd = Math.hypot(q[0] - ix, q[1] - iy); if (dd < bd) { bd = dd; best = q; } }
+    if (best && bd < 160) lsPart = `LetterSeg <b class="glyph">${LET[best[2]]}</b> ${Math.round(best[4] * 100)}%, next <b class="glyph">${LET[best[5]]}</b> ${Math.round(best[6] * 100)}% · centre ${best[3].toFixed(2)}`;
+  }
   const useB = S.cmp && p[0] > S.split * cssSize(flat.canvas)[0];
   const urls = [gtURL(w), S.A !== "none" ? mapURL(w, S.A) : null, S.cmp && S.B !== "none" ? mapURL(w, S.B) : null, ctURL(w, S.layer)];
   Promise.all(urls.map(u => (u ? pixels(u) : Promise.resolve(null)))).then(([g, a, b, ct]) => {
@@ -991,6 +1084,7 @@ function hover(p) {
     if (av != null) parts.push(`A <b>${(av / 255).toFixed(2)}</b>${useB ? "" : " ◂"}`);
     if (bv != null) parts.push(`B <b>${(bv / 255).toFixed(2)}</b>${useB ? " ◂" : ""}`);
     if (cv != null) parts.push(`CT layer ${S.layer} <b>${cv}</b>/255`);
+    if (lsPart) parts.push(lsPart);
     out.innerHTML = parts.map(s => `<span>${s}</span>`).join("");
   });
 }

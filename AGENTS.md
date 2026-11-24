@@ -49,3 +49,12 @@ This is a **personal project** with a tight budget. The overarching goal is to g
 - **Package management (supply-chain hygiene):** Always use **`uv`** (`uv pip install ...`) with **`--exclude-newer "7 days"`** (both locally in `.venv` and in AWS Dockerfiles/builds) so newly published packages have a 7-day cooldown before installation.
 - **Secondary remote GPU (`mcr.local`, RTX 4060):** If used, always pin processes to **E-cores** (`taskset`) to avoid interfering with unrelated benchmarks on the P-cores.
 - **Strict zero-leakage evaluation:** Never include held-out test scrolls (`PHerc0841`, `PHerc1447`, `PHerc1451`) in pretraining, supervised fine-tuning, or checkpoint selection.
+
+---
+
+## Interactive Ink-Overlay Viewer (PHerc. 1447 w058/w060)
+
+- **Command:** `.venv/bin/python -I code/viz/overnight_viewer.py` regenerates everything (LetterSeg runs on the GPU, about 2 minutes). `--build-only` rebuilds the page from existing exports in seconds; `--letters-only` reruns just the LetterSeg letter export; `--serve` then serves it at `http://localhost:8765/`. Open it over HTTP, not `file://`: WebGL won't load images into a `file://` page.
+- **What it shows:** the locked evaluation crops from `code/foundation/locked_eval.py`, with 16 CT layers, the ground-truth outline, every overlay listed in `code/viz/overnight_registry.py` with AP/AUC on the certainty-masked pixels, LetterSeg's named letters and letter centres, and the published tifxyz surface in scroll coordinates.
+- **Adding a model:** add an entry to `OVERLAYS` (or `LETTER_RUNS`) in `code/viz/overnight_registry.py`, compute its map under the same id in `code/viz/export_overnight_viewer.py` (the export asserts the two lists match), then rerun the command.
+- **Output** goes to `outputs/viz/overnight_viewer/`, which is git-ignored. It is derived from CC BY-NC CT data and evaluation-only labels, so keep it out of git.

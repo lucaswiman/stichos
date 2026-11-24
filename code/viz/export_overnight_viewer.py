@@ -30,6 +30,9 @@ for p in ("code/foundation", "code/unread", "code/letters_truth", "code/scoring_
 from greek_prior_ink_exp import infer_letterseg_whole_map, inv_dihedral, view_dihedral  # noqa: E402
 from locked_eval import CACHE, load_letterseg_suites, load_pherc1447_locked, load_stored_1447_map  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "code/viz"))
+from overnight_registry import OVERLAYS  # noqa: E402
+
 OUT = ROOT / "outputs/viz/overnight_viewer"
 H2 = ROOT / "outputs/foundation/greek_prior_ink"
 MESH = ROOT / "data/pherc1447_mesh"
@@ -148,6 +151,7 @@ def main():
             assert a.shape == (h, ww), (fp, a.shape)
             maps[tag] = a
 
+        assert set(maps) == {o["id"] for o in OVERLAYS}, set(maps) ^ {o["id"] for o in OVERLAYS}
         met = {}
         for k, p in maps.items():
             met[k] = metrics(p, ink, mask)
