@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR in ${AWS_DEFAULT_REGION}..."
+      - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+  build:
+    commands:
+      - echo "Building linux/amd64 scrollprize GPU container..."
+      - docker build -f code/cloud/Dockerfile -t ${ECR_REPO_URI}:${IMAGE_TAG} .
+  post_build:
+    commands:
+      - echo "Pushing ${ECR_REPO_URI}:${IMAGE_TAG}..."
+      - docker push ${ECR_REPO_URI}:${IMAGE_TAG}
+      - echo "Build and push complete."
