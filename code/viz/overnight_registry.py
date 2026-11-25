@@ -49,7 +49,11 @@ LETTER_RUNS = [
     {"id": "rn384_rev_up", "input": "rn384_rev", "k": 0, "suite": "v1", "ink": "rn384_rev_up", "label": "v1 on reversed-depth ResUNet384 (null)"},
     {"id": "gt_up", "input": "gt", "k": 0, "suite": "v1", "ink": None, "label": "v1 on the ground-truth ink (reference)"},
     {"id": "rn128_v5_up", "input": "rn128", "k": 0, "suite": "v5", "ink": "rn128_v5_up", "label": "v5 on ResUNet128, upright"},
+    {"id": "rn128_v5_side", "input": "rn128", "k": 1, "suite": "v5", "ink": "rn128_v5_side", "label": "v5 on ResUNet128, turned 90° (control)"},
+    {"id": "rn128_v5_mirror", "input": "rn128", "k": 4, "suite": "v5", "ink": None, "label": "v5 on ResUNet128, mirrored (control)"},
     {"id": "tta_v5_up", "input": "argus_tta", "k": 0, "suite": "v5", "ink": "tta_v5_up", "label": "v5 on argus-v3 TTA, upright"},
+    {"id": "tta_v5_side", "input": "argus_tta", "k": 1, "suite": "v5", "ink": None, "label": "v5 on argus-v3 TTA, turned 90° (control)"},
+    {"id": "tta_v5_mirror", "input": "argus_tta", "k": 4, "suite": "v5", "ink": None, "label": "v5 on argus-v3 TTA, mirrored (control)"},
     {"id": "rn384_rev_v5_up", "input": "rn384_rev", "k": 0, "suite": "v5", "ink": "rn384_rev_v5_up", "label": "v5 on reversed-depth ResUNet384 (null)"},
     {"id": "gt_v5_up", "input": "gt", "k": 0, "suite": "v5", "ink": None, "label": "v5 on the ground-truth ink (reference)"},
 ]

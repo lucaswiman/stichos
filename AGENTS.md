@@ -48,7 +48,7 @@ This is a **personal project** with a tight budget. The overarching goal is to g
 - **Primary local workstation:** DGX Spark (NVIDIA GB10, ARM64), Python environment `.venv/bin/python`.
 - **Package management (supply-chain hygiene):** Always use **`uv`** (`uv pip install ...`) with **`--exclude-newer "7 days"`** (both locally in `.venv` and in AWS Dockerfiles/builds) so newly published packages have a 7-day cooldown before installation.
 - **Secondary remote GPU (`mcr.local`, RTX 4060):** If used, always pin processes to **E-cores** (`taskset`) to avoid interfering with unrelated benchmarks on the P-cores.
-- **Strict zero-leakage evaluation:** Never include held-out test scrolls (`PHerc0841`, `PHerc1447`, `PHerc1451`) in pretraining, supervised fine-tuning, or checkpoint selection.
+- **Zero label-leakage evaluation:** Never include held-out test scroll **ink labels** (`PHerc0841`, `PHerc1447`, `PHerc1451`) in supervised fine-tuning or checkpoint selection. Using **unlabeled raw CT** from target/held-out scrolls for self-supervised pretraining or transductive adaptation is allowed (since a real target scroll's unlabeled CT is always available at read time) — just log clearly whether a run is *inductive* (no target raw CT) or *transductive* (uses target unlabeled raw CT, zero target labels).
 
 ---
 

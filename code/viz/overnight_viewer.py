@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--build-only", action="store_true", help="skip the GPU exports; rebuild index.html from existing data.json / letters.json")
     ap.add_argument("--letters-only", action="store_true", help="re-run only the LetterSeg letter export, then build")
     ap.add_argument("--serve", action="store_true", help="serve the result over HTTP when done")
+    ap.add_argument("--host", default="127.0.0.1", help="bind address for --serve (use 0.0.0.0 for LAN/Tailscale)")
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
 
@@ -43,8 +44,9 @@ def main():
 
     if a.serve:
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-        with http.server.ThreadingHTTPServer(("127.0.0.1", a.port), handler) as srv:
-            print(f"serving {OUT} at http://localhost:{a.port}/  (Ctrl-C to stop)", flush=True)
+        with http.server.ThreadingHTTPServer((a.host, a.port), handler) as srv:
+            shown = "localhost" if a.host in ("127.0.0.1", "0.0.0.0", "") else a.host
+            print(f"serving {OUT} on {a.host}:{a.port} (http://{shown}:{a.port}/)  (Ctrl-C to stop)", flush=True)
             srv.serve_forever()
 
 
