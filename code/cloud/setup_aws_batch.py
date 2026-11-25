@@ -308,7 +308,7 @@ def build_and_push_image(s):
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in sorted((ROOT / "code").rglob("*")):
-            if p.is_file() and "__pycache__" not in p.parts and (p.suffix in (".py", ".yml", ".yaml", ".sh") or p.name == "Dockerfile"):
+            if p.is_file() and "__pycache__" not in p.parts and (p.suffix in (".py", ".yml", ".yaml", ".sh", ".json") or p.name == "Dockerfile"):
                 zf.write(p, p.relative_to(ROOT))
     print(f"  [CodeBuild] Packed {zip_path.stat().st_size // 1024} KB source archive -> s3://{BUCKET}/tmp/codebuild/source.zip")
     s.client("s3").upload_file(str(zip_path), BUCKET, "tmp/codebuild/source.zip")

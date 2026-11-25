@@ -88,7 +88,8 @@ class PreActResBlock3d(nn.Module):
         self.drop_path = DropPath(drop_path)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.skip(x) + self.drop_path(self.ls * self.net(x))
+        out = self.net(x)
+        return self.skip(x) + self.drop_path(self.ls.to(out.dtype) * out)
 
 
 class PreActResBlock2p1d(nn.Module):
@@ -109,7 +110,8 @@ class PreActResBlock2p1d(nn.Module):
         self.drop_path = DropPath(drop_path)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.skip(x) + self.drop_path(self.ls * self.net(x))
+        out = self.net(x)
+        return self.skip(x) + self.drop_path(self.ls.to(out.dtype) * out)
 
 
 class PreActResBlockSpatial3d(nn.Module):
@@ -125,7 +127,8 @@ class PreActResBlockSpatial3d(nn.Module):
         self.ls = nn.Parameter(torch.full((1, ch, 1, 1, 1), ls_init))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return x + self.ls * self.net(x)
+        out = self.net(x)
+        return x + self.ls.to(out.dtype) * out
 
 
 class PreActResBlock2d(nn.Module):
@@ -146,7 +149,8 @@ class PreActResBlock2d(nn.Module):
         self.drop_path = DropPath(drop_path)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.skip(x) + self.drop_path(self.ls * self.net(x))
+        out = self.net(x)
+        return self.skip(x) + self.drop_path(self.ls.to(out.dtype) * out)
 
 
 def _build_stem_e0(
@@ -239,9 +243,11 @@ class RoPESwiGLUBlockLS(nn.Module):
             cos, sin = rope_cos_sin
         q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
         attn = F.scaled_dot_product_attention(q, k, v, dropout_p=self.drop if self.training else 0.0)
-        x = x + self.drop_path1(self.ls1 * self.proj(attn.transpose(1, 2).reshape(b, n, d)))
+        p_out = self.proj(attn.transpose(1, 2).reshape(b, n, d))
+        x = x + self.drop_path1(self.ls1.to(p_out.dtype) * p_out)
         a, b_gate = self.w12(self.norm2(x)).chunk(2, dim=-1)
-        x = x + self.drop_path2(self.ls2 * self.w3(F.silu(a) * b_gate))
+        m_out = self.w3(F.silu(a) * b_gate)
+        x = x + self.drop_path2(self.ls2.to(m_out.dtype) * m_out)
         return x
 
 
@@ -286,11 +292,16 @@ class AdaLNLoopedRoPESwiGLUBlock(nn.Module):
         x: torch.Tensor,
         h: int,
         w: int,
-        step_feat: torch.Tensor,
+        step_feat: torch.Tensor | None = None,
         rope_cos_sin: tuple[torch.Tensor, torch.Tensor] | None = None,
+        ada_params: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None = None,
     ) -> torch.Tensor:
         b, n, d = x.shape
-        shift1, scale1, g1, shift2, scale2, g2 = self.ada_proj(step_feat).chunk(6, dim=-1)
+        if ada_params is None:
+            assert step_feat is not None
+            shift1, scale1, g1, shift2, scale2, g2 = self.ada_proj(step_feat).chunk(6, dim=-1)
+        else:
+            shift1, scale1, g1, shift2, scale2, g2 = ada_params
         x1 = self.norm1(x) * (1.0 + scale1) + shift1
         qkv = self.qkv(x1).reshape(b, n, 3, self.heads, self.head_dim).permute(2, 0, 3, 1, 4)
         q, k, v = self.q_norm(qkv[0]), self.k_norm(qkv[1]), qkv[2]
@@ -300,11 +311,13 @@ class AdaLNLoopedRoPESwiGLUBlock(nn.Module):
             cos, sin = rope_cos_sin
         q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
         attn = F.scaled_dot_product_attention(q, k, v, dropout_p=self.drop if self.training else 0.0)
-        x = x + (self.ls1 + g1) * self.proj(attn.transpose(1, 2).reshape(b, n, d))
+        p_out = self.proj(attn.transpose(1, 2).reshape(b, n, d))
+        x = x + (self.ls1.to(p_out.dtype) + g1.to(p_out.dtype)) * p_out
 
         x2 = self.norm2(x) * (1.0 + scale2) + shift2
         a, b_gate = self.w12(x2).chunk(2, dim=-1)
-        x = x + (self.ls2 + g2) * self.w3(F.silu(a) * b_gate)
+        m_out = self.w3(F.silu(a) * b_gate)
+        x = x + (self.ls2.to(m_out.dtype) + g2.to(m_out.dtype)) * m_out
         return x
 
 
@@ -314,8 +327,10 @@ class LoopedBottleneck(nn.Module):
     At each loop step `t = 0 .. n_loops - 1`:
       1. Normalized concat-projection input injection preserves the initial encoder CT
          bottleneck representation `u_in` without unbounded norm growth.
-      2. Learned per-loop step embedding modulates attention & SwiGLU via AdaLN + LayerScale,
-         allowing early loops to resolve local strokes and later loops to refine global layout.
+         Algebraically splits `in_proj([state_norm(tok), u_ref]) == state_norm(tok)@W_s^T + u_ref@W_in^T`
+         so `u_ref@W_in^T` is computed once outside the loop (zero per-step `cat`, 50% less `in_proj` GEMM).
+      2. Learned per-loop step embedding modulates attention & SwiGLU via AdaLN + LayerScale
+         (batched across all loop steps in one `ada_proj` GEMM per cell block).
       3. Optional `bptt_steps` runs the first `n_loops - bptt_steps` iterations under `no_grad`
          and backpropagates through the last `bptt_steps` iterations (while still sending direct
          gradients into the encoder via `u_in` input injection).
@@ -370,15 +385,26 @@ class LoopedBottleneck(nn.Module):
     def _step(
         self,
         tok: torch.Tensor,
-        u_ref: torch.Tensor,
+        u_ref_proj: torch.Tensor,
+        w_state: torch.Tensor,
         bh: int,
         bw: int,
-        step_feat: torch.Tensor,
+        t: int,
+        ada_per_blk: list[tuple[torch.Tensor, ...]],
         rope_cos_sin: tuple[torch.Tensor, torch.Tensor],
     ) -> torch.Tensor:
-        tok = tok + self.in_scale * self.in_proj(torch.cat([self.state_norm(tok), u_ref], dim=-1))
-        for blk in self.cell:
-            tok = blk(tok, bh, bw, step_feat=step_feat, rope_cos_sin=rope_cos_sin)
+        inj = F.linear(self.state_norm(tok), w_state) + u_ref_proj
+        tok = tok + self.in_scale.to(inj.dtype) * inj
+        for blk, ada_chunks in zip(self.cell, ada_per_blk):
+            ada_t = (
+                ada_chunks[0][t],
+                ada_chunks[1][t],
+                ada_chunks[2][t],
+                ada_chunks[3][t],
+                ada_chunks[4][t],
+                ada_chunks[5][t],
+            )
+            tok = blk(tok, bh, bw, rope_cos_sin=rope_cos_sin, ada_params=ada_t)
         return tok
 
     def forward(
@@ -391,6 +417,8 @@ class LoopedBottleneck(nn.Module):
         steps = self.n_loops if n_loops is None else n_loops
         rope_cos_sin = self.rope(bh, bw, tok.device, tok.dtype)
         u_ref = self.in_norm(tok)
+        w_state, w_in = self.in_proj.weight.chunk(2, dim=1)
+        u_ref_proj = F.linear(u_ref, w_in)
 
         if steps <= self.max_loops:
             step_feats = F.silu(self.step_emb.weight[:steps])
@@ -398,17 +426,23 @@ class LoopedBottleneck(nn.Module):
             idx = torch.arange(steps, device=tok.device).clamp_(max=self.max_loops - 1)
             step_feats = F.silu(self.step_emb(idx))
 
+        # Batch AdaLN projection once across all loop steps per cell block (1 GEMM vs `steps` M=1 GEMMs)
+        ada_per_blk = [blk.ada_proj(step_feats).chunk(6, dim=-1) for blk in self.cell]
+
         if self.bptt_steps is not None and self.bptt_steps < steps:
             no_grad_steps = steps - self.bptt_steps
             with torch.no_grad():
+                u_ref_proj_ng = u_ref_proj.detach()
+                w_state_ng = w_state.detach()
+                ada_ng = [tuple(c.detach() for c in ch) for ch in ada_per_blk]
                 for t in range(no_grad_steps):
-                    tok = self._step(tok, u_ref, bh, bw, step_feats[t], rope_cos_sin)
+                    tok = self._step(tok, u_ref_proj_ng, w_state_ng, bh, bw, t, ada_ng, rope_cos_sin)
             tok = tok.detach()
             for t in range(no_grad_steps, steps):
-                tok = self._step(tok, u_ref, bh, bw, step_feats[t], rope_cos_sin)
+                tok = self._step(tok, u_ref_proj, w_state, bh, bw, t, ada_per_blk, rope_cos_sin)
         else:
             for t in range(steps):
-                tok = self._step(tok, u_ref, bh, bw, step_feats[t], rope_cos_sin)
+                tok = self._step(tok, u_ref_proj, w_state, bh, bw, t, ada_per_blk, rope_cos_sin)
 
         return self.out_norm(tok)
 

@@ -260,6 +260,21 @@ def test_bottleneck_only_and_ema_ssl():
     loss0, _, _, l_z0 = ssl(raw, torch.zeros(4, dtype=torch.bool), depth_jitter=2, use_triton=False, use_bf16=False)
     assert torch.isfinite(loss0) and l_z0.item() == 0.0
 
+    # 256x256x16 crop-size SSL forward + backward check (no 128px hardcoding!)
+    raw256 = torch.randint(0, 256, (2, 16, 256, 256), dtype=torch.uint8)
+    is_st2 = torch.tensor([True, False])
+    loss256, l_rec256, l_inv256, l_z256 = ssl(
+        raw256, is_st2, depth_jitter=3, mask_ratio_teacher=0.15, mad_mode="strided_h1", use_triton=False, use_bf16=False
+    )
+    assert torch.isfinite(loss256) and torch.isfinite(l_rec256) and torch.isfinite(l_inv256) and torch.isfinite(l_z256)
+    opt.zero_grad(set_to_none=True)
+    loss256.backward()
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in ssl.student_enc.parameters())
+
+    # Verify BF16GroupNorm keeps exact state_dict compatibility with nn.GroupNorm
+    fresh_enc = ResUNetHybridEncoder(ch=ch, bot_w=64, use_attn=True, attn_layers=1, heads=4)
+    fresh_enc.load_state_dict(ssl.student_enc.state_dict(), strict=True)
+
     # channels_last_3d helper works on CPU too
     convert_encoder_channels_last_3d(enc_s)
     print("    PASSED!")
@@ -297,28 +312,33 @@ def test_prefetcher_and_indexers():
             assert raw192.shape == (8, 16, 192, 192) and raw192.dtype == torch.uint8
             assert lab192.shape == (8, 192, 192) and lab192.dtype == torch.uint8
 
-    # Mock TransductiveSSLBank128
+    # Mock TransductiveSSLBank128 (both (H,W,16) legacy and (16,H,W) zero-transpose canvases)
     class MockBank:
         target_frac = 0.5
-        target_canvases = [("t0", rng.integers(0, 256, size=(256, 256, 16), dtype=np.uint8), np.array([[128, 128]], dtype=np.int32))]
-        other_canvases = [("o0", rng.integers(0, 256, size=(256, 256, 16), dtype=np.uint8), np.array([[128, 128]], dtype=np.int32))]
+        target_canvases = [
+            ("t0_hwc", rng.integers(0, 256, size=(384, 384, 16), dtype=np.uint8), np.array([[192, 192]], dtype=np.int32)),
+            ("t1_chw", rng.integers(0, 256, size=(16, 384, 384), dtype=np.uint8), np.array([[192, 192]], dtype=np.int32)),
+        ]
+        other_canvases = [("o0_chw", rng.integers(0, 256, size=(16, 384, 384), dtype=np.uint8), np.array([[192, 192]], dtype=np.int32))]
         studio_by_scroll = {"PHerc0841": [rng.integers(0, 256, size=(16, 512, 512), dtype=np.uint8)]}
-        target_sources = [("tcanvas", 0), ("studio", "PHerc0841")]
+        target_sources = [("tcanvas", 0), ("tcanvas", 1), ("studio", "PHerc0841")]
         other_sources = [("ocanvas", 0)]
 
     ssl_sampler = FastSSLBankSampler(MockBank())
-    ssl_specs = [((8, 16, 128, 128), torch.uint8), ((8,), torch.bool)]
-    with PinnedBatchPrefetcher(
-        ssl_specs,
-        fill_fn=lambda arrs, r: ssl_sampler.fill_batch_into(arrs[0], arrs[1], r),
-        device="cpu",
-        seed=7,
-        num_slots=3,
-    ) as pf:
-        for _ in range(10):
-            raw_b, is_st = pf.next_batch()
-            assert raw_b.shape == (8, 16, 128, 128) and raw_b.dtype == torch.uint8
-            assert is_st.shape == (8,) and is_st.dtype == torch.bool
+    for crop_sz, n_workers in ((128, 1), (256, 3)):
+        ssl_specs = [((4, 16, crop_sz, crop_sz), torch.uint8), ((4,), torch.bool)]
+        with PinnedBatchPrefetcher(
+            ssl_specs,
+            fill_fn=lambda arrs, r: ssl_sampler.fill_batch_into(arrs[0], arrs[1], r),
+            device="cpu",
+            seed=7,
+            num_slots=4,
+            num_workers=n_workers,
+        ) as pf:
+            for _ in range(8):
+                raw_b, is_st = pf.next_batch()
+                assert raw_b.shape == (4, 16, crop_sz, crop_sz) and raw_b.dtype == torch.uint8
+                assert is_st.shape == (4,) and is_st.dtype == torch.bool
     print("    PASSED!")
 
 
