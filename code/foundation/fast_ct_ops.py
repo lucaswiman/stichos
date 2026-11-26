@@ -499,6 +499,7 @@ def augment_sft_batch_fast(
     mad_mode: Literal["strided_h1", "exact_384", "strided_384", "winsor_zscore"] = "strided_h1",
     use_triton: bool = True,
     out_size: int = 128,
+    trans_jitter: float = 0.0,
     generator: torch.Generator | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Fully vectorized GPU affine-warp + depth-shift + slice-drop + photometric + MAD/dz.
@@ -515,23 +516,26 @@ def augment_sft_batch_fast(
         lb_t = lb_t.unsqueeze(1)
 
     if augment:
-        u = torch.rand((4, b), device=dev, dtype=torch.float32, generator=generator)
+        u = torch.rand((6, b), device=dev, dtype=torch.float32, generator=generator)
         angles = u[0] * (2.0 * math.pi)
         sx = torch.where(u[1] < 0.5, -1.0, 1.0)
         sy = torch.where(u[2] < 0.5, -1.0, 1.0)
         sc_jit = 0.88 + u[3] * 0.24
+        tx = (u[4] * 2.0 - 1.0) * float(trans_jitter)
+        ty = (u[5] * 2.0 - 1.0) * float(trans_jitter)
     else:
         angles = torch.zeros(b, device=dev, dtype=torch.float32)
         sx = torch.ones(b, device=dev, dtype=torch.float32)
         sy = torch.ones(b, device=dev, dtype=torch.float32)
         sc_jit = torch.ones(b, device=dev, dtype=torch.float32)
+        tx = torch.zeros(b, device=dev, dtype=torch.float32)
+        ty = torch.zeros(b, device=dev, dtype=torch.float32)
 
     scale = (float(out_size) / in_size) * sc_jit
     c = torch.cos(angles) * scale
     s = torch.sin(angles) * scale
-    zeros = torch.zeros(b, device=dev, dtype=torch.float32)
-    row0 = torch.stack((c * sx, -s * sy, zeros), dim=-1)
-    row1 = torch.stack((s * sx, c * sy, zeros), dim=-1)
+    row0 = torch.stack((c * sx, -s * sy, tx), dim=-1)
+    row1 = torch.stack((s * sx, c * sy, ty), dim=-1)
     theta = torch.stack((row0, row1), dim=1)  # (B, 2, 3), mutation-free!
 
     grid = F.affine_grid(theta, (b, 1, out_size, out_size), align_corners=False)

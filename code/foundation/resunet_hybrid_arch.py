@@ -4,6 +4,8 @@ Exact state_dict compatibility with code/foundation/resunet_pretrain_and_scale.p
 matplotlib/sklearn/dataset imports so it runs cleanly on remote GPUs (mcr.local) and AWS Batch.
 """
 
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -42,20 +44,71 @@ class ResBlock2d(nn.Module):
 
 
 class RoPE2D(nn.Module):
-    def __init__(self, head_dim, theta=10000.0):
+    def __init__(
+        self,
+        head_dim,
+        theta=10000.0,
+        yarn_base_grid: int | None = None,
+        yarn_alpha: float = 0.5,
+        yarn_beta: float = 2.0,
+        yarn_mscale_coeff: float = 0.1,
+    ):
         super().__init__()
         assert head_dim % 4 == 0
         half = head_dim // 2
         inv = 1.0 / (theta ** (torch.arange(0, half, 2, dtype=torch.float32) / half))
         self.register_buffer("inv_freq", inv, persistent=False)
+        self.yarn_base_grid = yarn_base_grid
+        self.yarn_alpha = float(yarn_alpha)
+        self.yarn_beta = float(yarn_beta)
+        self.yarn_mscale_coeff = float(yarn_mscale_coeff)
 
     def forward(self, h, w, device, dtype):
-        fy = torch.arange(h, device=device, dtype=torch.float32)[:, None] * self.inv_freq[None, :]
-        fx = torch.arange(w, device=device, dtype=torch.float32)[:, None] * self.inv_freq[None, :]
+        inv = self.inv_freq
+        mscale = 1.0
+        if self.yarn_base_grid is not None and max(h, w) > self.yarn_base_grid:
+            base = float(self.yarn_base_grid)
+            scale_h = max(1.0, float(h) / base)
+            scale_w = max(1.0, float(w) / base)
+            # NTK-by-parts: keep high-freq pairs (r >= beta) unscaled, interpolate low-freq (r <= alpha)
+            rotations = base * inv / (2.0 * math.pi)
+            gamma = ((rotations - self.yarn_alpha) / max(self.yarn_beta - self.yarn_alpha, 1e-6)).clamp(0.0, 1.0)
+            inv_y = inv * ((1.0 - gamma) / scale_h + gamma)
+            inv_x = inv * ((1.0 - gamma) / scale_w + gamma)
+            # 2D attention entropy compensation: scales Q & K by mscale -> logits by mscale^2
+            token_ratio = (float(h) * float(w)) / (base * base)
+            if token_ratio > 1.0 and self.yarn_mscale_coeff > 0.0:
+                mscale = 1.0 + self.yarn_mscale_coeff * math.log(token_ratio)
+        else:
+            inv_y = inv
+            inv_x = inv
+        fy = torch.arange(h, device=device, dtype=torch.float32)[:, None] * inv_y[None, :]
+        fx = torch.arange(w, device=device, dtype=torch.float32)[:, None] * inv_x[None, :]
         gy = fy[:, None, :].expand(h, w, -1)
         gx = fx[None, :, :].expand(h, w, -1)
         ang = torch.cat([gy, gx], dim=-1).reshape(h * w, -1)
+        if mscale != 1.0:
+            return (ang.cos() * mscale).to(dtype), (ang.sin() * mscale).to(dtype)
         return ang.cos().to(dtype), ang.sin().to(dtype)
+
+
+def enable_yarn_2d(
+    model: nn.Module,
+    base_grid: int = 32,
+    alpha: float = 0.5,
+    beta: float = 2.0,
+    mscale_coeff: float = 0.1,
+) -> int:
+    """Enable 2D-YaRN context extension in-place on all RoPE2D modules (zero state_dict changes)."""
+    n = 0
+    for m in model.modules():
+        if isinstance(m, RoPE2D):
+            m.yarn_base_grid = int(base_grid)
+            m.yarn_alpha = float(alpha)
+            m.yarn_beta = float(beta)
+            m.yarn_mscale_coeff = float(mscale_coeff)
+            n += 1
+    return n
 
 
 def apply_rope(x, cos, sin):

@@ -2671,3 +2671,24 @@ Scaled **`ResUNetHybridLooped` (`10.43M`, `6×` middle loop)** to `256×256×16`
 
 
 
+
+## 77. Full 15.7k 6-scroll dense scaling, 2D-YaRN `256→384` extension, same-basin Model Soup, and `22.5M` capacity check (2026-11-26)
+
+Ran a full local two-GPU (`GB10` + `mcr.local` RTX 4060 Ti on E-cores `16–27`, `$0` cloud) diagnostic and scaling campaign addressing every bottleneck from Section 76:
+
+- **Full natural 6-scroll dense staging (`code/foundation/stage_reader_v2_256.py --all-natural`):** Staged **`15,717` `320×320×22` slabs (`34.47 GB`, `15,345` train + `372` segment-disjoint val; `4.9×` more data)** across all 70 segments of `domenicor046/reader-v2-labels` (`0009B, 0139, 0172, 0343P, 0500P2, 0814`; zero `0841`/`1447`/`1451` leakage) including light-ink (`0.5–3%`) margins, plus **`4,114` `448×448×22` slabs (`17.69 GB`)** for true `384×384` (`3.69 mm`) stage-2 FOV. Added `sqrt(N)` scroll balancing, spatial translation jitter, deterministic full-set `dense_val_ap` tracking, and 2D-YaRN (`NTK-by-parts` + 2D token-ratio `mscale = 1 + 0.1 ln(N/N0)` in `RoPE2D`, `enable_yarn_2d`).
+- **Diagnostic loss/calibration catch (`3kpack_unw` vs `hardneg`):** Dropping `hardneg` + Studio anchor (`bce_dice, studio=0%, enc_lr_mult=0.25, 3.5k` steps) collapsed zero-shot Macro AP to **`0.5171 / 0.7166`** (`841=0.5265`, `w058=0.5358`, `w060=0.4891`). Inspecting probability distributions revealed `argus256tta` itself has `bare_mean = 0.279` on `w058` / `0.252` on `w060` — hard-negative mining (`1 + 2p^2`) + `2.0×` recall weight + `15%` Studio anchor were essential. A clean 2-donor `256px` control (`studio=100%, bce_dice, 5k`) scored **`0.6403 / 0.7982`** (`841=0.6656`, `w058=0.6600`, `w060=0.5954`).
+- **Full-15.3k matched `Trans16` vs. `Scratch` (`ResUNetHybridLooped 10.43M`, `8k` steps, `hardneg, sqrt, studio=15%, tj=0.08`):**
+  - Eliminated the step-4500 overfitting cliff completely (`Trans16` `dense_val_ap` rose monotonically to **`0.6480`** vs. `Scratch` **`0.5665`**, `+0.0815` AP!).
+  - **`Scratch` full-15.3k:** `841 = 0.7188/0.8212`, `w058 = 0.6653/0.8309`, `w060 = 0.5715/0.7543` → Macro **`0.6519 / 0.8021`**.
+  - **`Trans16` full-15.3k:** `841 = 0.7164/0.8180`, **`w058 = 0.6807/0.8304`**, **`w060 = 0.6224/0.7861`** → Macro **`0.6731 / 0.8115`** (**`+0.0212` Macro AP / `+0.0094` AUC** over matched `Scratch`!).
+  - Paired 95% CIs (`Trans16 − Scratch`): `841 = -0.0024 [-0.0243, +0.0217]` (same `113 keV` beamline as training scrolls), **`w058 = +0.0154 [-0.0090, +0.0499]` (`P>0 = 88.8%`)**, **`w060 = +0.0512 [+0.0172, +0.0742]` (`P>0 = 99.8%`!)**.
+- **2D-YaRN vs. Vanilla RoPE (`256→384` extension, `base_grid=32 → 48×48`):**
+  - **Zero-shot `384px` (0 steps, same `Trans16 16k` weights):** Vanilla RoPE `0.6569 / 0.8022` (`841=0.6986, w058=0.6599, w060=0.6121`) vs. **2D-YaRN `0.6638 / 0.8079`** (`841=0.7189 [+0.0203, P>0=100.0%!], w058=0.6609, w060=0.6117`).
+  - **Stage-2 `384px` SFT (`1,500` steps, `batch=16`, `lr=1.5e-4`, warm-started from `Trans16 16k`):**
+    - Vanilla RoPE `s0`: `841 = 0.7263/0.8210`, `w058 = 0.6817/0.8359`, `w060 = 0.6246/0.7817` → Macro **`0.6775 / 0.8128`**.
+    - **2D-YaRN `s0`:** `841 = 0.7312/0.8251` (`+0.0049, P>0=96.0%`), `w058 = 0.6841/0.8353` (`+0.0024`), `w060 = 0.6241/0.7843` → Macro **`0.6798 / 0.8149`**.
+    - **2D-YaRN `bag_s1` (`block_share=0.75`):** `841 = 0.7364/0.8306`, `w058 = 0.6774/0.8332`, `w060 = 0.6246/0.7811` → Macro **`0.6795 / 0.8150`** (`±0.0002` seed spread!).
+    - **Same-basin Stage-2 Model Soup (`yarn_s0 + yarn_bag_s1`, single `10.43M` model at inference):** **`841 = 0.7346/0.8283`** (`+0.0182 [+0.0041, +0.0290] P>0=99.6%` vs `256px`), **`w058 = 0.6815/0.8349`**, **`w060 = 0.6261/0.7833`** (within `0.0098` AP of `argus-v3`, `50/50+argus = +0.0107`) → **NEW SINGLE-MODEL RECORD: `0.6807 / 0.8155`**! *(Contrast: souping two Stage-1 runs whose decoders had different random seeds failed at `0.5353`, confirming shared full-model warm-start is required for weight-space souping.)*
+    - **2-Model Blend (`0.75 × 384_YaRN_Soup2 + 0.25 × 256_2donor`):** **`841 = 0.7331/0.8281`**, **`w058 = 0.6883/0.8397`**, **`w060 = 0.6308/0.7863`** → **NEW ALL-TIME ZERO-SHOT RECORD: `0.6841 / 0.8181`**!
+- **`22.5M` `ResUNetHybridDeep` full-3D-stem check (`5k` scratch steps):** `841 = 0.6594/0.7818`, `w058 = 0.6140/0.8024`, `w060 = 0.5940/0.7672` (`+0.0225` over `10.4M Scratch 8k` on `w060`, under-converged on `841/w058` at 5k steps and `1.6×` slower). Side-by-side visual audit vs `argus-v3` shows our `10.4M` model already matches/beats `argus-v3` on several letter strips (`w058` Zoom 1 `0.789` vs `0.782`; `w060` Zoom 2 `0.753` vs `0.706`), while `argus-v3`'s remaining `w058` lead comes from sharper stroke edges and darker inter-letter contrast.

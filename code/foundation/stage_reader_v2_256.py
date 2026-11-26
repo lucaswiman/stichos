@@ -76,6 +76,8 @@ def stage_scroll(
     out_dir: Path,
     patches_per_scroll: int = 600,
     ink_frac_target: float = 0.70,
+    all_natural: bool = False,
+    max_per_scroll: int = 5000,
     out_d: int = 22,
     out_hw: int = 320,
     workers: int = 24,
@@ -104,7 +106,10 @@ def stage_scroll(
     # Phase 1: Scan local label zarrs (fast local disk, 0 network!) to build chunk-aligned candidates
     ink_cands = []
     bare_cands = []
-    for r in rows:
+    nat_tr_by_seg: list[list] = []
+    nat_va_cands: list = []
+
+    def _scan_seg(r, step_override: int | None = None):
         seg = r["segment"]
         s3_vol = r["surface_volume_s3"].rstrip("/")
         m_um = re.search(r"(\d+\.\d+)um", s3_vol)
@@ -118,14 +123,25 @@ def stage_scroll(
         sup_2d = np.asarray(sup_z[z_idx], dtype=np.uint8) > 0
         H, W = ink_2d.shape
         if H < raw_hw or W < raw_hw:
-            continue
+            return [], [], []
 
-        # Build unified {0=ignore, 1=bare, 2=ink} mask
         msk_2d = np.zeros((H, W), dtype=np.uint8)
         msk_2d[sup_2d] = 1
         msk_2d[sup_2d & ink_2d] = 2
 
-        # Chunk-aligned (128px) grid scan for fast S3 fetches
+        if all_natural:
+            step = step_override if step_override is not None else max(256, (raw_hw // 128) * 128)
+            seg_all = []
+            for y0 in range(0, H - raw_hw + 1, step):
+                for x0 in range(0, W - raw_hw + 1, step):
+                    sub_s = sup_2d[y0 : y0 + raw_hw : 4, x0 : x0 + raw_hw : 4]
+                    if float(sub_s.mean()) < 0.70:
+                        continue
+                    sub_i = (sub_s & ink_2d[y0 : y0 + raw_hw : 4, x0 : x0 + raw_hw : 4])
+                    is_ink = float(sub_i.mean()) >= 0.005
+                    seg_all.append((seg, s3_vol, pitch_um, raw_hw, y0, x0, msk_2d[y0 : y0 + raw_hw, x0 : x0 + raw_hw].copy(), is_ink))
+            return [], [], seg_all
+
         step = 256 if (H * W > 40_000_000) else 128
         seg_ink, seg_bare = [], []
         for y0 in range(0, H - raw_hw + 1, step):
@@ -140,29 +156,69 @@ def stage_scroll(
                     seg_ink.append((seg, s3_vol, pitch_um, raw_hw, y0, x0, msk_2d[y0 : y0 + raw_hw, x0 : x0 + raw_hw].copy(), True))
                 elif sf >= 0.85 and if_ < 0.005:
                     seg_bare.append((seg, s3_vol, pitch_um, raw_hw, y0, x0, msk_2d[y0 : y0 + raw_hw, x0 : x0 + raw_hw].copy(), False))
+        return seg_ink, seg_bare, []
 
-        # Balance across segments by capping per-segment share
-        cap_i = max(8, int(np.ceil(n_ink_goal * 1.6 / max(len(rows), 1))))
-        cap_b = max(6, int(np.ceil(n_bare_goal * 1.6 / max(len(rows), 1))))
-        rng.shuffle(seg_ink)
-        rng.shuffle(seg_bare)
-        ink_cands.extend(seg_ink[:cap_i])
-        bare_cands.extend(seg_bare[:cap_b])
+    for r in rows:
+        seg_ink, seg_bare, seg_all = _scan_seg(r)
+        if all_natural:
+            rng.shuffle(seg_all)
+            if r["segment"] == val_seg:
+                nat_va_cands.extend(seg_all)
+            elif seg_all:
+                nat_tr_by_seg.append(seg_all)
+        else:
+            cap_i = max(8, int(np.ceil(n_ink_goal * 1.6 / max(len(rows), 1))))
+            cap_b = max(6, int(np.ceil(n_bare_goal * 1.6 / max(len(rows), 1))))
+            rng.shuffle(seg_ink)
+            rng.shuffle(seg_bare)
+            ink_cands.extend(seg_ink[:cap_i])
+            bare_cands.extend(seg_bare[:cap_b])
 
-    rng.shuffle(ink_cands)
-    rng.shuffle(bare_cands)
-    # Oversample slightly for CT validity filtering
-    sel_ink = ink_cands[: int(n_ink_goal * 1.2) + 8]
-    sel_bare = bare_cands[: int(n_bare_goal * 1.2) + 8]
-    print(
-        f"  [{obj:8s}] Local scan ({len(rows)} segs): {len(ink_cands)} ink / {len(bare_cands)} bare cands -> "
-        f"fetching up to {len(sel_ink)}+{len(sel_bare)} from S3...",
-        flush=True,
-    )
+    if all_natural:
+        tot_tr = sum(len(s) for s in nat_tr_by_seg)
+        if tot_tr + len(nat_va_cands) < 1000:
+            # Re-scan smaller scrolls (e.g., 0343P) at tighter stride=192 for richer coverage
+            nat_tr_by_seg, nat_va_cands = [], []
+            for r in rows:
+                _, _, seg_all = _scan_seg(r, step_override=192)
+                rng.shuffle(seg_all)
+                if r["segment"] == val_seg:
+                    nat_va_cands.extend(seg_all)
+                elif seg_all:
+                    nat_tr_by_seg.append(seg_all)
+        # Take up to 64 val slabs from val_seg and stratified train slabs across all train segments
+        va_goal = min(64, len(nat_va_cands))
+        tr_goal = max(1, max_per_scroll - va_goal)
+        # Round-robin across training segments so every segment contributes evenly up to tr_goal
+        tr_ordered = []
+        max_len = max((len(s) for s in nat_tr_by_seg), default=0)
+        for idx_k in range(max_len):
+            for s in nat_tr_by_seg:
+                if idx_k < len(s):
+                    tr_ordered.append(s[idx_k])
+        sel_va = nat_va_cands[: int(va_goal * 1.25) + 8]
+        sel_tr = tr_ordered[: int(tr_goal * 1.15) + 16]
+        all_sel = sel_tr + sel_va
+        print(
+            f"  [{obj:8s}] Natural scan ({len(rows)} segs): {len(tr_ordered)} tr + {len(nat_va_cands)} va cands -> "
+            f"fetching up to {tr_goal} tr + {va_goal} va from S3...",
+            flush=True,
+        )
+    else:
+        rng.shuffle(ink_cands)
+        rng.shuffle(bare_cands)
+        sel_ink = ink_cands[: int(n_ink_goal * 1.2) + 8]
+        sel_bare = bare_cands[: int(n_bare_goal * 1.2) + 8]
+        all_sel = sel_ink + sel_bare
+        print(
+            f"  [{obj:8s}] Local scan ({len(rows)} segs): {len(ink_cands)} ink / {len(bare_cands)} bare cands -> "
+            f"fetching up to {len(sel_ink)}+{len(sel_bare)} from S3...",
+            flush=True,
+        )
 
     # Open each segment's S3 zarr once
     zarr_cache = {}
-    for s3_vol in sorted({x[1] for x in sel_ink + sel_bare}):
+    for s3_vol in sorted({x[1] for x in all_sel}):
         zarr_cache[s3_vol] = _open_s3_zarr_arr0(f"vesuvius-challenge-open-data/{s3_vol}", fs)
 
     def _fetch_one(item):
@@ -189,8 +245,9 @@ def stage_scroll(
         except Exception:
             return None
 
-    def _collect(pool, goal):
+    def _collect(pool, goal, label=""):
         got = []
+        next_log = 500
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
             for off in range(0, len(pool), workers * 2):
                 if len(got) >= goal:
@@ -200,13 +257,26 @@ def stage_scroll(
                     res = fu.result()
                     if res is not None:
                         got.append(res)
+                        if len(got) >= next_log and goal >= 1000:
+                            el = max(time.monotonic() - t0, 1e-3)
+                            print(f"    [{obj:8s} {label}] {len(got)}/{goal} slabs ({len(got)*2.35/el:.1f} MB/s)", flush=True)
+                            next_log += 500
                         if len(got) >= goal:
                             break
         return got[:goal]
 
-    got_ink = _collect(sel_ink, n_ink_goal)
-    got_bare = _collect(sel_bare, n_bare_goal)
-    got = got_ink + got_bare
+    if all_natural:
+        got_tr = _collect(sel_tr, tr_goal, label="tr")
+        got_va = _collect(sel_va, va_goal, label="va")
+        got = got_tr + got_va
+        n_ink_actual = sum(1 for x in got if not x[2]["is_bare"])
+        n_bare_actual = len(got) - n_ink_actual
+    else:
+        got_ink = _collect(sel_ink, n_ink_goal, label="ink")
+        got_bare = _collect(sel_bare, n_bare_goal, label="bare")
+        got = got_ink + got_bare
+        n_ink_actual = len(got_ink)
+        n_bare_actual = len(got_bare)
     assert got, f"Failed to fetch any patches for {obj}"
 
     cts = np.stack([x[0] for x in got], axis=0)
@@ -219,8 +289,8 @@ def stage_scroll(
         "object": obj,
         "scroll": f"PHerc{obj}",
         "n_total": len(got),
-        "n_ink": len(got_ink),
-        "n_bare": len(got_bare),
+        "n_ink": n_ink_actual,
+        "n_bare": n_bare_actual,
         "val_seg": val_seg,
         "n_val": sum(1 for m in metas if m["is_val_seg"]),
         "items": metas,
@@ -229,16 +299,20 @@ def stage_scroll(
     dt = max(time.monotonic() - t0, 1e-3)
     mb = ct_fp.stat().st_size / 1e6
     print(
-        f"  [OK {obj:8s}] {cts.shape} ({len(got_ink)} ink + {len(got_bare)} bare, val_seg={summary['n_val']}) | "
+        f"  [OK {obj:8s}] {cts.shape} ({n_ink_actual} ink + {n_bare_actual} bare, val_seg={summary['n_val']}) | "
         f"{mb:.1f} MB in {dt:.1f}s ({mb/dt:.1f} MB/s)",
         flush=True,
     )
+    del cts, mks, got
     return summary
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--patches-per-scroll", type=int, default=600)
+    ap.add_argument("--all-natural", action="store_true", help="Stage all natural non-overlapping ink+margin+bare patches up to --max-per-scroll")
+    ap.add_argument("--max-per-scroll", type=int, default=5000)
+    ap.add_argument("--out-hw", type=int, default=320, help="Spatial slab size at 9.6 um (320 for 256px crops, 448 for 384px crops)")
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--out-dir", default=str(OUT_DIR))
     args = ap.parse_args()
@@ -251,12 +325,18 @@ def main():
         assert r["object"] not in FORBIDDEN, f"Forbidden scroll in manifest: {r['object']}"
         by_obj.setdefault(r["object"], []).append(r)
 
-    print(f"=== Staging 6-Scroll Dense Reader-v2 Pack ({args.patches_per_scroll}/scroll) -> {out_dir} ===", flush=True)
+    mode_str = f"all-natural max={args.max_per_scroll}/scroll" if args.all_natural else f"{args.patches_per_scroll}/scroll"
+    print(f"=== Staging 6-Scroll Dense Reader-v2 Pack ({mode_str}, {args.out_hw}x{args.out_hw}x22) -> {out_dir} ===", flush=True)
     t_all = time.monotonic()
     all_meta = {}
     for obj, segs in sorted(by_obj.items()):
         all_meta[obj] = stage_scroll(
-            obj, segs, out_dir, patches_per_scroll=args.patches_per_scroll, workers=args.workers
+            obj, segs, out_dir,
+            patches_per_scroll=args.patches_per_scroll,
+            all_natural=args.all_natural,
+            max_per_scroll=args.max_per_scroll,
+            out_hw=args.out_hw,
+            workers=args.workers,
         )
     tot_n = sum(v["n_total"] for v in all_meta.values())
     tot_gb = sum(f.stat().st_size for f in out_dir.glob("*.npy")) / (1024 ** 3)

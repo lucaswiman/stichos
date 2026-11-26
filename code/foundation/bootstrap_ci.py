@@ -24,7 +24,7 @@ def _block_hists_2d(prob, ink, mask, block_size=512, min_frac=0.05, n_bins=4096)
     """Build per-block (pos_hist, neg_hist) on valid finite pixels of a 2D winding crop."""
     h, w = mask.shape
     valid = mask & np.isfinite(prob)
-    p = np.clip(prob, 0.0, 1.0)
+    p = np.clip(np.nan_to_num(prob, nan=0.0, posinf=1.0, neginf=0.0), 0.0, 1.0)
     # Quantize to [0, n_bins - 1]
     bins = np.clip((p * (n_bins - 1)).astype(np.int32), 0, n_bins - 1)
     pos_list, neg_list = [], []

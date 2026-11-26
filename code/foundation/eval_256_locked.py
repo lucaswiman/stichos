@@ -32,7 +32,8 @@ for _p in ("code/foundation", "code/unread", "code/letters_truth", "code/scoring
 from bootstrap_ci import bootstrap_ap_ci_2d, paired_bootstrap_delta_2d, paired_bootstrap_delta_841
 from fast_ct_ops import configure_cuda_fast_defaults, enable_bf16_groupnorm, prepare_mad_dz_16_triton, prepare_mad_dz_16_fast
 from locked_eval import load_pherc1447_locked, load_stored_1447_map
-from resunet_variants import ResUNetHybridLooped
+from resunet_hybrid_arch import enable_yarn_2d
+from resunet_variants import ResUNetHybridDeep, ResUNetHybridLooped
 from wide_dense_adapt import load_supervised_studio_tiles
 
 
@@ -178,7 +179,7 @@ def infer_seamless_256(
     return probs_out.cpu().numpy(), n_fwd
 
 
-def load_model_or_soup(ckpt_paths: list[str], device: str = "cuda"):
+def load_model_or_soup(ckpt_paths: list[str], device: str = "cuda", yarn_base_grid: int | None = None):
     """Load one checkpoint or compute a uniform Model Soup across multiple checkpoints."""
     sds = []
     meta_ref = None
@@ -198,9 +199,17 @@ def load_model_or_soup(ckpt_paths: list[str], device: str = "cuda"):
                 merged[k] = sum(sd[k].float() for sd in sds).div(len(sds)).to(sds[0][k].dtype)
             else:
                 merged[k] = sds[0][k]
+    arch_cls = (meta_ref or {}).get("arch_cls", "ResUNetHybridLooped")
     arch_kw = (meta_ref or {}).get("arch_kwargs") or {"ch": (24, 48, 96, 192), "bot_w": 320, "n_loops": 6, "cell_layers": 1, "fast_stem": True}
-    model = ResUNetHybridLooped(**arch_kw).to(device).eval()
+    if arch_cls == "ResUNetHybridDeep":
+        model = ResUNetHybridDeep(**arch_kw).to(device).eval()
+    else:
+        model = ResUNetHybridLooped(**arch_kw).to(device).eval()
     model.load_state_dict(merged, strict=True)
+    ybg = yarn_base_grid if yarn_base_grid is not None else (meta_ref or {}).get("yarn_base_grid")
+    if ybg is not None and int(ybg) > 0:
+        n_y = enable_yarn_2d(model, base_grid=int(ybg))
+        print(f"  Enabled 2D-YaRN (base_grid={int(ybg)}) on {n_y} RoPE2D modules", flush=True)
     enable_bf16_groupnorm(model)
     return model, arch_kw
 
@@ -210,10 +219,13 @@ def main():
     ap.add_argument("--ckpts", nargs="+", required=True, help="One or more checkpoints (uniform Model Soup if >1)")
     ap.add_argument("--tag", required=True)
     ap.add_argument("--out-dir", default=str(ROOT / "outputs/foundation/sft_256_multiscroll"))
+    ap.add_argument("--crop-size", type=int, default=256)
+    ap.add_argument("--margin", type=int, default=32)
     ap.add_argument("--stride", type=int, default=64)
     ap.add_argument("--rev-stride", type=int, default=64)
     ap.add_argument("--tta", type=int, default=4, choices=[1, 2, 4, 8])
     ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--yarn-base-grid", type=int, default=None, help="Enable 2D-YaRN with this base bottleneck grid (e.g. 32 for 256->384)")
     ap.add_argument("--mask-only", action="store_true", default=True)
     ap.add_argument("--full-canvas", dest="mask_only", action="store_false")
     ap.add_argument("--compile", dest="compile_model", action="store_true", default=True)
@@ -228,11 +240,12 @@ def main():
     device = "cuda"
 
     t0 = time.monotonic()
-    model, arch_kw = load_model_or_soup(args.ckpts, device=device)
+    model, arch_kw = load_model_or_soup(args.ckpts, device=device, yarn_base_grid=args.yarn_base_grid)
     model_run = torch.compile(model, mode="default") if args.compile_model else model
     print(
-        f"=== 256px Locked Eval [{args.tag}] | n_ckpts={len(args.ckpts)} | stride={args.stride} tta={args.tta} "
-        f"bs={args.batch_size} mask_only={args.mask_only} compile={args.compile_model} triton={args.use_triton} ===",
+        f"=== {args.crop_size}px Locked Eval [{args.tag}] | n_ckpts={len(args.ckpts)} | crop={args.crop_size} margin={args.margin} "
+        f"stride={args.stride} tta={args.tta} bs={args.batch_size} yarn={args.yarn_base_grid} mask_only={args.mask_only} "
+        f"compile={args.compile_model} triton={args.use_triton} ===",
         flush=True,
     )
 
@@ -247,8 +260,8 @@ def main():
     c841 = 0
     for i, it in enumerate(eval_841):
         m = (it["mask"] > 0) if args.mask_only else None
-        p841_f[i], nf = infer_seamless_256(model_run, it["ct"], stride=args.stride, tta=args.tta, batch_size=args.batch_size, mask_hw=m, z_flip=False, use_triton=args.use_triton, device=device)
-        p841_r[i], nr = infer_seamless_256(model_run, it["ct"], stride=args.rev_stride, tta=1, batch_size=args.batch_size, mask_hw=m, z_flip=True, use_triton=args.use_triton, device=device)
+        p841_f[i], nf = infer_seamless_256(model_run, it["ct"], crop_size=args.crop_size, margin=args.margin, stride=args.stride, tta=args.tta, batch_size=args.batch_size, mask_hw=m, z_flip=False, use_triton=args.use_triton, device=device)
+        p841_r[i], nr = infer_seamless_256(model_run, it["ct"], crop_size=args.crop_size, margin=args.margin, stride=args.rev_stride, tta=1, batch_size=args.batch_size, mask_hw=m, z_flip=True, use_triton=args.use_triton, device=device)
         c841 += nf + nr
     ys841, ps841, rs841 = [], [], []
     for i, it in enumerate(eval_841):
@@ -270,8 +283,8 @@ def main():
     for wn, wd in (("w058", w058), ("w060", w060)):
         tw = time.monotonic()
         m_hw = wd["mask"] if args.mask_only else None
-        pf, nf = infer_seamless_256(model_run, wd["ct"], stride=args.stride, tta=args.tta, batch_size=args.batch_size, mask_hw=m_hw, z_flip=False, use_triton=args.use_triton, device=device)
-        pr, nr = infer_seamless_256(model_run, wd["ct"], stride=args.rev_stride, tta=1, batch_size=args.batch_size, mask_hw=m_hw, z_flip=True, use_triton=args.use_triton, device=device)
+        pf, nf = infer_seamless_256(model_run, wd["ct"], crop_size=args.crop_size, margin=args.margin, stride=args.stride, tta=args.tta, batch_size=args.batch_size, mask_hw=m_hw, z_flip=False, use_triton=args.use_triton, device=device)
+        pr, nr = infer_seamless_256(model_run, wd["ct"], crop_size=args.crop_size, margin=args.margin, stride=args.rev_stride, tta=1, batch_size=args.batch_size, mask_hw=m_hw, z_flip=True, use_triton=args.use_triton, device=device)
         tot_crops += nf + nr
         m = wd["mask"] & np.isfinite(pf)
         ap = float(average_precision_score(wd["ink"][m], pf[m]))
