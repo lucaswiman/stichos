@@ -304,7 +304,7 @@ def main():
     ap.add_argument("--loss-mode", choices=["hardneg", "bce_dice"], default="hardneg")
     ap.add_argument("--scroll-balance", choices=["uniform", "sqrt"], default="uniform")
     ap.add_argument("--trans-jitter", type=float, default=0.0, help="Spatial translation jitter in [-1,1] coords (e.g. 0.10 = +-16px)")
-    ap.add_argument("--arch", choices=["looped", "deep_full3d"], default="looped")
+    ap.add_argument("--arch", choices=["looped", "looped_wide_full3d", "deep_full3d"], default="looped")
     ap.add_argument("--block-share-frac", type=float, default=1.0, help="<1.0 for argus-style bagged soup members")
     ap.add_argument("--steps", type=int, default=8000)
     ap.add_argument("--batch", type=int, default=32)
@@ -341,9 +341,18 @@ def main():
         block_share_seed=args.seed,
     )
 
+    # Auto-inherit arch_kwargs from warm-start checkpoint when present (preserves rope_theta, ch, stem_mode, etc.)
+    ckpt_meta = None
+    for _ck in (args.init_ckpt, args.enc_ckpt):
+        if _ck is not None:
+            _raw = torch.load(_ck, map_location="cpu", weights_only=True)
+            if isinstance(_raw, dict) and "arch_kwargs" in _raw:
+                ckpt_meta = _raw
+                break
+
     if args.arch == "deep_full3d":
         arch_cls = "ResUNetHybridDeep"
-        arch_kw = {
+        arch_kw = (ckpt_meta or {}).get("arch_kwargs") or {
             "ch": (32, 64, 128, 256),
             "bot_w": 384,
             "enc_depths": (1, 2, 2, 2),
@@ -353,9 +362,26 @@ def main():
             "stem_mode": "standard",
         }
         model = ResUNetHybridDeep(**arch_kw).to(device)
+    elif args.arch == "looped_wide_full3d":
+        arch_cls = "ResUNetHybridLooped"
+        arch_kw = (ckpt_meta or {}).get("arch_kwargs") or {
+            "ch": (32, 64, 128, 256),
+            "bot_w": 384,
+            "n_loops": args.n_loops,
+            "cell_layers": 1,
+            "stem_mode": "standard",
+            "rope_theta": 200.0,
+        }
+        model = ResUNetHybridLooped(**arch_kw).to(device)
     else:
         arch_cls = "ResUNetHybridLooped"
-        arch_kw = {"ch": (24, 48, 96, 192), "bot_w": 320, "n_loops": args.n_loops, "cell_layers": 1, "fast_stem": True}
+        arch_kw = (ckpt_meta or {}).get("arch_kwargs") or {
+            "ch": (24, 48, 96, 192),
+            "bot_w": 320,
+            "n_loops": args.n_loops,
+            "cell_layers": 1,
+            "fast_stem": True,
+        }
         model = ResUNetHybridLooped(**arch_kw).to(device)
     if args.init_ckpt is not None:
         raw_init = torch.load(args.init_ckpt, map_location="cpu", weights_only=True)

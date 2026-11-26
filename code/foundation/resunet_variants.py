@@ -263,6 +263,7 @@ class AdaLNLoopedRoPESwiGLUBlock(nn.Module):
         drop: float = 0.1,
         ls_init: float = 0.1,
         qk_norm: bool = True,
+        rope_theta: float = 10000.0,
     ):
         super().__init__()
         self.heads = heads
@@ -272,7 +273,7 @@ class AdaLNLoopedRoPESwiGLUBlock(nn.Module):
         self.proj = nn.Linear(dim, dim, bias=False)
         self.q_norm = nn.RMSNorm(self.head_dim) if qk_norm else nn.Identity()
         self.k_norm = nn.RMSNorm(self.head_dim) if qk_norm else nn.Identity()
-        self.rope = RoPE2D(self.head_dim)
+        self.rope = RoPE2D(self.head_dim, theta=rope_theta)
         self.drop = drop
         self.ls1 = nn.Parameter(torch.full((dim,), ls_init))
 
@@ -349,6 +350,7 @@ class LoopedBottleneck(nn.Module):
         step_dim: int = 128,
         max_loops: int = 16,
         bptt_steps: int | None = None,
+        rope_theta: float = 10000.0,
     ):
         super().__init__()
         self.dim = dim
@@ -357,7 +359,7 @@ class LoopedBottleneck(nn.Module):
         self.max_loops = max_loops
         self.bptt_steps = bptt_steps
 
-        self.rope = RoPE2D(dim // heads)
+        self.rope = RoPE2D(dim // heads, theta=rope_theta)
         self.in_norm = nn.LayerNorm(dim)
         self.state_norm = nn.LayerNorm(dim)
         self.in_proj = nn.Linear(dim * 2, dim, bias=False)
@@ -376,6 +378,7 @@ class LoopedBottleneck(nn.Module):
                     drop=drop,
                     ls_init=ls_init,
                     qk_norm=qk_norm,
+                    rope_theta=rope_theta,
                 )
                 for _ in range(cell_layers)
             ]
@@ -671,6 +674,7 @@ class ResUNetHybridLoopedEncoder(nn.Module):
         bptt_steps: int | None = None,
         fast_stem: bool = False,
         stem_mode: str | None = None,
+        rope_theta: float = 10000.0,
     ):
         super().__init__()
         c0, c1, c2, c3 = ch
@@ -725,6 +729,7 @@ class ResUNetHybridLoopedEncoder(nn.Module):
             step_dim=step_dim,
             max_loops=max_loops,
             bptt_steps=bptt_steps,
+            rope_theta=rope_theta,
         )
 
     def forward(
@@ -767,6 +772,7 @@ class ResUNetHybridLooped(nn.Module):
         bptt_steps: int | None = None,
         fast_stem: bool = False,
         stem_mode: str | None = None,
+        rope_theta: float = 10000.0,
         out_ch: int = 1,
     ):
         super().__init__()
@@ -785,6 +791,7 @@ class ResUNetHybridLooped(nn.Module):
             bptt_steps=bptt_steps,
             fast_stem=fast_stem,
             stem_mode=stem_mode,
+            rope_theta=rope_theta,
         )
         self.decoder = ResUNetHybridDecoder(ch=ch, bot_w=bot_w, out_ch=out_ch)
 

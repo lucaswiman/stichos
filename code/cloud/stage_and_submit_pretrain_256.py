@@ -137,33 +137,37 @@ def pack_local_shards():
     print(f"Total local supplemental pack: {tot_mb:.1f} MB ({tot_mb/1024:.2f} GB)", flush=True)
 
 
-def run_local_smoke():
-    """Verify full job script locally on GB10 (offline local pack, eager mode, 10 steps + ckpt save)."""
+def run_local_smoke(arch_preset: str = "wide_full3d", s3_ring_stream: bool = True, ring_workers: int = 4):
+    """Verify full job script locally on GB10 (compiled + Triton + optional live S3 ring stream)."""
     cmd = [
         str(ROOT / ".venv/bin/python"),
         str(ROOT / "code/cloud/pretrain_16scroll_256_job.py"),
         "--local-pack-dir", str(STAGE_DIR / "local_pack"),
-        "--work-dir", str(STAGE_DIR / "smoke_work"),
-        "--skip-s3-scrolls",
-        "--steps", "10",
+        "--work-dir", str(STAGE_DIR / f"smoke_work_{arch_preset}"),
+        "--arch-preset", arch_preset,
+        "--patches-per-scroll", "8",
+        "--max-segs-per-scroll", "2",
+        "--steps", "20",
         "--batch", "16",
         "--micro-batch", "16",
         "--log-every", "5",
-        "--ckpt-every", "10",
-        "--no-compile",
-        "--no-triton",
+        "--ckpt-every", "20",
     ]
+    if s3_ring_stream:
+        cmd.extend(["--s3-ring-stream", "--ring-workers", str(ring_workers)])
+    else:
+        cmd.append("--skip-s3-scrolls")
     print("Running local GB10 end-to-end smoke test:", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True)
 
 
-def _upload_local_pack(s):
+def _upload_local_pack(s, s3_prefix: str = S3_PREFIX):
     s3 = s.client("s3")
     lp = STAGE_DIR / "local_pack"
     assert lp.exists(), "Run --pack-local first"
-    print(f"\n=== Uploading local pack to s3://{BUCKET}/{S3_PREFIX}/local_pack/ ===", flush=True)
+    print(f"\n=== Uploading local pack to s3://{BUCKET}/{s3_prefix}/local_pack/ ===", flush=True)
     for fp in sorted(lp.glob("*.npy")):
-        key = f"{S3_PREFIX}/local_pack/{fp.name}"
+        key = f"{s3_prefix}/local_pack/{fp.name}"
         try:
             head = s3.head_object(Bucket=BUCKET, Key=key)
             if head["ContentLength"] == fp.stat().st_size:
@@ -212,27 +216,35 @@ def _register_and_submit(s, jd_name: str, job_name: str, cmd: list[str], timeout
     return jid
 
 
-def upload_build_and_bench():
+def upload_build_and_bench(
+    arch_preset: str = "wide_full3d",
+    bench_mbs: str = "16,24,32",
+    s3_prefix: str = S3_PREFIX,
+    s3_ring_stream: bool = False,
+):
     import boto3
     from setup_aws_batch import build_and_push_image
 
     s = boto3.Session(profile_name=PROFILE, region_name=REGION)
-    _upload_local_pack(s)
+    _upload_local_pack(s, s3_prefix=s3_prefix)
     print("\n=== Rebuilding x86_64 Docker image via CodeBuild (PyTorch 2.6 + Triton 3.2) ===", flush=True)
     build_and_push_image(s)
 
     cmd = [
         "code/cloud/pretrain_16scroll_256_job.py",
         "--bucket", BUCKET,
-        "--s3-prefix", S3_PREFIX,
+        "--s3-prefix", s3_prefix,
         "--region", REGION,
+        "--arch-preset", arch_preset,
         "--bench-only",
-        "--bench-mbs", "16,32,48",
+        "--bench-mbs", bench_mbs,
     ]
+    if s3_ring_stream:
+        cmd.append("--s3-ring-stream")
     jid = _register_and_submit(
         s,
-        jd_name="scrollprize-pretrain256-bench",
-        job_name=f"pretrain256-bench-{time.strftime('%Y%m%d-%H%M')}",
+        jd_name=f"scrollprize-pretrain256-bench-{arch_preset}",
+        job_name=f"pretrain256-bench-{arch_preset}-{time.strftime('%Y%m%d-%H%M')}",
         cmd=cmd,
         timeout_sec=1800,  # strict 30-min cap (< $0.93 worst case; expected ~4-5 min = ~$0.15)
     )
@@ -240,33 +252,51 @@ def upload_build_and_bench():
     return jid
 
 
-def submit_full(steps: int, batch: int, micro_batch: int, patches_per_scroll: int, lr: float, timeout_sec: int, rebuild: bool = False):
+def submit_full(
+    steps: int,
+    batch: int,
+    micro_batch: int,
+    patches_per_scroll: int,
+    lr: float,
+    timeout_sec: int,
+    arch_preset: str = "wide_full3d",
+    s3_ring_stream: bool = True,
+    ring_workers: int = 4,
+    s3_prefix: str = S3_PREFIX,
+    perm_prefix: str = PERM_PREFIX,
+    seed: int = 0,
+    rebuild: bool = False,
+):
     import boto3
     from setup_aws_batch import build_and_push_image
 
     s = boto3.Session(profile_name=PROFILE, region_name=REGION)
     if rebuild:
-        _upload_local_pack(s)
+        _upload_local_pack(s, s3_prefix=s3_prefix)
         build_and_push_image(s)
 
     cmd = [
         "code/cloud/pretrain_16scroll_256_job.py",
         "--bucket", BUCKET,
-        "--s3-prefix", S3_PREFIX,
-        "--perm-prefix", PERM_PREFIX,
+        "--s3-prefix", s3_prefix,
+        "--perm-prefix", perm_prefix,
         "--region", REGION,
+        "--arch-preset", arch_preset,
         "--patches-per-scroll", str(patches_per_scroll),
         "--steps", str(steps),
         "--batch", str(batch),
         "--micro-batch", str(micro_batch),
         "--lr", str(lr),
+        "--seed", str(seed),
         "--ckpt-every", "5000",
         "--log-every", "250",
     ]
+    if s3_ring_stream:
+        cmd.extend(["--s3-ring-stream", "--ring-workers", str(ring_workers)])
     jid = _register_and_submit(
         s,
-        jd_name="scrollprize-pretrain256-16scroll",
-        job_name=f"pretrain16-256-s{steps}-{time.strftime('%Y%m%d-%H%M')}",
+        jd_name=f"scrollprize-pretrain256-{arch_preset}",
+        job_name=f"pretrain16-{arch_preset}-s{steps}-{time.strftime('%Y%m%d-%H%M')}",
         cmd=cmd,
         timeout_sec=timeout_sec,
     )
@@ -295,21 +325,41 @@ def main():
     ap.add_argument("--upload-build-bench", action="store_true")
     ap.add_argument("--submit-full", action="store_true")
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--arch-preset", default="wide_full3d", choices=["base_fast", "wide_full3d", "wide_2p1d"])
+    ap.add_argument("--s3-ring-stream", dest="s3_ring_stream", action="store_true", default=True)
+    ap.add_argument("--no-s3-ring-stream", dest="s3_ring_stream", action="store_false")
+    ap.add_argument("--ring-workers", type=int, default=4)
+    ap.add_argument("--s3-prefix", default="")
+    ap.add_argument("--perm-prefix", default="")
+    ap.add_argument("--bench-mbs", default="16,24,32")
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--batch", type=int, default=32)
-    ap.add_argument("--micro-batch", type=int, default=32)
-    ap.add_argument("--patches-per-scroll", type=int, default=256)
+    ap.add_argument("--micro-batch", type=int, default=16)
+    ap.add_argument("--patches-per-scroll", type=int, default=213)
     ap.add_argument("--lr", type=float, default=3e-4)
-    ap.add_argument("--timeout", type=int, default=28800, help="Hard timeout in seconds (default 8h)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--timeout", type=int, default=36000, help="Hard timeout in seconds (default 10h)")
     ap.add_argument("--status", default="")
     args = ap.parse_args()
+
+    s3_prefix = args.s3_prefix or (S3_PREFIX if args.arch_preset == "base_fast" else f"tmp/pretrain_16scroll_256_{args.arch_preset}")
+    perm_prefix = args.perm_prefix or (PERM_PREFIX if args.arch_preset == "base_fast" else f"models/pretrain_16scroll_256_{args.arch_preset}")
 
     if args.pack_local:
         pack_local_shards()
     if args.smoke_local:
-        run_local_smoke()
+        run_local_smoke(
+            arch_preset=args.arch_preset,
+            s3_ring_stream=args.s3_ring_stream,
+            ring_workers=args.ring_workers,
+        )
     if args.upload_build_bench:
-        upload_build_and_bench()
+        upload_build_and_bench(
+            arch_preset=args.arch_preset,
+            bench_mbs=args.bench_mbs,
+            s3_prefix=s3_prefix,
+            s3_ring_stream=args.s3_ring_stream,
+        )
     if args.submit_full:
         submit_full(
             steps=args.steps,
@@ -318,6 +368,12 @@ def main():
             patches_per_scroll=args.patches_per_scroll,
             lr=args.lr,
             timeout_sec=args.timeout,
+            arch_preset=args.arch_preset,
+            s3_ring_stream=args.s3_ring_stream,
+            ring_workers=args.ring_workers,
+            s3_prefix=s3_prefix,
+            perm_prefix=perm_prefix,
+            seed=args.seed,
             rebuild=args.rebuild,
         )
     if args.status:
