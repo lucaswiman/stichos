@@ -45,9 +45,10 @@ This is a **personal project** with a tight budget. The overarching goal is to g
 
 ## Local Compute & Experimental Hygiene Notes
 
-- **Primary local workstation:** DGX Spark (NVIDIA GB10, ARM64), Python environment `.venv/bin/python`.
+- **Primary local workstation:** DGX Spark (NVIDIA GB10, ARM64, `121.7 GB` unified memory), Python environment `.venv/bin/python`.
+  - **Triton + `torch.compile` on GB10:** The system Python lacks `Python.h`, which blocks Triton C-extension compilation unless you point `C_INCLUDE_PATH` at the `uv`-installed CPython 3.12 headers (`C_INCLUDE_PATH=/home/lucaswiman/.local/share/uv/python/cpython-3.12.16-linux-aarch64-gnu/include/python3.12 TRITON_CACHE_DIR=/tmp/triton_cache TORCHINDUCTOR_CACHE_DIR=/tmp/inductor_cache`). This unlocks full native Triton + `torch.compile` with zero changes to `.venv`.
 - **Package management (supply-chain hygiene):** Always use **`uv`** (`uv pip install ...`) with **`--exclude-newer "7 days"`** (both locally in `.venv` and in AWS Dockerfiles/builds) so newly published packages have a 7-day cooldown before installation.
-- **Secondary remote GPU (`mcr.local`, RTX 4060):** If used, always pin processes to **E-cores** (`taskset`) to avoid interfering with unrelated benchmarks on the P-cores.
+- **Secondary remote GPU (`mcr.local`, RTX 4060 Ti 8 GB):** If used, always pin processes strictly to **E-cores `16–27`** (`taskset -c 16-27`) to avoid interfering with unrelated benchmarks on the P-cores.
 - **Zero label-leakage evaluation:** Never include held-out test scroll **ink labels** (`PHerc0841`, `PHerc1447`, `PHerc1451`) in supervised fine-tuning or checkpoint selection. Using **unlabeled raw CT** from target/held-out scrolls for self-supervised pretraining or transductive adaptation is allowed (since a real target scroll's unlabeled CT is always available at read time) — just log clearly whether a run is *inductive* (no target raw CT) or *transductive* (uses target unlabeled raw CT, zero target labels).
 
 ---
