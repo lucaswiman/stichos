@@ -82,6 +82,7 @@ class MultiScrollDense256Bank:
         self,
         dense_pack_dir: Path,
         studio_frac: float = 0.20,
+        donor_pack: Path | None = None,
         block_share_frac: float = 1.0,
         block_share_seed: int = 0,
     ):
@@ -117,9 +118,15 @@ class MultiScrollDense256Bank:
         self.studio_tr: list[dict] = []
         self.studio_va: list[dict] = []
         if self.studio_frac > 0.0:
-            from resunet_384_wholeletter import load_all_donor_tiles_with_bare
-
-            items = load_all_donor_tiles_with_bare(TRAIN_SCROLLS)
+            if donor_pack is not None:
+                dp = Path(donor_pack)
+                cts = np.load(dp / "cts.npy", mmap_mode="r")
+                msks = np.load(dp / "masks.npy", mmap_mode="r")
+                meta = json.loads((dp / "meta.json").read_text())
+                items = [{"ct": cts[i], "mask": msks[i], "scroll": m["scroll"], "is_bare": bool(m["is_bare"])} for i, m in enumerate(meta)]
+            else:
+                from resunet_384_wholeletter import load_all_donor_tiles_with_bare
+                items = load_all_donor_tiles_with_bare(TRAIN_SCROLLS)
             rng_sp = np.random.default_rng(42)
             idx = np.arange(len(items))
             rng_sp.shuffle(idx)
@@ -207,6 +214,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
     ap.add_argument("--dense-pack", default=str(ROOT / "data/reader_v2_256_pack"))
+    ap.add_argument("--donor-pack", default=None, help="Optional pre-packed Studio donor mmap dir (for mcr.local)")
     ap.add_argument("--out-dir", default=str(ROOT / "outputs/foundation/sft_256_multiscroll"))
     ap.add_argument("--enc-ckpt", default=None, help="Optional pretrained 256px SSL encoder checkpoint")
     ap.add_argument("--studio-frac", type=float, default=0.20, help="Fraction of human Studio 0814+0009B tiles mixed in")
@@ -240,6 +248,7 @@ def main():
     bank = MultiScrollDense256Bank(
         Path(args.dense_pack),
         studio_frac=args.studio_frac,
+        donor_pack=Path(args.donor_pack) if args.donor_pack else None,
         block_share_frac=args.block_share_frac,
         block_share_seed=args.seed,
     )
