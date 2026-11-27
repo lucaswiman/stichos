@@ -2692,3 +2692,50 @@ Ran a full local two-GPU (`GB10` + `mcr.local` RTX 4060 Ti on E-cores `16–27`,
     - **Same-basin Stage-2 Model Soup (`yarn_s0 + yarn_bag_s1`, single `10.43M` model at inference):** **`841 = 0.7346/0.8283`** (`+0.0182 [+0.0041, +0.0290] P>0=99.6%` vs `256px`), **`w058 = 0.6815/0.8349`**, **`w060 = 0.6261/0.7833`** (within `0.0098` AP of `argus-v3`, `50/50+argus = +0.0107`) → **NEW SINGLE-MODEL RECORD: `0.6807 / 0.8155`**! *(Contrast: souping two Stage-1 runs whose decoders had different random seeds failed at `0.5353`, confirming shared full-model warm-start is required for weight-space souping.)*
     - **2-Model Blend (`0.75 × 384_YaRN_Soup2 + 0.25 × 256_2donor`):** **`841 = 0.7331/0.8281`**, **`w058 = 0.6883/0.8397`**, **`w060 = 0.6308/0.7863`** → **NEW ALL-TIME ZERO-SHOT RECORD: `0.6841 / 0.8181`**!
 - **`22.5M` `ResUNetHybridDeep` full-3D-stem check (`5k` scratch steps):** `841 = 0.6594/0.7818`, `w058 = 0.6140/0.8024`, `w060 = 0.5940/0.7672` (`+0.0225` over `10.4M Scratch 8k` on `w060`, under-converged on `841/w058` at 5k steps and `1.6×` slower). Side-by-side visual audit vs `argus-v3` shows our `10.4M` model already matches/beats `argus-v3` on several letter strips (`w058` Zoom 1 `0.789` vs `0.782`; `w060` Zoom 2 `0.753` vs `0.706`), while `argus-v3`'s remaining `w058` lead comes from sharper stroke edges and darker inter-letter contrast.
+
+---
+
+## 78. AWS `wide_full3d` (`17.84M`, `rope_theta=200`, `319k` Live-Streamed S3 Slabs) & `cal_hardneg` Stage-2 Breakthrough (`2026-11-26` → `2026-11-27`)
+
+- **Motivation & S3 Data Coverage Audit:** Probing all **311 segments across 14 public scrolls** in `code/cloud/s3_16scroll_manifest.json` revealed **`~552,951`** non-overlapping `320×320` slabs (`~53,204 cm²`), meaning Exp #2's static `2,982`-slab local cache (`213 × 14`) trained on only **`0.54%`** of the public S3 surface (`7.43%` of `PHerc1447`, `1.60%` of `PHerc0814`, `0.05%` of `PHercParis4`).
+- **Two Upgrades Implemented (`f62d06d`, `f5a3577`):**
+  1. **Async S3 Ring-Buffer Streaming (`AsyncS3RingBufferRefiller` in `code/cloud/pretrain_16scroll_256_job.py`):** 4 background streaming workers continuously fetch valid `320×320×22` uint8 slabs at `9.6 μm` across all 311 segments (`burst_per_seg=4`, random coarse-pyramid windows, `$0` cross-region egress from `us-east-1` Open Data → `us-east-2`) and overwrite the writable `~6.2 GB` local NVMe mmap ring buffer in-place (`<0.3 ms` per-scroll `RLock`, `0` extra disk bytes, `~0.9 ms` GPU `data_ms`).
+  2. **Scaled `wide_full3d` Backbone (`17.84M` seg / `18.18M` online SSL):** `ch=(32, 64, 128, 256)`, `bot_w=384`, `n_loops=6`, full `3×3×3` `stem_mode="standard"`, `rope_theta=200.0` (spanning 2D grid wavelengths `0.5–15 mm` for clean 2D-YaRN scaling).
+  3. **Calibrated Sharp-Edge Stage-2 SFT Loss (`cal_hardneg` in `code/foundation/sft_256_multiscroll.py`):** `w_pos=1.25`, `w_neg=1.0 + 3.0·p²`, batch-level Dice — directly addressing the warm bare-papyrus halos seen in our visual audit vs `argus-v3`.
+- **AWS Batch Run (`5c6b9ee2-aaea-43b3-8654-c70d931e0c7f`, `g6e.xlarge` L40S On-Demand, `us-east-2`):**
+  - `30,000` steps (`batch=32 = 16×2`), `30.9 crops/s`, `data=0.9 ms`, `VRAM=21.2 GB`, **`8.79 hr` (`$16.35`)**, zero idle EC2 verified.
+  - Streamed **`319,305` fresh slabs (`10.20 slabs/s`) across `307 / 311` unique segments (`errors=0`)** — `107×` Exp #2's static cache. Final SSL losses: `rec=0.0697`, `inv=0.0413`, `zpol=0.434`. Archived to S3 `STANDARD_IA` (`ssl16_wide_full3d_s0_step30000.pt`).
+
+### Stage-2 `cal_hardneg` & `studio_frac` Curriculum Sweep (`384px` 2D-YaRN, single `10.43M` `base_fast`)
+- **Two-stage curriculum beats end-to-end `cal_hardneg` by `+0.0216` Macro AP:** Stage-1 `hardneg` (`w_pos=2.0`, `85%` 6-scroll `reader-v2` + `15%` Studio) builds recall & 6-scroll invariance; Stage-2 `cal_hardneg` (`w_pos=1.25, w_neg=1+3p²`) + high human-Studio weight sharpens stroke boundaries while keeping a `25–45%` 6-scroll anchor (`100%` Studio alone collapses to `0.6365`).
+- Monotonic Stage-2 `studio_frac` sweep (all from `looped256_trans16_full16k_hn_s0_ema.pt`, `1,800` steps):
+  - `15%` (`hardneg` baseline `yarn_s0`): `841=0.7312/0.8251 | w058=0.6841/0.8353 | w060=0.6241/0.7843` → Macro `0.6798 / 0.8149`
+  - `25%` (`calhn_s3`): `841=0.7309/0.8262 | w058=0.6996/0.8430 | w060=0.6322/0.7909` → Macro `0.6876 / 0.8200`
+  - `35%` (`calhn_st35_s4`): `841=0.7359/0.8274 | w058=0.7017/0.8417 | w060=0.6344/0.7898` → Macro `0.6907 / 0.8196`
+  - `45%` (`calhn_st45_bag_s5`): `841=0.7381/0.8297 | w058=0.7037/0.8461 | w060=0.6320/0.7898` → Macro `0.6912 / 0.8219`
+  - `55%` (`calhn_st55_s6`): `841=0.7423/0.8335 | w058=0.7109/0.8517 | w060=0.6366/0.7925` → Macro `0.6966 / 0.8259`
+  - `65%` (`calhn_st65_s7`): `841=0.7449/0.8345 | w058=0.7005/0.8451 | w060=0.6303/0.7944` → Macro `0.6919 / 0.8247`
+  - **`75%` (`calhn_st75_s8`, PEAK):** `841=0.7444/0.8347 | w058=0.7098/0.8450 | w060=0.6438/0.8063 (+0.0079 vs argus-v3!)` → Macro **`0.6993 / 0.8287`**
+  - `85%` (`calhn_st85_s9`): `841=0.7406/0.8355 | w058=0.7054/0.8467 | w060=0.6429/0.8054` → Macro `0.6963 / 0.8292`
+  - `base_fast` `st55+65+75` 3-member single-model soup (`10.43M`): `841=0.7450/0.8350 | w058=0.7090/0.8494 | w060=0.6432/0.8033` → Macro **`0.6990 / 0.8292`**
+  - End-to-end `cal_hardneg` (`e2e_calhn_yarn_s0`): `841=0.7238/0.8225 | w058=0.6812/0.8315 | w060=0.6202/0.7781` → Macro `0.6750 / 0.8107`
+
+### Flagship `wide_full3d` (`17.84M`, `319k` Live S3 Slabs) Zero-Shot Results (Locked `0841 / w058 / w060`)
+
+| Model | `PHerc0841` | `PHerc1447 w058` | `PHerc1447 w060` | **Macro AP / AUC** |
+| --- | :---: | :---: | :---: | :---: |
+| `wide_full3d` Scratch `256px` (`cal_hardneg`) | `0.6788 / 0.7876` | `0.6418 / 0.8166` | `0.6066 / 0.7623` | `0.6424 / 0.7888` |
+| `wide_full3d` Scratch `384px` 2D-YaRN | `0.6956 / 0.7968` | `0.6413 / 0.8124` | `0.5898 / 0.7578` | `0.6422 / 0.7890` |
+| `wide_full3d` Trans16 Stage-1 `256px` (`hardneg`, `dense_val_ap=0.6710`) | `0.7319 / 0.8279` | `0.6940 / 0.8409` | `0.6163 / 0.7807` | `0.6807 / 0.8165` |
+| `wide_full3d` Trans16 Stage-2 `st45_s3` (`384px`) | `0.7495 / 0.8391` | `0.7133 / 0.8530` | `0.6252 / 0.7808` | `0.6960 / 0.8243` |
+| `wide_full3d` Trans16 Stage-2 `st55_s0` (`384px`) | `0.7554 / 0.8444` | `0.7146 / 0.8555` | `0.6285 / 0.7936` | `0.6995 / 0.8312` |
+| `wide_full3d` Trans16 Stage-2 `st65_bag_s2` (`384px`) | `0.7625 / 0.8481` | `0.7150 / 0.8586` | `0.6204 / 0.7876` | `0.6993 / 0.8314` |
+| `wide_full3d` Trans16 Stage-2 `st75_s1` (`384px`) | **`0.7630 / 0.8459`** | **`0.7255 / 0.8616`** (`bare=0.20`) | `0.6113 / 0.7765` | `0.6999 / 0.8280` |
+| **`wide_full3d` `soup3` (`st55+65+75`, NEW SINGLE-MODEL RECORD!)** | **`0.7618 / 0.8477`** | **`0.7198 / 0.8597`** (`bare=0.21`) | `0.6221 / 0.7869` (`bare=0.11`) | **`0.7012 / 0.8314`** |
+| **`0.50×wide_soup3 + 0.50×base_soup3` (NEW ALL-TIME RECORD!)** | `0.7565 / 0.8438` | `0.7188 / 0.8569` | **`0.6379 / 0.8002`** (`+0.0021` vs `argus-v3`!) | **`0.7044 / 0.8336`** |
+| **`0.50×wide_soup3 + 0.50×base_st75` (2-model blend)** | `0.7563 / 0.8438` | `0.7194 / 0.8553` | **`0.6379 / 0.8012`** (`50/50+arg=+0.0149 P>0=88.6%`) | **`0.7045 / 0.8334`** |
+
+- **Key Takeaways:**
+  - **Pretraining + S3 streaming lift (`wide_full3d` Trans16 vs matched Scratch):** **`+0.0590` Macro AP** (`0.6422 → 0.7012`) and **`+0.0424` Macro AUC** (`0.7890 → 0.8314`).
+  - **Total campaign gain over Section 77 (`0.6807` single / `0.6841` blend):** **`+0.0205` single-model Macro AP** (`0.6807 → 0.7012`) and **`+0.0204` blend Macro AP** (`0.6841 → 0.7045`), smashing `0.7630` on `PHerc0841`, `0.7255` on `PHerc1447 w058`, and beating `argus-v3` zero-shot on `PHerc1447 w060` (`0.6438` single `base_fast`, `0.6379` 2-model blend vs `argus-v3` `0.6359`).
+  - **Remaining research question:** Why `wide_full3d` gained massively on `0841` (`+0.0186`) and `w058` (`+0.0157`) while trailing `base_fast` on `w060` (`0.6221` vs `0.6432`) — strong complementarity made the 2-model blend hit `0.7045 / 0.8334`.
