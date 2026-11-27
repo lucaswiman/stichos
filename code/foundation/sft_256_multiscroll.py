@@ -100,9 +100,38 @@ def central192_bce_dice_calibrated(logits: torch.Tensor, labels: torch.Tensor, m
     return l_bce + 0.5 * l_dice
 
 
+def central192_cal_hardneg_bce_dice(logits: torch.Tensor, labels: torch.Tensor, margin: int = 32) -> torch.Tensor:
+    """Calibrated sharp-edge hard-negative BCE (w_pos=1.25, w_neg=1+3p^2) + 0.5 * batch-level Dice.
+
+    Preserves ink recall (unlike pure unweighted BCE) while suppressing warm bare-papyrus halos
+    and papyrus-crack false positives much more aggressively than w_pos=2.0 hardneg.
+    """
+    h, w = logits.shape[-2], logits.shape[-1]
+    lg = logits[:, margin : h - margin, margin : w - margin].float()
+    lb = labels[:, margin : h - margin, margin : w - margin]
+    sup_f = (lb > 0).float()
+    y = (lb == 2).float()
+
+    bce = F.binary_cross_entropy_with_logits(lg, y, reduction="none")
+    p = torch.sigmoid(lg)
+    p_det = p.detach()
+    w_px = torch.where(y > 0.5, 1.25, 1.0 + 3.0 * p_det * p_det)
+    w_sup = w_px * sup_f
+    l_bce = (bce * w_sup).sum() / w_sup.sum().clamp_min(1.0)
+
+    pr = p * sup_f
+    yt = y * sup_f
+    inter = (pr * yt).sum()
+    denom = pr.sum() + yt.sum()
+    l_dice = 1.0 - (2.0 * inter + 1.0) / (denom + 1.0)
+    return l_bce + 0.5 * l_dice
+
+
 def compute_sft_loss(logits: torch.Tensor, labels: torch.Tensor, loss_mode: str = "hardneg", margin: int = 32) -> torch.Tensor:
     if loss_mode == "bce_dice":
         return central192_bce_dice_calibrated(logits, labels, margin=margin)
+    if loss_mode == "cal_hardneg":
+        return central192_cal_hardneg_bce_dice(logits, labels, margin=margin)
     return central192_hardneg_bce_dice_fast(logits, labels, margin=margin)
 
 
@@ -301,7 +330,7 @@ def main():
     ap.add_argument("--slab-size", type=int, default=None, help="Input slab size (default crop_size + 64, i.e. 320 or 448)")
     ap.add_argument("--yarn-base-grid", type=int, default=None, help="Enable 2D-YaRN with this base bottleneck grid (e.g. 32 for 256->384)")
     ap.add_argument("--studio-frac", type=float, default=0.20, help="Fraction of human Studio 0814+0009B tiles mixed in")
-    ap.add_argument("--loss-mode", choices=["hardneg", "bce_dice"], default="hardneg")
+    ap.add_argument("--loss-mode", choices=["hardneg", "bce_dice", "cal_hardneg"], default="hardneg")
     ap.add_argument("--scroll-balance", choices=["uniform", "sqrt"], default="uniform")
     ap.add_argument("--trans-jitter", type=float, default=0.0, help="Spatial translation jitter in [-1,1] coords (e.g. 0.10 = +-16px)")
     ap.add_argument("--arch", choices=["looped", "looped_wide_full3d", "deep_full3d"], default="looped")
