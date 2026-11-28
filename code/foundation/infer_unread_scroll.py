@@ -687,7 +687,7 @@ def main():
     ap.add_argument("--argus-ckpt", default=DEFAULT_ARGUS_CKPT)
     ap.add_argument("--letterseg-dir", default=DEFAULT_LETTERSEG_DIR)
     ap.add_argument("--no-argus", action="store_true")
-    ap.add_argument("--tta", type=int, default=8, choices=[1, 4, 8])
+    ap.add_argument("--tta", type=int, default=8, choices=[1, 2, 4, 8])
     ap.add_argument("--stride-ours", type=int, default=128)
     ap.add_argument("--stride-argus", type=int, default=128)
     ap.add_argument("--batch-size", type=int, default=16)

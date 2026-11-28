@@ -126,8 +126,9 @@ def main():
     ap.add_argument("--only-scroll-gid", default="", help="Run a single SCROLL/GID (smoke test)")
     ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--shard-idx", type=int, default=-1, help="-1 = read AWS_BATCH_JOB_ARRAY_INDEX (else 0)")
+    ap.add_argument("--shard-offset", type=int, default=0, help="Added to AWS_BATCH_JOB_ARRAY_INDEX for split-queue sharding")
     ap.add_argument("--max-canvas-px", type=int, default=6144, help="Cap max 9.6 um dimension per segment (0=full)")
-    ap.add_argument("--tta", type=int, default=4, choices=[1, 4, 8])
+    ap.add_argument("--tta", type=int, default=4, choices=[1, 2, 4, 8])
     ap.add_argument("--stride-ours", type=int, default=144)
     ap.add_argument("--stride-argus", type=int, default=128)
     ap.add_argument("--batch-size", type=int, default=16)
@@ -143,7 +144,7 @@ def main():
     configure_cuda_fast_defaults()
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    shard_idx = args.shard_idx if args.shard_idx >= 0 else int(os.environ.get("AWS_BATCH_JOB_ARRAY_INDEX", "0"))
+    shard_idx = args.shard_idx if args.shard_idx >= 0 else (int(os.environ.get("AWS_BATCH_JOB_ARRAY_INDEX", "0")) + args.shard_offset)
     num_shards = max(1, args.num_shards)
 
     all_segs = build_segment_list(Path(args.manifest), scrolls_filter=args.scrolls, only_scroll_gid=args.only_scroll_gid)
@@ -169,7 +170,7 @@ def main():
     vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
     use_compile = cc_major >= 8
     use_triton = cc_major >= 8
-    eff_bs = min(args.batch_size, 8) if vram_gb < 20.0 else args.batch_size
+    eff_bs = min(args.batch_size, 8) if vram_gb < 20.0 else (max(args.batch_size, 32) if vram_gb >= 40.0 else args.batch_size)
     print(f"  GPU capability SM{cc_major}x ({vram_gb:.1f} GB VRAM) -> compile={use_compile}, triton={use_triton}, bs={eff_bs}", flush=True)
 
     t_load = time.monotonic()

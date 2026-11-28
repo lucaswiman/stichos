@@ -102,6 +102,8 @@ def register_and_submit(
     num_shards: int = 1,
     retries: int = 3,
     queue: str = "scrollprize-infer-q",
+    memory_mb: int = 13000,
+    shm_mb: int = 4096,
 ) -> str:
     batch = s.client("batch")
     ecr_uri = f"{ACCOUNT}.dkr.ecr.{REGION}.amazonaws.com/scrollprize-gpu:latest"
@@ -116,11 +118,11 @@ def register_and_submit(
             "jobRoleArn": job_role,
             "resourceRequirements": [
                 {"type": "VCPU", "value": "4"},
-                {"type": "MEMORY", "value": "13000"},
+                {"type": "MEMORY", "value": str(memory_mb)},
                 {"type": "GPU", "value": "1"},
             ],
             "command": cmd,
-            "linuxParameters": {"sharedMemorySize": 4096},
+            "linuxParameters": {"sharedMemorySize": shm_mb},
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {"awslogs-group": LOG_GROUP, "awslogs-region": REGION, "awslogs-stream-prefix": jd_name},
@@ -247,11 +249,13 @@ def main():
     ap.add_argument("--smoke-aws", action="store_true")
     ap.add_argument("--smoke-scroll-gid", default="PHerc0306B/20261028110559")
     ap.add_argument("--submit-array", action="store_true")
-    ap.add_argument("--num-shards", type=int, default=8)
+    ap.add_argument("--submit-hybrid", action="store_true", help="Submit split array across BOTH scrollprize-train-q (2x L40S) and scrollprize-infer-q (2x Spot)")
+    ap.add_argument("--num-shards", type=int, default=32)
+    ap.add_argument("--ondemand-shards", type=int, default=24, help="Number of shards (out of --num-shards) sent to 2x g6e.xlarge L40S On-Demand")
     ap.add_argument("--max-vcpus", type=int, default=0, help="If >0, update scrollprize-infer-spot maxvCpus before submitting")
     ap.add_argument("--max-canvas-px", type=int, default=6144)
-    ap.add_argument("--tta", type=int, default=4, choices=[1, 4, 8])
-    ap.add_argument("--timeout", type=int, default=14400, help="Hard per-shard timeout seconds (default 4h)")
+    ap.add_argument("--tta", type=int, default=2, choices=[1, 2, 4, 8])
+    ap.add_argument("--timeout", type=int, default=7200, help="Hard per-shard timeout seconds (default 2h)")
     ap.add_argument("--out-prefix", default=DEFAULT_OUT_PREFIX)
     ap.add_argument("--scrolls", nargs="*", default=None)
     ap.add_argument("--status", default="")
@@ -265,7 +269,7 @@ def main():
     if args.build:
         from setup_aws_batch import build_and_push_image
         build_and_push_image(s)
-    if args.max_vcpus > 0 or args.smoke_aws or args.submit_array:
+    if args.max_vcpus > 0 or args.smoke_aws or args.submit_array or args.submit_hybrid:
         ensure_spot_ce_for_parallel_l4(s, max_vcpus=args.max_vcpus if args.max_vcpus > 0 else 8)
     if args.smoke_aws:
         cmd = [
@@ -308,6 +312,63 @@ def main():
             timeout_sec=args.timeout,
             num_shards=args.num_shards,
             retries=3,
+        )
+    if args.submit_hybrid:
+        od_n = args.ondemand_shards
+        sp_n = args.num_shards - od_n
+        assert od_n > 0 and sp_n > 0
+        ts = time.strftime("%Y%m%d-%H%M")
+        # 1) Fast 2x g6e.xlarge (L40S 48 GB, MEMORY=26000 forces g6e.xlarge) on scrollprize-train-q
+        cmd_od = [
+            "code/cloud/infer_all_s3_scrolls_job.py",
+            "--bucket", BUCKET,
+            "--region", REGION,
+            "--model-prefix", MODEL_PREFIX,
+            "--out-prefix", args.out_prefix,
+            "--num-shards", str(args.num_shards),
+            "--shard-offset", "0",
+            "--max-canvas-px", str(args.max_canvas_px),
+            "--tta", str(args.tta),
+        ]
+        if args.scrolls:
+            cmd_od.extend(["--scrolls", *args.scrolls])
+        register_and_submit(
+            s,
+            jd_name="scrollprize-infer-s3-l40s",
+            job_name=f"infer-s3-l40s-{od_n}of{args.num_shards}-{ts}",
+            cmd=cmd_od,
+            timeout_sec=args.timeout,
+            num_shards=od_n,
+            retries=2,
+            queue="scrollprize-train-q",
+            memory_mb=26000,
+            shm_mb=8192,
+        )
+        # 2) Parallel 2x Spot GPUs on scrollprize-infer-q
+        cmd_sp = [
+            "code/cloud/infer_all_s3_scrolls_job.py",
+            "--bucket", BUCKET,
+            "--region", REGION,
+            "--model-prefix", MODEL_PREFIX,
+            "--out-prefix", args.out_prefix,
+            "--num-shards", str(args.num_shards),
+            "--shard-offset", str(od_n),
+            "--max-canvas-px", str(args.max_canvas_px),
+            "--tta", str(args.tta),
+        ]
+        if args.scrolls:
+            cmd_sp.extend(["--scrolls", *args.scrolls])
+        register_and_submit(
+            s,
+            jd_name="scrollprize-infer-s3-spot",
+            job_name=f"infer-s3-spot-{sp_n}of{args.num_shards}-{ts}",
+            cmd=cmd_sp,
+            timeout_sec=max(args.timeout, 10800),
+            num_shards=sp_n,
+            retries=3,
+            queue="scrollprize-infer-q",
+            memory_mb=13000,
+            shm_mb=4096,
         )
     if args.status:
         check_status(s, args.status)
