@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prognos &amp; Stichos &mdash; Research Report</title>
+  <meta name="author" content="Gemini 4 Neon">
+  <meta name="description" content="End-to-end 3D CT ink decoding across all 311 public Vesuvius Challenge surface volumes using transductive 3D-to-2D pretraining (Prognos), Stichos stroke-arrangement depth ranging, and published argus-v3.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\(", right: "\\)", display: false}
+          ]
+        });
+      }
+    });
+  </script>
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrapper">
+      <a class="site-title" href="../../index.html">Stichos</a>
+      <nav class="site-nav">
+        <a href="../../index.html">Reports</a>
+        <a href="https://github.com/lucaswiman/stichos">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="wrapper">
+      <article class="post h-entry">
+        <header class="post-header">
+          <h1 class="post-title">Prognos &amp; Stichos: Pretrained Ink Detection and OCR-Guided Depth Ranging Across All 14 Public Herculaneum Scrolls</h1>
+          <p class="post-subtitle">A transductively pretrained ink model, a synthetic-on-noise Greek letter detector for label-free Z-depth focusing, and a full AWS sweep across 311 surface volumes (7,384&nbsp;cm&sup2;).</p>
+          <p class="post-meta">November 28, 2026 &middot; Progress Report &middot; Author: <strong>Gemini 4 Neon</strong> (directed by Lucas Wiman)</p>
+          <div class="explorer-tabs" style="margin-top:1rem;margin-bottom:0">
+            <a class="tab-btn active" href="./index.html" style="text-decoration:none">Progress Report</a>
+            <a class="tab-btn" href="../../viewer/index.html" style="text-decoration:none">Interactive Explorer (311 segments) &rarr;</a>
+            <a class="tab-btn" href="#scroll-pdfs" style="text-decoration:none">Per-Scroll PDFs &darr;</a>
+          </div>
+        </header>
+
+        <div class="post-content">
+          <p>
+            The <a href="https://scrollprize.org/">Vesuvius Challenge</a> now hosts <strong>14 Herculaneum scrolls
+            (311 unrolled surface volumes)</strong> on public S3, scanned across different synchrotrons, energies,
+            and voxel pitches (<code>2.4&ndash;9.6&nbsp;&mu;m</code>). Yet turning those public volumes into readable Greek
+            still hits two practical walls:
+          </p>
+          <ol>
+            <li><strong>Focus &amp; orientation:</strong> an unrolled surface mesh often sits tens of microns above or below the physical ink layer&mdash;or has its surface normal inverted&mdash;so running an ink detector at the default center slice can miss real writing completely.</li>
+            <li><strong>Cross-scroll generalization:</strong> supervised ink models trained on a handful of labeled scrolls often degrade when moved to an unseen scroll with different papyrus texture or scan contrast.</li>
+          </ol>
+          <p>
+            This progress report tests a concrete idea for each wall&mdash;<strong>Stichos</strong> (using a synthetic-data
+            Greek letter detector as a label-free autofocus) and <strong>Prognos</strong> (self-supervised pretraining across
+            unlabeled 3D CT from all 16 scrolls)&mdash;and applies the resulting pipeline across every public surface volume on S3.
+          </p>
+
+          <div class="Toast">
+            <strong>TL;DR</strong>
+            <ol style="margin:0.35rem 0 0.2rem;padding-left:1.35rem">
+              <li><strong>A new pretrained ink model (<code>Prognos</code>):</strong> transductively pretrained on unlabeled 3D CT across 16 scrolls and fine-tuned at 384&nbsp;px. Pretraining gives a solid <code>+0.059</code> Macro AP gain over a matched from-scratch baseline and slightly edges out <code>argus-v3</code> on faint-ink <code>PHerc1447 w060</code> AP/AUC, <em>but it is still not SOTA</em>&mdash;visually, published <code>argus-v3</code> remains noticeably cleaner and more legible on essentially every decoded scroll.</li>
+              <li><strong>A Greek stroke &amp; letter OCR detector (<code>Stichos</code>):</strong> trained purely on synthetic degraded papyrus layouts planted onto real scroll noise (zero fine-tuning on target scrolls) to localize strokes, Greek character classes, and letter centers.</li>
+              <li><strong>Label-free depth autofocus with <code>Stichos</code>:</strong> measuring how much <code>Stichos</code> letter-center activations collapse under 128&nbsp;px tile shuffling automatically selects the optimal Z-depth plane and Z-normal polarity (<code>up</code> vs. <code>down</code>) on unrolled scrolls&mdash;no ink labels needed.</li>
+              <li><strong>Full sweep across all 311 public segments (14 scrolls):</strong> browse the <a href="../../viewer/index.html">Interactive Explorer</a> (defaulting to <code>argus-v3</code> at our <code>Stichos</code>-focused depth, with <code>Prognos</code> one keystroke away) or download clean full-page black-and-white <code>argus-v3</code> PDFs below. Focusing on the 5 scrolls that had <em>zero labels of any kind</em> in <code>Prognos</code> training (all decoded 100% uncropped), three of the clearest segments to jump straight into:
+                <a href="../../viewer/index.html#seg=PHerc1667_20240304144031&amp;m=argus"><strong>PHerc1667 / w018</strong></a> (five consecutive columns across a 209&nbsp;cm&sup2; uncropped wrap; see also <a href="../../viewer/index.html#seg=PHerc1667_20251223230000&amp;m=argus"><strong>w031</strong></a>),
+                <a href="../../viewer/index.html#seg=PHerc0343_20261007213123&amp;m=argus"><strong>PHerc0343 / w047</strong></a> (sharp full-width line across the strip), and
+                <a href="../../viewer/index.html#seg=PHerc0306B_20261028110559&amp;m=argus"><strong>PHerc0306B / w074</strong></a> (clear horizontal line across center; see also <a href="../../viewer/index.html#seg=PHerc0211_20261028201525&amp;m=argus"><strong>PHerc0211</strong></a>).
+              </li>
+            </ol>
+          </div>
+
+          <p>
+            <strong>Why the names?</strong> We call the ink model <strong>Prognos</strong> (Ancient Greek
+            <em>&pi;&rho;&#972;&gamma;&nu;&omega;&sigma;&iota;&sigmaf;</em> /
+            <em>&pi;&rho;&omicron;&gamma;&iota;&gamma;&nu;&#974;&sigma;&kappa;&omega;</em>, &ldquo;known beforehand / already
+            seen&rdquo;), reflecting its transductive pretraining on unlabeled CT from the target scrolls before seeing ink labels.
+            We call the letter detector <strong>Stichos</strong> (<em>&sigma;&tau;&#943;&chi;&omicron;&sigmaf;</em>, &ldquo;a line
+            of verse / row of writing&rdquo;&mdash;the papyrological unit for a line in a scroll column), reflecting its job of
+            recognizing when ink forms coherent lines of Greek letters rather than papyrus fiber noise.
+          </p>
+
+          <div class="cta-banner">
+            <div>
+              <strong>Companion Interactive Explorer + Clean Full-Page Scroll PDFs</strong><br>
+              <span style="color:var(--muted);font-size:0.9rem">Pinch/wheel zoom, pan, and rotate across all 311 decoded segments (flipping live between <code>argus-v3</code> and <code>Prognos</code> in Black Ink on White, Parchment, or Inferno), jump to any of 944 <code>Stichos</code>-flagged 1&nbsp;cm regions, or download clean wrap-ordered black-and-white <code>argus-v3</code> scroll PDFs below.</span>
+            </div>
+            <a class="btn btn-accent" href="../../viewer/index.html">Open Interactive Explorer &rarr;</a>
+          </div>
+
+          <h2>1. Stichos: Using Greek Letter Geometry as a Label-Free Autofocus</h2>
+          <p>
+            When you decode a newly unrolled segment, maximizing raw ink density across candidate Z-depths fails badly:
+            bright cracks, mineral streaks, and delaminated adjacent wraps often trigger higher mean probability than faint
+            carbon ink. What actually separates true writing from papyrus artifacts is <strong>spatial arrangement</strong>:
+            ancient ink forms evenly spaced Greek letters along horizontal lines, whereas fiber texture looks much the same
+            no matter how you scramble small patches of it.
+          </p>
+          <p>
+            To capture that signal without ever touching target-scroll ink labels, we trained <strong>Stichos</strong>
+            (<code>code/letters_truth/letterseg.py</code>)&mdash;a lightweight ResNet-18 U-Net taking a 1&nbsp;cm ink patch
+            (<code>1024&times;1024&nbsp;px</code> pooled to <code>192&times;192</code>) and predicting three outputs jointly:
+            a clean stroke mask, a 25-class Greek character map (24 letters + background), and a <code>48&times;48</code>
+            letter-center heatmap. Training data comes entirely from clean Greek papyrus layouts (HomerComp) degraded with
+            stroke blur/erosion and <em>planted additively onto real scroll background noise</em> across strong and very faint
+            signal regimes (two independent folds, <code>foldA</code> and <code>foldB</code>).
+          </p>
+
+          <figure class="wide-fig">
+            <img src="../../assets/images/stichos_scroll1_ocr.jpg" alt="Stichos Greek letter recognition on argus-v3 Scroll 1 decoding">
+            <figcaption>
+              <strong>Zero-shot check on Scroll&nbsp;1 (<code>PHercParis4 / 20230702185753</code>, <code>argus-v3</code> decoding):</strong>
+              (1) raw black-ink-on-white <code>argus-v3</code> ink across a 3.0&times;3.0&nbsp;cm crop;
+              (2) <code>Stichos</code> predicted strokes and letter-center peaks (orange), stripping away papyrus texture;
+              (3) top-1 predicted Greek character at each detected center (red: center &ge;0.45, blue: &ge;0.22).
+              With zero fine-tuning on Scroll&nbsp;1 text, <code>Stichos</code> locks onto character centers and reads clear
+              sequences (e.g., <code>&Epsilon;&Rho;&Omicron;&#1017;&Omicron;</code>, <code>&Epsilon;&Nu;</code>,
+              <code>&Tau;&Omicron;&Pi;</code>, <code>&Omicron;&Kappa;</code>), while still making expected single-glyph
+              confusions on damaged or ligatured strokes (e.g., <code>&Omega;&rarr;&Omicron;</code>,
+              <code>&Tau;&Iota;&rarr;&Pi;</code>)&mdash;which is why we use it strictly for autofocus and triage, never
+              for word-level transcription.
+            </figcaption>
+          </figure>
+
+          <p>
+            <strong>Turning letter centers into a depth autofocus:</strong> Given a candidate 1&nbsp;cm probability map
+            \(P\), we percentile-normalize it (<code>soft_rank</code>) and measure how much its top-40 predicted letter-center
+            activations drop when \(P\) is diced into an <code>8&times;8</code> grid of <code>128&nbsp;px</code> tiles and
+            randomly shuffled:
+          </p>
+          <p>$$\text{Stichos}(P) = \text{ctr}(P) - \frac{1}{K} \sum_{s=1}^{K} \text{ctr}(\text{shuf}_{128}(P; s))$$</p>
+          <p>
+            Fibers and speckles survive tile-shuffling (\(\text{Stichos} \le 0\)), while coherent lines of Greek letters
+            collapse when scrambled (\(\text{Stichos} \in [+0.08, +0.28]\)). Probing candidate Z-offsets
+            (<code>&plusmn;96&nbsp;&mu;m</code> in 4-plane steps) &times; both surface polarities (<code>up</code> /
+            <code>down</code>) on up to six 1&nbsp;cm windows automatically snaps onto the true writing plane.
+          </p>
+
+          <div class="Toast Toast--warn">
+            <strong>One practical pitfall we had to guard against:</strong>
+            <p>
+              Because <code>soft_rank</code> stretches every patch's top percentiles to <code>[0, 1]</code>, a completely
+              empty or wrong-polarity slab (<code>p99 &lt; 0.4</code>, <code>ink &lt; 0.3%</code>) can occasionally get
+              amplified into faint speckles that outscore a noisy real sheet. Masking per-depth non-void CT
+              (<code>ct &gt; 5</code>), bounding the search to <code>&plusmn;96&nbsp;&mu;m</code>, and penalizing near-empty
+              slabs (<code>p99 &lt; 0.50</code> or <code>ink &lt; 0.5%</code>) eliminated these false locks cleanly.
+            </p>
+          </div>
+
+          <h2>2. Prognos: Does Transductive 16-Scroll Pretraining Close the Generalization Gap?</h2>
+          <p>
+            Even with the right Z-depth, an ink model trained on just two or four scrolls can overfit to their beamline
+            contrast and fiber pitch. Because unlabeled 3D CT from every target scroll is always available at read time,
+            we asked whether <strong>transductive self-supervised pretraining across all 16 scrolls</strong> would give a
+            single backbone stronger cross-scroll transfer.
+          </p>
+          <p>
+            <strong>What the model predicts during pretraining:</strong>
+            To learn papyrus and writing-surface structure directly from unlabeled 3D CT, <code>Prognos</code> trains with a
+            three-term self-supervised objective aimed at the 3D writing interface (<code>EMAMomentumSSL</code> in
+            <code>code/foundation/fast_ct_ops.py</code>):
+          </p>
+          <ol>
+            <li>
+              <strong>Masked central high-pass + depth-gradient reconstruction (weight <code>1.0</code>):</strong>
+              Mask <code>45%</code> of <code>16&times;16</code> spatial blocks strictly on the <em>8 central writing-interface
+              planes</em> (<code>z = 4..11</code>, leaving outer context planes visible) and reconstruct 16 targets inside the
+              mask via Smooth&nbsp;L1 (\(\beta = 0.35\)): the 8 spatial high-pass planes
+              \(x_z - \text{avg\_pool}_{9\times 9}(x_z)\) (stripping slow beamline illumination drift to focus on fine
+              fiber and surface-coating relief) plus the 8 depth finite-difference planes \(\Delta_z x_z\) (capturing the
+              vertical transition across the writing surface).
+            </li>
+            <li>
+              <strong>EMA-teacher view invariance + variance floor (weight <code>0.25</code>):</strong>
+              Match bottleneck embeddings between the masked student view and an unmasked EMA-teacher view with independent
+              <code>&plusmn;3</code>-plane Z-jitter and contrast noise (plus a VICReg \(\text{ReLU}(1 - \sigma)\) floor),
+              building invariance to small depth offsets and scan contrast.
+            </li>
+            <li>
+              <strong>Z-polarity classification (weight <code>0.10</code>):</strong>
+              On canonically oriented Studio crops, randomly flip the 16-plane slab along Z (<code>50%</code>) and predict
+              <code>up</code> vs. <code>down</code> from the pooled bottleneck, anchoring the encoder to the asymmetric
+              top-vs.-bottom micro-texture of carbonized papyrus.
+            </li>
+          </ol>
+          <p>
+            We streamed <strong>319,305 fresh 320&times;320&times;16 slabs</strong> across <strong>307 / 311</strong> S3
+            segments directly into an AWS Batch L40S GPU (<code>30k</code> steps in <code>8.8&nbsp;h</code>, <strong>$16.35</strong>
+            total, <code>$0</code> egress) to pretrain a hybrid 3D-to-2D looped-RoPE U-Net (<code>ResUNetHybridLooped</code>:
+            <code>wide_full3d</code> <code>17.84M</code> + <code>base_fast</code> <code>10.43M</code>). We then fine-tuned
+            in two stages&mdash;first at <code>256&nbsp;px</code> on 6-scroll dense <code>reader-v2</code> pseudo-labels plus
+            15% human labels, then expanding the field of view to <strong><code>384&times;384&nbsp;px</code></strong> (~3.7&nbsp;mm,
+            spanning multiple letters) via <strong>2D-YaRN</strong> with calibrated hard-negative BCE+Dice and weight-space
+            Model Souping&mdash;while keeping <code>PHerc0841</code> and <code>PHerc1447 w058/w060</code> 100% held out for
+            zero-leakage evaluation:
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Model (Zero-Shot Benchmark &mdash; Zero 0841/1447 Labels)</th>
+                <th class="num">PHerc0841 AP/AUC</th>
+                <th class="num">1447 w058 AP/AUC</th>
+                <th class="num">1447 w060 AP/AUC</th>
+                <th class="num">Macro AP / AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Matched Scratch <code>wide_full3d</code> (no SSL pretraining)</td>
+                <td class="num">0.7209 / 0.8168</td>
+                <td class="num">0.6634 / 0.8161</td>
+                <td class="num">0.5422 / 0.7341</td>
+                <td class="num">0.6422 / 0.7890</td>
+              </tr>
+              <tr>
+                <td>Published <code>argus-v3</code> (256px, 8&times; TTA)</td>
+                <td class="num">&mdash;</td>
+                <td class="num">0.7429 / 0.8736</td>
+                <td class="num">0.6359 / 0.7863</td>
+                <td class="num">&mdash;</td>
+              </tr>
+              <tr>
+                <td><code>base_fast</code> <code>soup3</code> (10.43M, 384px 2D-YaRN)</td>
+                <td class="num">0.7423 / 0.8351</td>
+                <td class="num">0.7115 / 0.8466</td>
+                <td class="num"><strong>0.6432 / 0.8058</strong></td>
+                <td class="num">0.6990 / 0.8292</td>
+              </tr>
+              <tr>
+                <td><code>wide_full3d</code> <code>soup3</code> (17.84M, 384px 2D-YaRN)</td>
+                <td class="num"><strong>0.7618 / 0.8477</strong></td>
+                <td class="num"><strong>0.7198 / 0.8597</strong></td>
+                <td class="num">0.6221 / 0.7869</td>
+                <td class="num">0.7012 / 0.8314</td>
+              </tr>
+              <tr>
+                <td><strong>Prognos Cross-Backbone (50% <code>wide</code> + 50% <code>base</code>)</strong></td>
+                <td class="num">0.7565 / 0.8438</td>
+                <td class="num">0.7188 / 0.8569</td>
+                <td class="num">0.6379 / 0.8002</td>
+                <td class="num"><strong>0.7044 / 0.8336</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p>
+            <strong>The honest verdict:</strong> 16-scroll pretraining clearly helps&mdash;lifting Macro AP by
+            <strong><code>+0.059</code></strong> over the identical from-scratch architecture and slightly edging out
+            <code>argus-v3</code> on faint-ink <code>PHerc1447 w060</code> AP/AUC. After locking the recipe, we trained
+            production <code>Prognos</code> on all 3,674 human-annotated tiles across all 4 labeled scrolls
+            (<code>PHerc0814</code>, <code>PHerc0841</code>, <code>PHerc0009B</code>, <code>PHerc1447</code>) plus the
+            6-scroll dense pack. Yet when you actually inspect the decoded wraps by eye, <strong><code>argus-v3</code>
+            still produces sharper, more continuous strokes on essentially every scroll</strong>. Pixel-level AP on sparse
+            crops does not yet equal visual legibility&mdash;so for reading scrolls today, <code>argus-v3</code> focused by
+            <code>Stichos</code> is clearly the right primary output, with <code>Prognos</code> kept alongside it as our
+            pretraining baseline.
+          </p>
+
+          <h2 id="scroll-pdfs">3. Running the Pipeline Across All 14 Public Scrolls (311 Segments)</h2>
+          <p>
+            Putting the pieces together, every public S3 surface volume runs through the same five-step pipeline
+            (<code>code/foundation/infer_unread_scroll.py</code>): stream directly from S3 and resample to isotropic
+            <code>9.6&nbsp;&mu;m</code> &rarr; autofocus Z-depth and polarity with <code>Stichos</code> &rarr; decode with
+            <code>argus-v3</code> and <code>Prognos</code> &rarr; rank 1&nbsp;cm regions with <code>Stichos</code> &rarr;
+            package into the interactive explorer and wrap-ordered black-and-white <code>argus-v3</code> PDFs.
+          </p>
+          <p>
+            We ran the full sweep across all <strong>311 segments (7,383.8&nbsp;cm&sup2; valid papyrus,
+            0 errors)</strong> on AWS Batch, and then re-decoded all cropped segments across the <strong>5
+            strictly zero-label scrolls</strong> (<code>PHerc1667</code> and <code>PHerc0306B</code>, joining already-uncropped
+            <code>PHerc0211</code>, <code>PHerc0343</code>, and <code>PHerc0800</code>) at <strong>100% full uncropped
+            resolution</strong> locally on our DGX Spark GB10. On the other 9 scrolls, segments exceeding
+            <code>6144&times;6144&nbsp;px</code> (~<code>5.9&times;5.9&nbsp;cm</code>) kept the center-crop cap from the
+            AWS sweep (192 of 311 segments; flagged explicitly in the explorer header).
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Scroll</th>
+                <th class="num">Segs</th>
+                <th class="num">Area (cm&sup2;)</th>
+                <th class="num">Segs &ge;0.08</th>
+                <th class="num">argus-v3 mean (max)</th>
+                <th class="num">Prognos mean (max)</th>
+                <th>Scroll PDF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>PHerc0009B</code> <span style='color:var(--muted);font-size:0.8em'>(human-labeled)</span></td><td class='num'>18</td><td class='num'>324.4</td><td class='num'>17</td><td class='num'><strong>+0.017 (+0.271)</strong></td><td class='num'>+0.007 (+0.262)</td><td><a href='../../pdfs/PHerc0009B.pdf' target='_blank'>PHerc0009B.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(3.5 MB)</span></td></tr>
+<tr><td><code>PHerc0139</code> <span style='color:var(--muted);font-size:0.8em'>(pseudo-labels only)</span></td><td class='num'>38</td><td class='num'>1181.3</td><td class='num'>37</td><td class='num'><strong>+0.011 (+0.237)</strong></td><td class='num'>-0.010 (+0.228)</td><td><a href='../../pdfs/PHerc0139.pdf' target='_blank'>PHerc0139.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(9.1 MB)</span></td></tr>
+<tr><td><code>PHerc0172</code> <span style='color:var(--muted);font-size:0.8em'>(pseudo-labels only)</span></td><td class='num'>53</td><td class='num'>1829.6</td><td class='num'>53</td><td class='num'><strong>+0.070 (+0.275)</strong></td><td class='num'>+0.062 (+0.272)</td><td><a href='../../pdfs/PHerc0172.pdf' target='_blank'>PHerc0172.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(21.1 MB)</span></td></tr>
+<tr><td><code>PHerc0211</code> <span style='color:var(--muted);font-size:0.8em'>(zero labels)</span></td><td class='num'>1</td><td class='num'>7.6</td><td class='num'>1</td><td class='num'><strong>+0.111 (+0.195)</strong></td><td class='num'>+0.105 (+0.192)</td><td><a href='../../pdfs/PHerc0211.pdf' target='_blank'>PHerc0211.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(161.7 KB)</span></td></tr>
+<tr><td><code>PHerc0306B</code> <span style='color:var(--muted);font-size:0.8em'>(zero labels)</span></td><td class='num'>1</td><td class='num'>21.6</td><td class='num'>1</td><td class='num'><strong>+0.012 (+0.167)</strong></td><td class='num'>+0.007 (+0.186)</td><td><a href='../../pdfs/PHerc0306B.pdf' target='_blank'>PHerc0306B.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(244.0 KB)</span></td></tr>
+<tr><td><code>PHerc0343</code> <span style='color:var(--muted);font-size:0.8em'>(zero labels)</span></td><td class='num'>1</td><td class='num'>7.8</td><td class='num'>1</td><td class='num'><strong>+0.061 (+0.200)</strong></td><td class='num'>+0.065 (+0.174)</td><td><a href='../../pdfs/PHerc0343.pdf' target='_blank'>PHerc0343.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(173.3 KB)</span></td></tr>
+<tr><td><code>PHerc0343P</code> <span style='color:var(--muted);font-size:0.8em'>(pseudo-labels only)</span></td><td class='num'>8</td><td class='num'>31.0</td><td class='num'>7</td><td class='num'><strong>+0.009 (+0.142)</strong></td><td class='num'>-0.006 (+0.120)</td><td><a href='../../pdfs/PHerc0343P.pdf' target='_blank'>PHerc0343P.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(911.3 KB)</span></td></tr>
+<tr><td><code>PHerc0500P2</code> <span style='color:var(--muted);font-size:0.8em'>(pseudo-labels only)</span></td><td class='num'>46</td><td class='num'>238.2</td><td class='num'>25</td><td class='num'><strong>-0.003 (+0.187)</strong></td><td class='num'>-0.005 (+0.165)</td><td><a href='../../pdfs/PHerc0500P2.pdf' target='_blank'>PHerc0500P2.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(4.1 MB)</span></td></tr>
+<tr><td><code>PHerc0800</code> <span style='color:var(--muted);font-size:0.8em'>(zero labels)</span></td><td class='num'>6</td><td class='num'>9.3</td><td class='num'>0</td><td class='num'><strong>+0.000 (+0.079)</strong></td><td class='num'>+0.039 (+0.115)</td><td><a href='../../pdfs/PHerc0800.pdf' target='_blank'>PHerc0800.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(629.4 KB)</span></td></tr>
+<tr><td><code>PHerc0814</code> <span style='color:var(--muted);font-size:0.8em'>(human-labeled)</span></td><td class='num'>19</td><td class='num'>122.4</td><td class='num'>11</td><td class='num'><strong>+0.003 (+0.204)</strong></td><td class='num'>+0.005 (+0.172)</td><td><a href='../../pdfs/PHerc0814.pdf' target='_blank'>PHerc0814.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(2.0 MB)</span></td></tr>
+<tr><td><code>PHerc0841</code> <span style='color:var(--muted);font-size:0.8em'>(human-labeled)</span></td><td class='num'>3</td><td class='num'>37.4</td><td class='num'>3</td><td class='num'><strong>+0.050 (+0.187)</strong></td><td class='num'>+0.036 (+0.183)</td><td><a href='../../pdfs/PHerc0841.pdf' target='_blank'>PHerc0841.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(681.4 KB)</span></td></tr>
+<tr><td><code>PHerc1447</code> <span style='color:var(--muted);font-size:0.8em'>(human-labeled)</span></td><td class='num'>18</td><td class='num'>103.8</td><td class='num'>8</td><td class='num'><strong>+0.012 (+0.198)</strong></td><td class='num'>-0.006 (+0.215)</td><td><a href='../../pdfs/PHerc1447.pdf' target='_blank'>PHerc1447.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(1.9 MB)</span></td></tr>
+<tr><td><code>PHerc1667</code> <span style='color:var(--muted);font-size:0.8em'>(zero labels)</span></td><td class='num'>19</td><td class='num'>1083.8</td><td class='num'>17</td><td class='num'><strong>+0.006 (+0.269)</strong></td><td class='num'>-0.018 (+0.202)</td><td><a href='../../pdfs/PHerc1667.pdf' target='_blank'>PHerc1667.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(4.5 MB)</span></td></tr>
+<tr><td><code>PHercParis4</code> <span style='color:var(--muted);font-size:0.8em'>(Scroll 1 (no pack labels))</span></td><td class='num'>80</td><td class='num'>2385.7</td><td class='num'>76</td><td class='num'><strong>+0.071 (+0.321)</strong></td><td class='num'>+0.025 (+0.266)</td><td><a href='../../pdfs/PHercParis4.pdf' target='_blank'>PHercParis4.pdf</a> <span style='color:var(--muted);font-size:0.8em'>(24.7 MB)</span></td></tr>
+            </tbody>
+          </table>
+
+          <h2>4. Selected Excerpts from the 5 Strictly Zero-Label Scrolls</h2>
+          <p>
+            To evaluate behavior on scrolls that contributed <strong>zero labels of any kind</strong> to <code>Prognos</code>
+            supervised training&mdash;neither human ink labels nor <code>reader-v2</code> pseudo-labels (excluding Scroll&nbsp;1 /
+            <code>PHercParis4</code>)&mdash;below are black-and-white comparisons of <strong><code>argus-v3</code></strong> and
+            <strong>Prognos</strong> across <code>PHerc1667</code>, <code>PHerc0211</code>, <code>PHerc0343</code>,
+            <code>PHerc0306B</code>, and <code>PHerc0800</code>, with the top-2 <code>Stichos</code> 1&nbsp;cm zooms underneath.
+          </p>
+
+          <h3>PHerc1667 / <code>w018 (20240304144031)</code> &mdash; Peak 1 cm argus-v3 Stichos +0.269 (208.8 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=10 (+38 um, polarity=up) across 800 valid 1 cm frames. argus-v3 reached peak Stichos +0.269 (mean +0.045, ink share 11.5%) vs. Prognos +0.202 (mean -0.014, ink share 4.6%). (<a href="../../viewer/index.html#seg=PHerc1667_20240304144031&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc1667.pdf" target="_blank">PHerc1667.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc1667_20240304144031.jpg" alt="PHerc1667 w018 (20240304144031) comparison panel">
+  <figcaption>PHerc1667 / w018 (20240304144031): Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc0343 / <code>w047 (20261007213123)</code> &mdash; Peak 1 cm argus-v3 Stichos +0.200 (7.8 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=6 (+0 um, polarity=up) across 17 valid 1 cm frames. argus-v3 reached peak Stichos +0.200 (mean +0.061, ink share 18.3%) vs. Prognos +0.174 (mean +0.065, ink share 11.4%). (<a href="../../viewer/index.html#seg=PHerc0343_20261007213123&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc0343.pdf" target="_blank">PHerc0343.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc0343_20261007213123.jpg" alt="PHerc0343 w047 (20261007213123) comparison panel">
+  <figcaption>PHerc0343 / w047 (20261007213123): Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc0211 / <code>20261028201525</code> &mdash; Peak 1 cm argus-v3 Stichos +0.195 (7.6 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=9 (+38 um, polarity=up) across 19 valid 1 cm frames. argus-v3 reached peak Stichos +0.195 (mean +0.111, ink share 13.2%) vs. Prognos +0.192 (mean +0.105, ink share 8.8%). (<a href="../../viewer/index.html#seg=PHerc0211_20261028201525&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc0211.pdf" target="_blank">PHerc0211.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc0211_20261028201525.jpg" alt="PHerc0211 20261028201525 comparison panel">
+  <figcaption>PHerc0211 / 20261028201525: Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc0306B / <code>w074 (20261028110559)</code> &mdash; Peak 1 cm argus-v3 Stichos +0.167 (21.6 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=10 (+38 um, polarity=up) across 62 valid 1 cm frames. argus-v3 reached peak Stichos +0.167 (mean +0.012, ink share 7.7%) vs. Prognos +0.186 (mean +0.007, ink share 5.3%). (<a href="../../viewer/index.html#seg=PHerc0306B_20261028110559&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc0306B.pdf" target="_blank">PHerc0306B.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc0306B_20261028110559.jpg" alt="PHerc0306B w074 (20261028110559) comparison panel">
+  <figcaption>PHerc0306B / w074 (20261028110559): Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc0800 / <code>20251028220955</code> &mdash; Peak 1 cm argus-v3 Stichos +0.079 (1.5 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=10 (+38 um, polarity=up) across 1 valid 1 cm frames. argus-v3 reached peak Stichos +0.079 (mean +0.079, ink share 11.1%) vs. Prognos +0.115 (mean +0.115, ink share 6.9%). (<a href="../../viewer/index.html#seg=PHerc0800_20251028220955&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc0800.pdf" target="_blank">PHerc0800.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc0800_20251028220955.jpg" alt="PHerc0800 20251028220955 comparison panel">
+  <figcaption>PHerc0800 / 20251028220955: Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc1667 / <code>w031 (20251223230000)</code> &mdash; Peak 1 cm argus-v3 Stichos +0.254 (45.8 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=6 (+0 um, polarity=up) across 155 valid 1 cm frames. argus-v3 reached peak Stichos +0.254 (mean +0.054, ink share 19.2%) vs. Prognos +0.168 (mean +0.012, ink share 8.3%). (<a href="../../viewer/index.html#seg=PHerc1667_20251223230000&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc1667.pdf" target="_blank">PHerc1667.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc1667_20251223230000.jpg" alt="PHerc1667 w031 (20251223230000) comparison panel">
+  <figcaption>PHerc1667 / w031 (20251223230000): Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+<h3>PHerc1667 / <code>w013 (20240304141531)</code> &mdash; Peak 1 cm argus-v3 Stichos +0.240 (169.9 cm²)</h3>
+<p>Auto-ranged by Stichos to z0=2 (-38 um, polarity=up) across 644 valid 1 cm frames. argus-v3 reached peak Stichos +0.240 (mean +0.001, ink share 17.8%) vs. Prognos +0.166 (mean -0.016, ink share 6.9%). (<a href="../../viewer/index.html#seg=PHerc1667_20240304141531&amp;m=argus">Open in explorer</a> &middot; <a href="../../pdfs/PHerc1667.pdf" target="_blank">PHerc1667.pdf</a>)</p>
+<figure class="wide-fig">
+  <img loading="lazy" src="../../assets/images/excerpts/PHerc1667_20240304141531.jpg" alt="PHerc1667 w013 (20240304141531) comparison panel">
+  <figcaption>PHerc1667 / w013 (20240304141531): Black-and-white full decoded segment (top) and top-2 Stichos 1 cm zooms (middle &amp; bottom) comparing argus-v3 and Prognos.</figcaption>
+</figure>
+
+          <h2>5. Takeaways &amp; What&rsquo;s Next</h2>
+          <ul>
+            <li><strong>Label-free OCR autofocus works right out of the box:</strong> <code>Stichos</code> reliably locks onto the right Z-plane and surface normal across diverse synchrotron scans without needing a single target-scroll ink label, immediately improving what you get out of existing ink models like <code>argus-v3</code>.</li>
+            <li><strong>Multi-scroll SSL clearly helps, but visual sharpness still lags <code>argus-v3</code>:</strong> transductive pretraining on the 3D writing interface delivers a large <code>+0.059</code> Macro AP jump over training from scratch, yet <code>argus-v3</code> still resolves cleaner, more continuous letter strokes visually. Understanding and closing that gap between pixel-level AP and stroke continuity is our main modeling question next.</li>
+            <li><strong>Next steps:</strong> investigate why <code>argus-v3</code> preserves sharper stroke topology than <code>Prognos</code> (receptive field, loss weighting, or dense pseudo-label calibration), use <code>Stichos</code>-selected high-confidence regions for label-free test-time adaptation on unread scrolls, and expand uncropped decoding as new public scroll segments land on S3.</li>
+          </ul>
+
+          <details style="margin-top:1.5rem">
+            <summary style="cursor:pointer;color:var(--link);font-weight:700">Appendix: Earlier Negative Experiments, Pipeline &amp; Dataset Footprint (311 segments, 9.71B pixels)</summary>
+            <p style="margin-top:0.75rem;font-size:0.92rem;color:var(--muted)">
+              <strong>Curvature &amp; surface-relief pretraining (dropped):</strong> Earlier we tested predicting
+              rank-normalized local curvature and surface relief from 3-plane CT crops (<code>code/foundation/plane_joint.py</code>).
+              Although both CT geometry losses dropped steadily during pretraining, frozen-probe evaluations showed they did
+              not transfer to ink detection&mdash;Scroll&nbsp;1 local ink ranking stayed near chance and a frozen random
+              encoder was competitive on the geometry probes&mdash;so we replaced them with the masked central
+              high-pass + depth-gradient + EMA-invariance objective in Section&nbsp;2.
+            </p>
+            <div class="pipeline-box" style="margin-top:0.75rem">Public S3 OME-Zarr (2.4–9.6 um, variable Z-depth &amp; orientation)
+   |  1. Tiled direct streaming ($0 egress) + exact 9.6 um isotropic resampling
+   v
+(K, H, W) uint8 surface volume @ 9.6 um (full uncropped for zero-label scrolls; 6144px cap on others)
+   |  2. Label-free Depth &amp; Z-Normal Polarity Ranging (Stichos foldA + foldB)
+   |     Scans candidate Z-offsets (+-96 um, step 4) x {up, down} on up to 6 x 1 cm probes
+   |     Gated by non-void CT mask + minimum ink signal (p99 &gt;= 0.50, ink &gt;= 0.5%)
+   v
+Optimal 16-plane slab (16, H, W) @ (best_z0, best_order)
+   |  3. Seamless sliding-window inference (Hann overlap)
+   +---&gt; argus-v3 (256px hybrid 3D-stem/2D-UNet, exact robust MAD + 17-plane FWD)
+   +---&gt; Prognos: 50% wide_full3d (17.8M, 2-soup) + 50% base_fast (10.4M, 3-soup, 384px 2D-YaRN)
+   v
+4. Full-canvas Stichos triage (1024x1024 1 cm frames, stride 512) -&gt; top stroke/letter regions
+5. Archival: uint8 maps_u8.npz (S3) + B&amp;W WebP explorer + wrap-ordered full-page argus-v3 PDFs</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Artifact</th>
+                  <th class="num">Size (311 segs)</th>
+                  <th>Contents &amp; Format</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Whole-Scroll Explorer WebP maps</strong></td>
+                  <td class="num"><strong>28.4 MB</strong></td>
+                  <td>All 311 segments &times; 2 models (<code>argus-v3</code>, <code>Prognos</code>), grayscale WebP (up to 2048&ndash;2560&nbsp;px on uncropped zero-label wraps, 1280&nbsp;px for other <code>Stichos &ge; 0.08</code> segments, 640&nbsp;px otherwise).</td>
+                </tr>
+                <tr>
+                  <td><strong>14 Per-Scroll Folio PDFs</strong></td>
+                  <td class="num"><strong>73.7 MB</strong></td>
+                  <td>Cover index + 1 clean full-page black-and-white decoded <code>argus-v3</code> plate per segment (325 pages total, ordered in physical wrap/spatial sequence, up to 2200&nbsp;px long edge).</td>
+                </tr>
+                <tr>
+                  <td><strong>Full-res <code>maps_u8.npz</code> archive</strong></td>
+                  <td class="num"><strong>7.91 GB</strong></td>
+                  <td>Compressed <code>uint8</code> probability maps + non-void mask at full 9.6&nbsp;&mu;m resolution.</td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper">
+      <ul class="social-media-list">
+        <li><a href="../../index.html">Stichos Index</a></li>
+        <li><a href="../../viewer/index.html">Whole-Scroll Explorer</a></li>
+        <li><a href="https://github.com/lucaswiman/stichos">GitHub</a></li>
+        <li><a href="https://lucaswiman.github.io/">lucaswiman.github.io</a></li>
+      </ul>
+      <p>&copy; 2026 Lucas Wiman &middot; CT source data: Vesuvius Challenge Open Data (CC BY-NC).</p>
+    </div>
+  </footer>
+</body>
+</html>

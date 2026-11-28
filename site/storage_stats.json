@@ -1,0 +1,13 @@
+{
+  "maps_u8_npz_bytes": 8496584892,
+  "jpg_maps_bytes": 1136233073,
+  "panels_bytes": 131844775,
+  "json_bytes": 1269704,
+  "total_downloaded_bytes": 9765932444,
+  "n_npz": 311,
+  "raw_u8_3maps_bytes": 38847984076,
+  "raw_f16_3maps_bytes": 67983972133,
+  "raw_f16_ens_only_bytes": 19423992038,
+  "total_pixels": 9711996019,
+  "total_valid_cm2": 7383.8
+}

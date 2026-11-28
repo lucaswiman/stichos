@@ -111,20 +111,15 @@ def infer_seamless_256(
     if not coords:
         return np.zeros((h, w), dtype=np.float32), 0
 
-    ct_t = torch.from_numpy(np.ascontiguousarray(ct_16hw)).to(device)  # (16, H, W) uint8
-    if z_flip:
-        ct_t = torch.flip(ct_t, dims=(0,)).contiguous()
-    # Reflect-pad spatial borders by `margin` on GPU
-    ct_pad = torch.nn.functional.pad(ct_t.unsqueeze(0).float(), (margin, margin, margin, margin), mode="reflect")[0].to(torch.uint8)
+    ct_src = ct_16hw[::-1] if z_flip else ct_16hw
+    # Reflect-pad spatial borders in uint8 on CPU (avoids float32 peak RAM and CUDA 32-bit index limit on >2.1B element wraps!)
+    ct_pad_np = np.pad(ct_src, ((0, 0), (margin, margin), (margin, margin)), mode="reflect")
+    ct_on_gpu = ct_pad_np.size <= 1_500_000_000
+    ct_pad = torch.from_numpy(np.ascontiguousarray(ct_pad_np)).to(device) if ct_on_gpu else None
 
     win = _hann_central_window(crop_size, margin, device=device)  # (inner, inner)
     acc = torch.zeros((h + inner, w + inner), device=device, dtype=torch.float32)
     wsum = torch.zeros((h + inner, w + inner), device=device, dtype=torch.float32)
-
-    dy = torch.arange(crop_size, device=device)
-    dx = torch.arange(crop_size, device=device)
-    iy = torch.arange(inner, device=device)
-    ix = torch.arange(inner, device=device)
 
     n_total = len(coords)
     n_fwd = 0
@@ -134,12 +129,15 @@ def infer_seamless_256(
     for s0 in range(0, n_total, patch_bs):
         batch_coords = coords[s0 : s0 + patch_bs]
         nb = len(batch_coords)
-        ys_t = torch.tensor([c[0] for c in batch_coords], device=device, dtype=torch.long)
-        xs_t = torch.tensor([c[1] for c in batch_coords], device=device, dtype=torch.long)
-        # Extract (nb, 16, 256, 256) on GPU
-        patches = torch.empty((nb, 16, crop_size, crop_size), device=device, dtype=torch.uint8)
-        for j, (yy, xx) in enumerate(batch_coords):
-            patches[j] = ct_pad[:, yy : yy + crop_size, xx : xx + crop_size]
+        if ct_on_gpu:
+            patches = torch.empty((nb, 16, crop_size, crop_size), device=device, dtype=torch.uint8)
+            for j, (yy, xx) in enumerate(batch_coords):
+                patches[j] = ct_pad[:, yy : yy + crop_size, xx : xx + crop_size]
+        else:
+            patches_np = np.empty((nb, 16, crop_size, crop_size), dtype=np.uint8)
+            for j, (yy, xx) in enumerate(batch_coords):
+                patches_np[j] = ct_pad_np[:, yy : yy + crop_size, xx : xx + crop_size]
+            patches = torch.from_numpy(patches_np).to(device, non_blocking=True)
 
         x_norm = prepare_mad_dz_16_triton(patches) if use_triton else prepare_mad_dz_16_fast(patches, mode="exact_384")
         if tta == 1:

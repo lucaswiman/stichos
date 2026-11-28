@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,7 +26,7 @@ for _p in ("code/cloud", "code/foundation"):
 
 BUCKET = "scrollprize-ml-683642083856-use2"
 REGION = "us-east-2"
-PROFILE = "agent-workspace"
+PROFILE = os.environ.get("AWS_PROFILE", "scrollprize-runner")
 ACCOUNT = "683642083856"
 LOG_GROUP = "/aws/batch/scrollprize"
 MODEL_PREFIX = "models/prod_infer"

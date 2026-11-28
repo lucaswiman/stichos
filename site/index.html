@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stichos &mdash; Herculaneum Scroll Ink Research</title>
+  <meta name="description" content="Stichos: research reports, interactive whole-scroll ink explorer, and wrap-ordered folios for the Vesuvius Challenge.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrapper">
+      <a class="site-title" href="./index.html">Stichos</a>
+      <nav class="site-nav">
+        <a href="./index.html" class="active">Reports</a>
+        <a href="https://github.com/lucaswiman/stichos">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="wrapper">
+      <div class="home">
+        <p style="color:var(--muted);margin-bottom:1.75rem">
+          Herculaneum papyrus ink detection, Greek letter-arrangement depth ranging (<code>Stichos</code>), and
+          transductive multi-scroll pretraining (<code>Prognos</code>).
+        </p>
+
+        <h2 class="post-list-heading" style="margin-top:0">Research Reports</h2>
+        <ul class="post-list">
+          <li>
+            <span class="post-meta">Nov 28, 2026 &middot; Progress Report &middot; Author: Gemini 4 Neon (directed by Lucas Wiman)</span>
+            <h3><a href="./reports/2026-11-28-prognos-stichos/index.html">Prognos &amp; Stichos: Pretrained Ink Detection and OCR-Guided Depth Ranging Across All 14 Public Herculaneum Scrolls</a></h3>
+            <p style="color:var(--muted);margin:0.45rem 0 0.75rem;font-size:0.95rem">
+              Training <code>Stichos</code> (Greek stroke/letter-center detector) and <code>Prognos</code> (16-scroll
+              transductively pretrained ink model), using <code>Stichos</code> for label-free Z-depth focusing, and
+              decoding all 311 public S3 segments (7,384&nbsp;cm&sup2;) alongside <code>argus-v3</code>.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.65rem">
+              <a class="btn btn-accent" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="./reports/2026-11-28-prognos-stichos/index.html">Read Report &rarr;</a>
+              <a class="btn" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="./viewer/index.html">Interactive Explorer (311 segments)</a>
+            </div>
+            <p style="margin:0 0 0.6rem;font-size:0.9rem;color:var(--muted)">
+              Top strictly zero-label scrolls (100% uncropped):
+              <a href="./viewer/index.html#seg=PHerc1667_20240304144031&amp;m=argus">PHerc1667 / w018</a> &middot;
+              <a href="./viewer/index.html#seg=PHerc1667_20251223230000&amp;m=argus">PHerc1667 / w031</a> &middot;
+              <a href="./viewer/index.html#seg=PHerc0343_20261007213123&amp;m=argus">PHerc0343 / w047</a> &middot;
+              <a href="./viewer/index.html#seg=PHerc0306B_20261028110559&amp;m=argus">PHerc0306B / w074</a> &middot;
+              <a href="./viewer/index.html#seg=PHerc0211_20261028201525&amp;m=argus">PHerc0211</a>
+            </p>
+            <details style="margin-top:0.45rem">
+              <summary style="cursor:pointer;font-size:0.9rem;color:var(--link)">Wrap-ordered black-and-white scroll PDFs (14 scrolls)</summary>
+              <p style="font-size:0.8rem;color:var(--muted);margin:0.65rem 0 0.4rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">
+                Strictly zero labels in Prognos training (5 scrolls)
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.75rem">
+          <a class="btn btn-accent" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0211.pdf" target="_blank">PHerc0211.pdf <span style="color:#0d1f2d;font-weight:400">(161.7 KB)</span></a>
+          <a class="btn btn-accent" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0306B.pdf" target="_blank">PHerc0306B.pdf <span style="color:#0d1f2d;font-weight:400">(244.0 KB)</span></a>
+          <a class="btn btn-accent" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0343.pdf" target="_blank">PHerc0343.pdf <span style="color:#0d1f2d;font-weight:400">(173.3 KB)</span></a>
+          <a class="btn btn-accent" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0800.pdf" target="_blank">PHerc0800.pdf <span style="color:#0d1f2d;font-weight:400">(629.4 KB)</span></a>
+          <a class="btn btn-accent" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc1667.pdf" target="_blank">PHerc1667.pdf <span style="color:#0d1f2d;font-weight:400">(4.5 MB)</span></a>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);margin:0 0 0.4rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">
+                Pseudo-labeled, human-labeled, &amp; Scroll 1 (9 scrolls)
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem">
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0009B.pdf" target="_blank">PHerc0009B.pdf <span style="color:var(--muted);font-weight:400">(3.5 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0139.pdf" target="_blank">PHerc0139.pdf <span style="color:var(--muted);font-weight:400">(9.1 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0172.pdf" target="_blank">PHerc0172.pdf <span style="color:var(--muted);font-weight:400">(21.1 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0343P.pdf" target="_blank">PHerc0343P.pdf <span style="color:var(--muted);font-weight:400">(911.3 KB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0500P2.pdf" target="_blank">PHerc0500P2.pdf <span style="color:var(--muted);font-weight:400">(4.1 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0814.pdf" target="_blank">PHerc0814.pdf <span style="color:var(--muted);font-weight:400">(2.0 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc0841.pdf" target="_blank">PHerc0841.pdf <span style="color:var(--muted);font-weight:400">(681.4 KB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHerc1447.pdf" target="_blank">PHerc1447.pdf <span style="color:var(--muted);font-weight:400">(1.9 MB)</span></a>
+          <a class="btn" style="font-size:0.84rem;padding:0.35rem 0.65rem" href="./pdfs/PHercParis4.pdf" target="_blank">PHercParis4.pdf <span style="color:var(--muted);font-weight:400">(24.7 MB)</span></a>
+              </div>
+            </details>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper">
+      <ul class="social-media-list">
+        <li><a href="https://github.com/lucaswiman/stichos">GitHub (stichos)</a></li>
+        <li><a href="https://lucaswiman.github.io/">lucaswiman.github.io</a></li>
+      </ul>
+      <p>&copy; 2026 Lucas Wiman &middot; CT source data: Vesuvius Challenge Open Data (CC BY-NC).</p>
+    </div>
+  </footer>
+</body>
+</html>

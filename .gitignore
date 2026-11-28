@@ -75,6 +75,9 @@ __pycache__/
 !/docs/figures/a2_maze_collapse.jpg
 !/docs/figures/a2_overview_region1.jpg
 !/docs/figures/a2_overview_region2.jpg
+!/site/**/*.jpg
+!/site/**/*.webp
+!/site/**/*.pdf
 
 # Experiments write data, predictions, fitted readouts and job state in many
 # formats under outputs/. Keep the reports, analysis scripts and named figures.

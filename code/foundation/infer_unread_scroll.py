@@ -101,15 +101,14 @@ def infer_argus_v3(
     import teacher_model
 
     _, h, w = ct_16hw.shape
-    c = torch.from_numpy(np.ascontiguousarray(ct_16hw)).to(device)
-    if z_flip:
-        c = torch.flip(c, dims=(0,)).contiguous()
-    # Exact argus-v3 17-plane input: [0..15, 15]
+    ct_src = ct_16hw[::-1] if z_flip else ct_16hw
+    # Exact argus-v3 17-plane input: [0..15, 15], reflect-padded in uint8 on CPU (handles >2.1B element wraps cleanly!)
     fwd = list(range(16)) + [15]
-    c17 = c[fwd]
     pad = tile // 2
-    vp = F.pad(c17.unsqueeze(0).float(), (pad, pad, pad, pad), mode="reflect")[0].to(torch.uint8)
-    _, n0, n1 = vp.shape
+    vp_np = np.pad(ct_src[fwd], ((0, 0), (pad, pad), (pad, pad)), mode="reflect")
+    _, n0, n1 = vp_np.shape
+    vp_on_gpu = vp_np.size <= 1_500_000_000
+    vp = torch.from_numpy(np.ascontiguousarray(vp_np)).to(device) if vp_on_gpu else None
 
     if valid_hw is not None:
         vpad = np.pad(valid_hw, pad, mode="reflect")
@@ -140,9 +139,15 @@ def infer_argus_v3(
     for off in range(0, len(coords), step_b):
         batch_coords = coords[off : off + step_b]
         nb = len(batch_coords)
-        patches = torch.empty((nb, 17, tile, tile), device=device, dtype=torch.uint8)
-        for j, (yy, xx) in enumerate(batch_coords):
-            patches[j] = vp[:, yy : yy + tile, xx : xx + tile]
+        if vp_on_gpu:
+            patches = torch.empty((nb, 17, tile, tile), device=device, dtype=torch.uint8)
+            for j, (yy, xx) in enumerate(batch_coords):
+                patches[j] = vp[:, yy : yy + tile, xx : xx + tile]
+        else:
+            patches_np = np.empty((nb, 17, tile, tile), dtype=np.uint8)
+            for j, (yy, xx) in enumerate(batch_coords):
+                patches_np[j] = vp_np[:, yy : yy + tile, xx : xx + tile]
+            patches = torch.from_numpy(patches_np).to(device, non_blocking=True)
         x_base = teacher_model.robust_mad(patches.float()[:, None])  # (nb, 1, 17, tile, tile)
         if tta == 1:
             x_in = x_base

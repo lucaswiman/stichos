@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stichos &mdash; Whole-Scroll Interactive Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrapper-wide">
+      <a class="site-title" href="../index.html">Stichos</a>
+      <nav class="site-nav">
+        <a href="../index.html">Reports</a>
+        <a href="https://github.com/lucaswiman/stichos">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content" style="padding-top:1.25rem">
+    <div class="wrapper-wide">
+      <div class="explorer-tabs">
+        <a class="tab-btn" href="../reports/2026-11-28-prognos-stichos/index.html" style="text-decoration:none">&larr; Prognos &amp; Stichos Report</a>
+        <button class="tab-btn active" id="tabWhole" onclick="setTab('whole')">Whole-Scroll Explorer (<span id="nSegs">311</span> segments)</button>
+        <button class="tab-btn" id="tabRegions" onclick="setTab('regions')">Stichos Text Regions (<span id="nRegs">...</span> 1 cm hits)</button>
+        <span style="margin-left:auto;font-size:0.85rem;color:var(--muted)">Pinch / wheel zoom &middot; Drag pan &middot; Dbl-click zoom &middot; Keys: <code>1/2</code> Model &middot; <code>Q/E</code> Rotate &middot; <code>R</code> Fit &middot; <code>J/K</code> Next/Prev</span>
+      </div>
+
+      <!-- TAB 1: WHOLE-SCROLL INTERACTIVE EXPLORER -->
+      <div id="panelWhole" class="explorer-layout">
+        <aside class="explorer-sidebar">
+          <div class="side-filters">
+            <select id="sScroll" style="width:100%">
+              <option value="ALL" selected>All 14 scrolls</option>
+              <option value="UNREAD">Strictly zero labels (5 scrolls)</option>
+            </select>
+            <div style="display:flex;gap:0.4rem">
+              <select id="sMinLS" style="flex:1">
+                <option value="-9">All segments</option>
+                <option value="0.05">LS &ge; +0.05</option>
+                <option value="0.08" selected>Text detected (&ge; +0.08)</option>
+                <option value="0.14">Strong text (&ge; +0.14)</option>
+              </select>
+              <select id="sSort" style="flex:1">
+                <option value="zero_first" selected>Zero-label first</option>
+                <option value="doc">Wrap / doc order</option>
+                <option value="rank">Best text (all)</option>
+                <option value="ls_max">Peak LS</option>
+                <option value="area">Area cm&sup2;</option>
+              </select>
+            </div>
+            <input id="sSearch" type="text" placeholder="Filter segment ID..." style="width:100%">
+            <div id="pdfBar" class="pdf-bar"></div>
+          </div>
+          <div id="segList" class="seg-list"></div>
+        </aside>
+
+        <section class="explorer-stage">
+          <div class="stage-toolbar">
+            <div class="btn-group">
+              <button class="tool-btn active" data-model="argus" onclick="setModel('argus')">argus-v3</button>
+              <button class="tool-btn" data-model="ours" onclick="setModel('ours')">Prognos</button>
+            </div>
+            <select id="cmapSel" onchange="redraw()">
+              <option value="bw" selected>Black Ink on White</option>
+              <option value="gray">White Ink on Black</option>
+              <option value="parchment">Ink on Parchment</option>
+              <option value="inferno">Inferno</option>
+            </select>
+            <label class="gamma-ctl">Gamma <input id="gammaSl" type="range" min="0.45" max="1.8" step="0.05" value="1.0" oninput="redraw()"></label>
+            <button class="tool-btn" onclick="rotateBy(90)" title="Rotate 90 degrees (E)">&#8635; 90&deg;</button>
+            <button class="tool-btn" onclick="zoomBy(1.4)">+</button>
+            <button class="tool-btn" onclick="zoomBy(1/1.4)">&minus;</button>
+            <button class="tool-btn" onclick="resetView()">Reset</button>
+            <button class="tool-btn" id="copyLinkBtn" onclick="copyShareLink()" title="Copy shareable link to this exact scroll &amp; region">Copy Link</button>
+            <a id="curPdfLink" class="tool-btn" href="#" target="_blank" style="margin-left:auto;color:var(--accent)">Scroll PDF &darr;</a>
+          </div>
+
+          <div class="stage-meta" id="stageMeta">Select a segment on the left to explore.</div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="mainCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: DETECTED TEXT REGIONS TABLE / JUMP LIST -->
+      <div id="panelRegions" style="display:none">
+        <div class="viewer-controls">
+          <label>Scroll:
+            <select id="rScroll"><option value="ALL" selected>All 14 scrolls (zero-label first)</option><option value="UNREAD">Strictly zero labels (5 scrolls)</option></select>
+          </label>
+          <label>Min LS:
+            <select id="rMinLS">
+              <option value="0.05">&ge; +0.05</option>
+              <option value="0.08" selected>&ge; +0.08 (clear strokes)</option>
+              <option value="0.12">&ge; +0.12 (strong letters)</option>
+              <option value="0.16">&ge; +0.16 (very strong)</option>
+              <option value="0.20">&ge; +0.20 (top highlights)</option>
+            </select>
+          </label>
+          <label>Search: <input id="rSearch" type="text" placeholder="e.g. 0172, 1667..." size="16"></label>
+          <span class="viewer-stats" id="rStats"></span>
+        </div>
+        <div id="regGrid" class="reg-jump-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper-wide">
+      <p>Lower-resolution whole-scroll WebP maps (1280&nbsp;px for text-detected segments, 640&nbsp;px otherwise) rendered live with client-side colormaps. CT source: Vesuvius Challenge Open Data (CC BY-NC).</p>
+    </div>
+  </footer>
+
+  <script>
+    // Precompute Inferno 256-entry RGB LUT + Parchment LUT
+    const INFERNO_STOPS = [
+      [0,0,0,4],[32,27,12,65],[64,74,12,107],[96,120,28,109],[128,165,44,96],
+      [160,207,68,70],[192,237,105,37],[224,251,155,6],[255,252,255,164]
+    ];
+    const LUT_INFERNO = new Uint8ClampedArray(256 * 3);
+    const LUT_PARCH = new Uint8ClampedArray(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      let s0 = INFERNO_STOPS[0], s1 = INFERNO_STOPS[INFERNO_STOPS.length - 1];
+      for (let k = 0; k < INFERNO_STOPS.length - 1; k++) {
+        if (i >= INFERNO_STOPS[k][0] && i <= INFERNO_STOPS[k + 1][0]) { s0 = INFERNO_STOPS[k]; s1 = INFERNO_STOPS[k + 1]; break; }
+      }
+      const t = (i - s0[0]) / Math.max(1, s1[0] - s0[0]);
+      LUT_INFERNO[i*3]   = Math.round(s0[1] + t * (s1[1] - s0[1]));
+      LUT_INFERNO[i*3+1] = Math.round(s0[2] + t * (s1[2] - s0[2]));
+      LUT_INFERNO[i*3+2] = Math.round(s0[3] + t * (s1[3] - s0[3]));
+      // Dark carbon ink on warm papyrus parchment (#e8dcc2 -> #17120c)
+      const u = i / 255;
+      LUT_PARCH[i*3]   = Math.round(232 * (1 - u) + 23 * u);
+      LUT_PARCH[i*3+1] = Math.round(220 * (1 - u) + 18 * u);
+      LUT_PARCH[i*3+2] = Math.round(194 * (1 - u) + 12 * u);
+    }
+
+    let DATA = null;
+    let CUR_SEG = null;
+    let CUR_MODEL = "argus";
+    let FILTERED_ROWS = [];
+    const IMG_CACHE = new Map(); // url -> {gray: Uint8ClampedArray, w, h}
+    let offCanvas = document.createElement("canvas");
+    let offCtx = offCanvas.getContext("2d");
+    let offKey = "";
+    let curRec = null;
+    let rafPending = false;
+
+    // Camera state: (camX, camY) = image pixel at viewport center, scale = screen px / img px
+    let scale = 1.0, camX = 0, camY = 0, rotDeg = 0;
+    const MIN_SCALE = 0.08, MAX_SCALE = 24.0;
+    const canvas = document.getElementById("mainCanvas");
+    const ctx = canvas.getContext("2d");
+    const wrap = document.getElementById("canvasWrap");
+
+    function setTab(which) {
+      document.getElementById("panelWhole").style.display = which === "whole" ? "grid" : "none";
+      document.getElementById("panelRegions").style.display = which === "regions" ? "block" : "none";
+      document.getElementById("tabWhole").classList.toggle("active", which === "whole");
+      document.getElementById("tabRegions").classList.toggle("active", which === "regions");
+      if (which === "whole") { resizeCanvas(); scheduleDraw(); }
+    }
+
+    function resizeCanvas() {
+      const r = wrap.getBoundingClientRect();
+      if (r.width > 10 && r.height > 10) {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+    window.addEventListener("resize", () => { resizeCanvas(); scheduleDraw(); });
+
+    async function loadGray(url) {
+      if (IMG_CACHE.has(url)) return IMG_CACHE.get(url);
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      await img.decode();
+      const tmp = document.createElement("canvas");
+      tmp.width = img.naturalWidth;
+      tmp.height = img.naturalHeight;
+      const tctx = tmp.getContext("2d", { willReadFrequently: true });
+      tctx.drawImage(img, 0, 0);
+      const rgba = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+      const gray = new Uint8ClampedArray(tmp.width * tmp.height);
+      for (let i = 0; i < gray.length; i++) gray[i] = rgba[i * 4];
+      const rec = { gray, w: tmp.width, h: tmp.height };
+      if (IMG_CACHE.size > 36) IMG_CACHE.delete(IMG_CACHE.keys().next().value);
+      IMG_CACHE.set(url, rec);
+      return rec;
+    }
+
+    function ensureOffscreen(url, rec) {
+      const cmap = document.getElementById("cmapSel").value;
+      const gamma = document.getElementById("gammaSl").value;
+      const key = `${url}|${cmap}|${gamma}`;
+      if (key === offKey) return;
+      offKey = key;
+      const gVal = parseFloat(gamma);
+      offCanvas.width = rec.w;
+      offCanvas.height = rec.h;
+      const id = offCtx.createImageData(rec.w, rec.h);
+      const out = id.data;
+      const g = rec.gray;
+      const gLut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) gLut[i] = Math.min(255, Math.max(0, Math.round(Math.pow(i / 255, gVal) * 255)));
+      const lut = cmap === "inferno" ? LUT_INFERNO : (cmap === "parchment" ? LUT_PARCH : null);
+      for (let i = 0; i < g.length; i++) {
+        const v = gLut[g[i]];
+        const p = i * 4;
+        if (lut) {
+          out[p] = lut[v * 3]; out[p+1] = lut[v * 3 + 1]; out[p+2] = lut[v * 3 + 2]; out[p+3] = 255;
+        } else if (cmap === "bw") {
+          const inv = 255 - v;
+          out[p] = out[p+1] = out[p+2] = inv; out[p+3] = 255;
+        } else {
+          out[p] = out[p+1] = out[p+2] = v; out[p+3] = 255;
+        }
+      }
+      offCtx.putImageData(id, 0, 0);
+    }
+
+    function screenToImg(sx, sy) {
+      const r = wrap.getBoundingClientRect();
+      const dx = sx - r.width / 2, dy = sy - r.height / 2;
+      const rad = (-rotDeg * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return {
+        x: camX + (dx * c - dy * s) / scale,
+        y: camY + (dx * s + dy * c) / scale,
+      };
+    }
+
+    function panByScreen(dsx, dsy) {
+      const rad = (-rotDeg * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      camX -= (dsx * c - dsy * s) / scale;
+      camY -= (dsx * s + dsy * c) / scale;
+      scheduleDraw();
+    }
+
+    function zoomAtScreen(sx, sy, factor) {
+      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * factor));
+      if (Math.abs(nextScale - scale) < 1e-6) return;
+      const before = screenToImg(sx, sy);
+      scale = nextScale;
+      const after = screenToImg(sx, sy);
+      camX += before.x - after.x;
+      camY += before.y - after.y;
+      scheduleDraw();
+    }
+
+    function drawFrame() {
+      rafPending = false;
+      if (!CUR_SEG || !curRec) return;
+      const r = wrap.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      const bgCol = document.getElementById("cmapSel").value === "bw" ? "#e9ecef" : "#08121b";
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, r.width, r.height);
+      ctx.save();
+      ctx.translate(r.width / 2, r.height / 2);
+      if (rotDeg !== 0) ctx.rotate((rotDeg * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.imageSmoothingEnabled = scale < 2.5;
+      ctx.drawImage(offCanvas, -camX, -camY);
+      ctx.restore();
+    }
+
+    function scheduleDraw() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    function resetView() {
+      if (!CUR_SEG) return;
+      rotDeg = 0;
+      const r = wrap.getBoundingClientRect();
+      const w = CUR_SEG.webp_w, h = CUR_SEG.webp_h;
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min((r.width - 24) / w, (r.height - 24) / h)));
+      camX = w / 2;
+      camY = h / 2;
+      scheduleDraw();
+    }
+
+    function rotateBy(delta) {
+      rotDeg = (rotDeg + delta + 360) % 360;
+      scheduleDraw();
+    }
+
+    function copyShareLink() {
+      if (!CUR_SEG) return;
+      const cxImg = Math.round(camX / CUR_SEG.webp_scale);
+      const cyImg = Math.round(camY / CUR_SEG.webp_scale);
+      const hash = `#seg=${encodeURIComponent(CUR_SEG.stem)}&m=${CUR_MODEL}&x=${Math.max(0, cxImg - 512)}&y=${Math.max(0, cyImg - 512)}&rot=${rotDeg}`;
+      history.replaceState(null, "", hash);
+      const url = window.location.href;
+      navigator.clipboard?.writeText(url);
+      const btn = document.getElementById("copyLinkBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Link"; }, 1400);
+    }
+
+    function zoomToBox(fr) {
+      if (!CUR_SEG) return;
+      const r = wrap.getBoundingClientRect();
+      const bx = fr.x * CUR_SEG.webp_scale;
+      const by = fr.y * CUR_SEG.webp_scale;
+      const bsz = 1024 * CUR_SEG.webp_scale;
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(r.width / (bsz * 1.45), r.height / (bsz * 1.45))));
+      camX = bx + bsz / 2;
+      camY = by + bsz / 2;
+      scheduleDraw();
+    }
+
+    function zoomBy(factor) {
+      const r = wrap.getBoundingClientRect();
+      zoomAtScreen(r.width / 2, r.height / 2, factor);
+    }
+
+    async function redraw() {
+      if (!CUR_SEG) return;
+      const segStem = CUR_SEG.stem;
+      const model = CUR_MODEL;
+      const url = `./maps/${segStem}_${model}.webp`;
+      const rec = await loadGray(url);
+      if (!CUR_SEG || CUR_SEG.stem !== segStem || CUR_MODEL !== model) return;
+      curRec = rec;
+      ensureOffscreen(url, rec);
+      scheduleDraw();
+    }
+
+    async function selectSeg(seg, jumpFrame = null) {
+      CUR_SEG = seg;
+      document.querySelectorAll(".seg-item").forEach(el => el.classList.toggle("active", el.dataset.stem === seg.stem));
+      const cropNote = seg.is_cropped ? ` &middot; <span style="color:var(--accent)">center-cropped ${seg.dec_w}&times;${seg.dec_h} of ${seg.full_w}&times;${seg.full_h} px</span>` : "";
+      document.getElementById("stageMeta").innerHTML =
+        `<strong>${seg.scroll} ${seg.wrap_label ? seg.wrap_label + " " : ""}(${seg.gid})</strong> <span style="color:var(--muted)">[${seg.prov_label}]</span> &middot; ${seg.area_cm2.toFixed(1)} cm&sup2;${cropNote} ` +
+        `&middot; z0=${seg.best_z0} (${seg.offset_um >= 0 ? "+" : ""}${seg.offset_um}&nbsp;&mu;m, ${seg.best_order}) ` +
+        `&middot; Peak Stichos: <strong>argus-v3 <code>${seg.argus_max >= 0 ? "+" : ""}${seg.argus_max.toFixed(3)}</code></strong> ` +
+        `| Prognos <code>${seg.ours_max >= 0 ? "+" : ""}${seg.ours_max.toFixed(3)}</code>`;
+      const pdfL = document.getElementById("curPdfLink");
+      pdfL.href = `../pdfs/${seg.scroll}.pdf`;
+      pdfL.textContent = `${seg.scroll}.pdf (${DATA.pdfs[seg.scroll] || ""}) ↓`;
+
+      resizeCanvas();
+      if (jumpFrame) zoomToBox(jumpFrame);
+      else resetView();
+      await redraw();
+      // Preload other model silently for instant switching
+      for (const m of ["argus", "ours"]) {
+        if (m !== CUR_MODEL) loadGray(`./maps/${seg.stem}_${m}.webp`);
+      }
+    }
+
+    function setModel(m) {
+      if (m !== "argus" && m !== "ours") m = "argus";
+      CUR_MODEL = m;
+      document.querySelectorAll("[data-model]").forEach(b => b.classList.toggle("active", b.dataset.model === m));
+      redraw();
+    }
+
+    // Trackpad pinch (ctrlKey+wheel), 2-finger trackpad pan (deltaX != 0), & smooth mouse wheel zoom
+    wrap.addEventListener("wheel", e => {
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (e.ctrlKey) {
+        // Browser trackpad pinch-to-zoom
+        const dy = Math.max(-80, Math.min(80, e.deltaY));
+        zoomAtScreen(mx, my, Math.exp(-dy * 0.012));
+      } else if (e.deltaMode === 0 && Math.abs(e.deltaX) > 0) {
+        // Two-finger trackpad 2D pan
+        panByScreen(-e.deltaX, -e.deltaY);
+      } else {
+        // Mouse wheel or vertical scroll -> smooth proportional zoom anchored at cursor
+        const dy = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaY;
+        const clamped = Math.max(-160, Math.min(160, dy));
+        zoomAtScreen(mx, my, Math.exp(-clamped * 0.0022));
+      }
+    }, { passive: false });
+
+    // Safari native trackpad gesture pinch support
+    let gestureLastScale = 1.0;
+    wrap.addEventListener("gesturestart", e => { e.preventDefault(); gestureLastScale = 1.0; }, { passive: false });
+    wrap.addEventListener("gesturechange", e => {
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      const mx = (e.clientX ? e.clientX - r.left : r.width / 2);
+      const my = (e.clientY ? e.clientY - r.top : r.height / 2);
+      const factor = e.scale / Math.max(gestureLastScale, 1e-4);
+      gestureLastScale = e.scale;
+      zoomAtScreen(mx, my, factor);
+    }, { passive: false });
+
+    // Unified Pointer Events: mouse drag, 1-finger touch pan, and 2-finger touch pinch-to-zoom + pan
+    const activePtrs = new Map();
+    let pinchPrevDist = 0, pinchPrevMid = null;
+    wrap.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      wrap.setPointerCapture(e.pointerId);
+      activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      wrap.classList.add("dragging");
+      if (activePtrs.size === 2) {
+        const [a, b] = [...activePtrs.values()];
+        pinchPrevDist = Math.hypot(b.x - a.x, b.y - a.y);
+        pinchPrevMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+    });
+    wrap.addEventListener("pointermove", e => {
+      if (!activePtrs.has(e.pointerId)) return;
+      const prev = activePtrs.get(e.pointerId);
+      const cur = { x: e.clientX, y: e.clientY };
+      activePtrs.set(e.pointerId, cur);
+      if (activePtrs.size === 1) {
+        panByScreen(cur.x - prev.x, cur.y - prev.y);
+      } else if (activePtrs.size >= 2) {
+        const [a, b] = [...activePtrs.values()];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (pinchPrevMid) {
+          panByScreen(mid.x - pinchPrevMid.x, mid.y - pinchPrevMid.y);
+        }
+        if (pinchPrevDist > 4 && dist > 4) {
+          const r = wrap.getBoundingClientRect();
+          zoomAtScreen(mid.x - r.left, mid.y - r.top, dist / pinchPrevDist);
+        }
+        pinchPrevDist = dist;
+        pinchPrevMid = mid;
+      }
+    });
+    function endPtr(e) {
+      activePtrs.delete(e.pointerId);
+      if (activePtrs.size < 2) { pinchPrevDist = 0; pinchPrevMid = null; }
+      if (activePtrs.size === 0) wrap.classList.remove("dragging");
+    }
+    wrap.addEventListener("pointerup", endPtr);
+    wrap.addEventListener("pointercancel", endPtr);
+
+    // Double-click / Shift+double-click zoom at cursor
+    wrap.addEventListener("dblclick", e => {
+      const r = wrap.getBoundingClientRect();
+      zoomAtScreen(e.clientX - r.left, e.clientY - r.top, e.shiftKey ? 0.5 : 2.0);
+    });
+
+    function stepSeg(delta) {
+      if (!FILTERED_ROWS.length || !CUR_SEG) return;
+      const idx = FILTERED_ROWS.findIndex(s => s.stem === CUR_SEG.stem);
+      const next = Math.max(0, Math.min(FILTERED_ROWS.length - 1, (idx < 0 ? 0 : idx) + delta));
+      if (next !== idx) {
+        selectSeg(FILTERED_ROWS[next]);
+        const el = document.querySelector(`.seg-item[data-stem="${FILTERED_ROWS[next].stem}"]`);
+        el?.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === "1") setModel("argus");
+      else if (e.key === "2") setModel("ours");
+      else if (e.key === "q" || e.key === "Q") rotateBy(-90);
+      else if (e.key === "e" || e.key === "E") rotateBy(90);
+      else if (e.key === "r" || e.key === "R" || e.key === "0") resetView();
+      else if (e.key === "+" || e.key === "=") zoomBy(1.35);
+      else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.35);
+      else if (e.key === "j" || e.key === "J" || e.key === "]") stepSeg(1);
+      else if (e.key === "k" || e.key === "K" || e.key === "[") stepSeg(-1);
+      else if (e.key === "ArrowLeft") { e.preventDefault(); panByScreen(80, 0); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); panByScreen(-80, 0); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); panByScreen(0, 80); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); panByScreen(0, -80); }
+    });
+
+    function renderSegList() {
+      const sc = document.getElementById("sScroll").value;
+      const minLS = parseFloat(document.getElementById("sMinLS").value);
+      const sortBy = document.getElementById("sSort").value;
+      const q = document.getElementById("sSearch").value.trim().toLowerCase();
+
+      const pdfBar = document.getElementById("pdfBar");
+      if (sc !== "ALL" && sc !== "UNREAD" && DATA.pdfs[sc]) {
+        pdfBar.innerHTML = `<a href="../pdfs/${sc}.pdf" target="_blank">Download ${sc}.pdf (${DATA.pdfs[sc]}) &darr;</a>`;
+        pdfBar.style.display = "block";
+      } else {
+        pdfBar.style.display = "none";
+      }
+
+      let rows = DATA.segments.filter(s => {
+        if (sc === "UNREAD" && !s.is_unread_scroll) return false;
+        if (sc !== "ALL" && sc !== "UNREAD" && s.scroll !== sc) return false;
+        if (s.argus_max < minLS) return false;
+        if (q && !(s.scroll + "/" + s.gid).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      rows.sort((a, b) => {
+        if (sortBy === "zero_first") {
+          return (a.prov_rank - b.prov_rank) || (b.argus_max - a.argus_max);
+        }
+        if (sortBy === "ls_max") return b.argus_max - a.argus_max;
+        if (sortBy === "area") return b.area_cm2 - a.area_cm2;
+        if (sortBy === "doc") return (a.prov_rank - b.prov_rank) || a.scroll.localeCompare(b.scroll) || (a.doc_rank - b.doc_rank);
+        return (b.argus_mean + 0.5 * b.argus_max) - (a.argus_mean + 0.5 * a.argus_max);
+      });
+      FILTERED_ROWS = rows;
+
+      const listEl = document.getElementById("segList");
+      if (!rows.length) {
+        listEl.innerHTML = `<div style="padding:1rem;color:var(--muted);font-size:0.86rem">No segments match this Stichos filter. Try lowering the threshold above to &ldquo;All segments&rdquo;.</div>`;
+        return;
+      }
+      listEl.innerHTML = rows.map(s => `
+        <div class="seg-item ${CUR_SEG && CUR_SEG.stem === s.stem ? "active" : ""}" data-stem="${s.stem}" onclick='pickByStem(${JSON.stringify(s.stem)})'>
+          <div class="seg-item-top">
+            <span class="seg-id">${s.scroll} ${s.wrap_label ? s.wrap_label : s.gid.slice(-8)}</span>
+            <span class="seg-ls ${s.argus_max >= 0.14 ? "hi" : ""}">${s.argus_max >= 0 ? "+" : ""}${s.argus_max.toFixed(2)}</span>
+          </div>
+          <div class="seg-item-sub">${s.prov_label} &middot; ${s.area_cm2.toFixed(1)} cm&sup2; &middot; ${s.best_order}</div>
+        </div>`).join("");
+      if (!CUR_SEG || !rows.some(s => s.stem === CUR_SEG.stem)) selectSeg(rows[0]);
+    }
+
+    function pickByStem(stem, jumpFrame = null) {
+      const seg = DATA.segments.find(s => s.stem === stem);
+      if (seg) {
+        setTab("whole");
+        selectSeg(seg, jumpFrame);
+      }
+    }
+
+    function renderRegions() {
+      const sc = document.getElementById("rScroll").value;
+      const minLS = parseFloat(document.getElementById("rMinLS").value);
+      const q = document.getElementById("rSearch").value.trim().toLowerCase();
+      let regs = DATA.regions.filter(r => {
+        if (sc === "UNREAD" && !r.is_unread_scroll) return false;
+        if (sc !== "ALL" && sc !== "UNREAD" && r.scroll !== sc) return false;
+        if (r.score < minLS) return false;
+        if (q && !(r.scroll + "/" + r.gid).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      regs.sort((a, b) => (a.prov_rank - b.prov_rank) || (b.score - a.score));
+      document.getElementById("rStats").textContent = `${regs.length} flagged 1 cm text regions`;
+      document.getElementById("regGrid").innerHTML = regs.slice(0, 300).map(r => `
+        <div class="reg-jump-card" onclick='pickByStem(${JSON.stringify(r.stem)}, ${JSON.stringify({x: r.x, y: r.y, score: r.score})})'>
+          <div class="seg-item-top">
+            <span class="region-title">${r.scroll} / ${r.gid} <span style="color:var(--muted);font-weight:400;font-size:0.8em">[${r.prov_label}]</span></span>
+            <span class="region-badge">LS ${r.score >= 0 ? "+" : ""}${r.score.toFixed(3)}</span>
+          </div>
+          <div class="seg-item-sub" style="margin-top:0.35rem">
+            1 cm @ (y=${r.y}, x=${r.x}) &middot; z0=${r.best_z0} (${r.offset_um >= 0 ? "+" : ""}${r.offset_um} &mu;m, ${r.best_order}) &middot; Click to open zoomed in explorer &rarr;
+          </div>
+        </div>`).join("");
+    }
+
+    fetch("./data.json").then(r => r.json()).then(d => {
+      DATA = d;
+      document.getElementById("nSegs").textContent = d.segments.length;
+      document.getElementById("nRegs").textContent = d.regions.length;
+      const scCounts = {};
+      const scProv = {};
+      for (const s of d.segments) {
+        scCounts[s.scroll] = (scCounts[s.scroll] || 0) + 1;
+        scProv[s.scroll] = [s.prov_rank, s.prov_label];
+      }
+      const scOrder = Object.keys(scCounts).sort((a, b) => (scProv[a][0] - scProv[b][0]) || a.localeCompare(b));
+      for (const sc of scOrder) {
+        for (const selId of ["sScroll", "rScroll"]) {
+          const opt = document.createElement("option");
+          opt.value = sc;
+          opt.textContent = `${sc} — ${scProv[sc][1]} (${scCounts[sc]} segs)`;
+          document.getElementById(selId).appendChild(opt);
+        }
+      }
+      renderSegList();
+      renderRegions();
+      // Support deep-link URLs like #seg=PHerc0172_20251210153304&m=ours&x=3584&y=4608&rot=0
+      if (window.location.hash.length > 1) {
+        const hp = new URLSearchParams(window.location.hash.slice(1));
+        const st = hp.get("seg");
+        if (st) {
+          const seg = DATA.segments.find(s => s.stem === st);
+          if (seg) {
+            if (hp.get("m")) setModel(hp.get("m"));
+            if (hp.get("rot")) rotDeg = parseInt(hp.get("rot"), 10) || 0;
+            const hx = hp.get("x"), hy = hp.get("y");
+            selectSeg(seg, (hx !== null && hy !== null) ? { x: parseInt(hx, 10) || 0, y: parseInt(hy, 10) || 0 } : null);
+          }
+        }
+      }
+    });
+
+    for (const id of ["sScroll", "sMinLS", "sSort"]) document.getElementById(id).addEventListener("change", renderSegList);
+    document.getElementById("sSearch").addEventListener("input", renderSegList);
+    for (const id of ["rScroll", "rMinLS"]) document.getElementById(id).addEventListener("change", renderRegions);
+    document.getElementById("rSearch").addEventListener("input", renderRegions);
+  </script>
+</body>
+</html>
