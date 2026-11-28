@@ -113,9 +113,12 @@
             (<code>code/letters_truth/letterseg.py</code>)&mdash;a lightweight ResNet-18 U-Net taking a 1&nbsp;cm ink patch
             (<code>1024&times;1024&nbsp;px</code> pooled to <code>192&times;192</code>) and predicting three outputs jointly:
             a clean stroke mask, a 25-class Greek character map (24 letters + background), and a <code>48&times;48</code>
-            letter-center heatmap. Training data comes entirely from clean Greek papyrus layouts (HomerComp) degraded with
-            stroke blur/erosion and <em>planted additively onto real scroll background noise</em> across strong and very faint
-            signal regimes (two independent folds, <code>foldA</code> and <code>foldB</code>).
+            letter-center heatmap. Training data comes entirely from clean Greek papyrus layouts in the
+            <a href="https://doi.org/10.5281/zenodo.13825618">HomerComp dataset</a> (ICDAR 2023 Competition on Detection
+            and Recognition of Greek Letters on Papyri), degraded with stroke blur/erosion and <em>planted additively onto
+            real scroll background noise</em> across strong and very faint signal regimes (two independent folds,
+            <code>foldA</code> and <code>foldB</code>; weights on
+            <a href="https://huggingface.co/lucaswiman/stichos-v1">Hugging Face: <code>lucaswiman/stichos-v1</code></a>).
           </p>
 
           <figure class="wide-fig">
@@ -262,7 +265,8 @@
             <code>argus-v3</code> on faint-ink <code>PHerc1447 w060</code> AP/AUC. After locking the recipe, we trained
             production <code>Prognos</code> on all 3,674 human-annotated tiles across all 4 labeled scrolls
             (<code>PHerc0814</code>, <code>PHerc0841</code>, <code>PHerc0009B</code>, <code>PHerc1447</code>) plus the
-            6-scroll dense pack. Yet when you actually inspect the decoded wraps by eye, <strong><code>argus-v3</code>
+            6-scroll dense pack (weights + 16-scroll SSL encoders on
+            <a href="https://huggingface.co/lucaswiman/prognos-v1">Hugging Face: <code>lucaswiman/prognos-v1</code></a>). Yet when you actually inspect the decoded wraps by eye, <strong><code>argus-v3</code>
             still produces sharper, more continuous strokes on essentially every scroll</strong>. Pixel-level AP on sparse
             crops does not yet equal visual legibility&mdash;so for reading scrolls today, <code>argus-v3</code> focused by
             <code>Stichos</code> is clearly the right primary output, with <code>Prognos</code> kept alongside it as our
