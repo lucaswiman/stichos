@@ -1122,6 +1122,8 @@ def build_landing_html(
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.65rem">
               <a class="btn btn-accent" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="./reports/2026-11-28-prognos-stichos/index.html">Read Report &rarr;</a>
               <a class="btn" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="./viewer/index.html">Interactive Explorer ({n_segs} segments)</a>
+              <a class="btn" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="https://huggingface.co/lucaswiman/prognos-v1" target="_blank">Prognos v1 (HF)</a>
+              <a class="btn" style="font-size:0.86rem;padding:0.35rem 0.75rem" href="https://huggingface.co/lucaswiman/stichos-v1" target="_blank">Stichos v1 (HF)</a>
             </div>
             <p style="margin:0 0 0.6rem;font-size:0.9rem;color:var(--muted)">
               Top strictly zero-label scrolls (100% uncropped):
@@ -1289,6 +1291,8 @@ def build_blog_html(
             <a class="tab-btn active" href="./index.html" style="text-decoration:none">Progress Report</a>
             <a class="tab-btn" href="../../viewer/index.html" style="text-decoration:none">Interactive Explorer ({n_segs} segments) &rarr;</a>
             <a class="tab-btn" href="#scroll-pdfs" style="text-decoration:none">Per-Scroll PDFs &darr;</a>
+            <a class="tab-btn" href="https://huggingface.co/lucaswiman/prognos-v1" target="_blank" style="text-decoration:none">Prognos v1 (HF)</a>
+            <a class="tab-btn" href="https://huggingface.co/lucaswiman/stichos-v1" target="_blank" style="text-decoration:none">Stichos v1 (HF)</a>
           </div>
         </header>
 
@@ -1304,16 +1308,18 @@ def build_blog_html(
             <li><strong>Cross-scroll generalization:</strong> supervised ink models trained on a handful of labeled scrolls often degrade when moved to an unseen scroll with different papyrus texture or scan contrast.</li>
           </ol>
           <p>
-            This progress report tests a concrete idea for each wall&mdash;<strong>Stichos</strong> (using a synthetic-data
-            Greek letter detector as a label-free autofocus) and <strong>Prognos</strong> (self-supervised pretraining across
-            unlabeled 3D CT from all 16 scrolls)&mdash;and applies the resulting pipeline across every public surface volume on S3.
+            This progress report tests a concrete idea for each wall&mdash;<a href="https://huggingface.co/lucaswiman/stichos-v1"><strong>Stichos v1</strong></a>
+            (using a synthetic-data Greek letter detector as a label-free autofocus) and
+            <a href="https://huggingface.co/lucaswiman/prognos-v1"><strong>Prognos v1</strong></a> (self-supervised
+            pretraining across unlabeled 3D CT from all 16 scrolls)&mdash;and applies the resulting pipeline across every
+            public surface volume on S3.
           </p>
 
           <div class="Toast">
             <strong>TL;DR</strong>
             <ol style="margin:0.35rem 0 0.2rem;padding-left:1.35rem">
-              <li><strong>A new pretrained ink model (<code>Prognos</code>):</strong> transductively pretrained on unlabeled 3D CT across 16 scrolls and fine-tuned at 384&nbsp;px. Pretraining gives a solid <code>+0.059</code> Macro AP gain over a matched from-scratch baseline and slightly edges out <code>argus-v3</code> on faint-ink <code>PHerc1447 w060</code> AP/AUC, <em>but it is still not SOTA</em>&mdash;visually, published <code>argus-v3</code> remains noticeably cleaner and more legible on essentially every decoded scroll.</li>
-              <li><strong>A Greek stroke &amp; letter OCR detector (<code>Stichos</code>):</strong> trained purely on synthetic degraded papyrus layouts planted onto real scroll noise (zero fine-tuning on target scrolls) to localize strokes, Greek character classes, and letter centers.</li>
+              <li><strong>A new pretrained ink model (<a href="https://huggingface.co/lucaswiman/prognos-v1"><code>Prognos v1</code></a>):</strong> transductively pretrained on unlabeled 3D CT across 16 scrolls and fine-tuned at 384&nbsp;px. Pretraining gives a solid <code>+0.059</code> Macro AP gain over a matched from-scratch baseline and slightly edges out <code>argus-v3</code> on faint-ink <code>PHerc1447 w060</code> AP/AUC, <em>but it is still not SOTA</em>&mdash;visually, published <code>argus-v3</code> remains noticeably cleaner and more legible on essentially every decoded scroll.</li>
+              <li><strong>A Greek stroke &amp; letter OCR detector (<a href="https://huggingface.co/lucaswiman/stichos-v1"><code>Stichos v1</code></a>):</strong> trained purely on degraded <a href="https://doi.org/10.5281/zenodo.13825618">HomerComp</a> papyrus layouts planted onto real scroll noise (zero fine-tuning on target scrolls) to localize strokes, Greek character classes, and letter centers.</li>
               <li><strong>Label-free depth autofocus with <code>Stichos</code>:</strong> measuring how much <code>Stichos</code> letter-center activations collapse under 128&nbsp;px tile shuffling automatically selects the optimal Z-depth plane and Z-normal polarity (<code>up</code> vs. <code>down</code>) on unrolled scrolls&mdash;no ink labels needed.</li>
               <li><strong>Full sweep across all {n_segs} public segments (14 scrolls):</strong> browse the <a href="../../viewer/index.html">Interactive Explorer</a> (defaulting to <code>argus-v3</code> at our <code>Stichos</code>-focused depth, with <code>Prognos</code> one keystroke away) or download clean full-page black-and-white <code>argus-v3</code> PDFs below. Focusing on the 5 scrolls that had <em>zero labels of any kind</em> in <code>Prognos</code> training (all decoded 100% uncropped), three of the clearest segments to jump straight into:
                 <a href="../../viewer/index.html#seg=PHerc1667_20240304144031&amp;m=argus"><strong>PHerc1667 / w018</strong></a> (five consecutive columns across a 209&nbsp;cm&sup2; uncropped wrap; see also <a href="../../viewer/index.html#seg=PHerc1667_20251223230000&amp;m=argus"><strong>w031</strong></a>),
