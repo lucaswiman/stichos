@@ -14,6 +14,7 @@ Runs our full production pipeline on each assigned segment from `code/cloud/s3_1
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import sys
@@ -317,6 +318,7 @@ def main():
             for fp in seg_dir.glob("*"):
                 fp.unlink(missing_ok=True)
             seg_dir.rmdir()
+            gc.collect()
             torch.cuda.empty_cache()
 
     print(

@@ -67,18 +67,29 @@ def stage_models(s, model_prefix: str = MODEL_PREFIX):
         print(f"  [S3 UP]   {key} ({sz/1e6:.1f} MB in {time.monotonic()-t0:.1f}s)", flush=True)
 
 
-def set_spot_max_vcpus(s, max_vcpus: int):
+def ensure_spot_ce_for_parallel_l4(s, max_vcpus: int = 8):
+    """Ensure `scrollprize-infer-spot` includes `g6.xlarge` (4 vCPU, L4 24GB, ~$0.42/hr) so 2 Spot GPUs fit in 8 vCPU quota."""
     batch = s.client("batch")
     ce = batch.describe_compute_environments(computeEnvironments=["scrollprize-infer-spot"])["computeEnvironments"][0]
-    cur = ce["computeResources"]["maxvCpus"]
-    if cur != max_vcpus:
+    cr = ce["computeResources"]
+    want_types = ["g6.xlarge", "g6.2xlarge", "g5.xlarge", "g5.2xlarge"]
+    if cr.get("instanceTypes") != want_types or cr.get("maxvCpus") != max_vcpus or cr.get("minvCpus") != 0:
         batch.update_compute_environment(
             computeEnvironment="scrollprize-infer-spot",
-            computeResources={"minvCpus": 0, "maxvCpus": max_vcpus},
+            computeResources={
+                "minvCpus": 0,
+                "maxvCpus": max_vcpus,
+                "instanceTypes": want_types,
+            },
         )
-        print(f"  [Batch] Updated scrollprize-infer-spot maxvCpus: {cur} -> {max_vcpus} (minvCpus=0)", flush=True)
+        print(f"  [Batch] Updated scrollprize-infer-spot: min=0, max={max_vcpus} vCPUs, types={want_types}", flush=True)
+        for _ in range(30):
+            st = batch.describe_compute_environments(computeEnvironments=["scrollprize-infer-spot"])["computeEnvironments"][0]["status"]
+            if st == "VALID":
+                break
+            time.sleep(2)
     else:
-        print(f"  [Batch] scrollprize-infer-spot maxvCpus already {max_vcpus} (minvCpus=0)", flush=True)
+        print(f"  [Batch] scrollprize-infer-spot ready: min=0, max={max_vcpus} vCPUs, types={want_types}", flush=True)
 
 
 def register_and_submit(
@@ -103,12 +114,12 @@ def register_and_submit(
             "image": ecr_uri,
             "jobRoleArn": job_role,
             "resourceRequirements": [
-                {"type": "VCPU", "value": "8"},
-                {"type": "MEMORY", "value": "28000"},
+                {"type": "VCPU", "value": "4"},
+                {"type": "MEMORY", "value": "13000"},
                 {"type": "GPU", "value": "1"},
             ],
             "command": cmd,
-            "linuxParameters": {"sharedMemorySize": 8192},
+            "linuxParameters": {"sharedMemorySize": 4096},
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {"awslogs-group": LOG_GROUP, "awslogs-region": REGION, "awslogs-stream-prefix": jd_name},
@@ -250,8 +261,8 @@ def main():
     if args.build:
         from setup_aws_batch import build_and_push_image
         build_and_push_image(s)
-    if args.max_vcpus > 0:
-        set_spot_max_vcpus(s, args.max_vcpus)
+    if args.max_vcpus > 0 or args.smoke_aws or args.submit_array:
+        ensure_spot_ce_for_parallel_l4(s, max_vcpus=args.max_vcpus if args.max_vcpus > 0 else 8)
     if args.smoke_aws:
         cmd = [
             "code/cloud/infer_all_s3_scrolls_job.py",
