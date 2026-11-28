@@ -10,6 +10,8 @@ To add a model: add its entry here, compute its map under the same id in export_
 OVERLAYS = [
     {"id": "argus", "group": "CT ink models", "label": "argus-v3, one pass", "desc": "Published argus-v3, 128 px tiles, no test-time augmentation."},
     {"id": "argus_tta", "group": "CT ink models", "label": "argus-v3, 256 px + 8× TTA", "desc": "argus-v3 on 256 px tiles averaged over 4 rotations × flip. The strongest single model here."},
+    {"id": "wide_soup3", "group": "CT ink models", "label": "wide_full3d 17.8M (384px YaRN soup3)", "desc": "Our 17.84M full-3D-stem ResUNetHybridLooped pretrained on 319k live-streamed S3 slabs + 384px 2D-YaRN cal_hardneg Stage-2 soup (0.7012 Macro AP zero-shot)."},
+    {"id": "ens_wide_base", "group": "CT ink models", "label": "50/50 wide_full3d + base_fast (384px YaRN)", "desc": "Cross-backbone blend of wide_full3d (17.8M) and base_fast (10.4M) 384px 2D-YaRN soups (0.7044 Macro AP / 0.8336 AUC zero-shot; beats argus-v3 on w060)."},
     {"id": "hf9", "group": "CT ink models", "label": "Studio hf-epoch-9", "desc": "Studio's 223M DeepResidualUNet after 74,250 updates on PHerc0814, 0841 and 0009B sparse labels. Seamless tiling."},
     {"id": "rn128", "group": "CT ink models", "label": "ResUNet128, 2 donor scrolls", "desc": "Neon's 3D→2D ResUNet (scratch, 100% labels) trained on PHerc0814 and PHerc0009B."},
     {"id": "rn384", "group": "CT ink models", "label": "ResUNet384, 2 donor scrolls", "desc": "Neon's 5-stage whole-letter ResUNet on 384 px tiles, trained from scratch on the same two donors."},

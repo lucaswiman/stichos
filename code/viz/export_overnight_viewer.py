@@ -99,6 +99,8 @@ def main():
     hf = np.load(CACHE / "hf_epoch9_1447.npz")
     rn128 = np.load(CACHE / "scratch_scaled_100pct.npz")
     rn384 = np.load(CACHE / "resunet384_scratch.npz")
+    wide_s3 = np.load(ROOT / "outputs/foundation/sft_256_overnight/maps_looped384_wide_full3d_trans16_yarn_calhn_soup3.npz")
+    base_s3 = np.load(ROOT / "outputs/foundation/sft_256_overnight/maps_looped384_trans16_yarn_calhn_st556575_soup3.npz")
     other = {"w058": "w060", "w060": "w058"}
 
     data = {"windings": {}, "mesh_step_px": MESH_STEP, "map_pitch_um": 9.6, "voxel_um": 8.64}
@@ -125,6 +127,8 @@ def main():
         base = {
             "argus": load_stored_1447_map(it, "argus"),
             "argus_tta": load_stored_1447_map(it, "argus256tta"),
+            "wide_soup3": wide_s3[f"{w}_f"].astype(np.float32),
+            "ens_wide_base": 0.5 * wide_s3[f"{w}_f"].astype(np.float32) + 0.5 * base_s3[f"{w}_f"].astype(np.float32),
             "hf9": hf[f"{w}_sea_fwd"].astype(np.float32),
             "rn128": rn128[f"{w}_fwd"].astype(np.float32),
             "rn384": rn384[f"{w}_fwd"].astype(np.float32),

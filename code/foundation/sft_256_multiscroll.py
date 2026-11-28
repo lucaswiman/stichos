@@ -144,6 +144,8 @@ class MultiScrollDense256Bank:
         studio_frac: float = 0.20,
         donor_pack: Path | None = None,
         scroll_balance: str = "uniform",
+        human_scroll_balance: str = "none",
+        no_studio_val: bool = False,
         block_share_frac: float = 1.0,
         block_share_seed: int = 0,
     ):
@@ -184,9 +186,11 @@ class MultiScrollDense256Bank:
                 flush=True,
             )
 
-        # Optional human-annotated Studio training tiles (PHerc0814 + PHerc0009B, exact rng=42 90/10 split)
+        # Optional human-annotated Studio training tiles (PHerc0814 + PHerc0009B, or prod all-human pack)
         self.studio_tr: list[dict] = []
         self.studio_va: list[dict] = []
+        self.studio_tr_by_scroll: list[tuple[str, list[dict]]] = []
+        self.studio_scroll_cdf: np.ndarray | None = None
         if self.studio_frac > 0.0:
             if donor_pack is not None:
                 dp = Path(donor_pack)
@@ -200,16 +204,32 @@ class MultiScrollDense256Bank:
             rng_sp = np.random.default_rng(42)
             idx = np.arange(len(items))
             rng_sp.shuffle(idx)
-            nv = max(1, int(round(len(items) * 0.10)))
-            self.studio_va = [items[i] for i in idx[:nv]]
-            self.studio_tr = [items[i] for i in idx[nv:]]
+            if no_studio_val:
+                self.studio_va = []
+                self.studio_tr = [items[i] for i in idx]
+            else:
+                nv = max(1, int(round(len(items) * 0.10)))
+                self.studio_va = [items[i] for i in idx[:nv]]
+                self.studio_tr = [items[i] for i in idx[nv:]]
             if block_share_frac < 0.999:
                 keep_s = max(64, int(round(len(self.studio_tr) * block_share_frac)))
                 sel_s = rng_bs.choice(len(self.studio_tr), size=keep_s, replace=False)
                 self.studio_tr = [self.studio_tr[i] for i in sel_s]
+            if human_scroll_balance in ("sqrt", "uniform"):
+                by_sc: dict[str, list[dict]] = {}
+                for it in self.studio_tr:
+                    by_sc.setdefault(it["scroll"], []).append(it)
+                self.studio_tr_by_scroll = sorted(by_sc.items())
+                sc_cnts = np.array([len(v) for _, v in self.studio_tr_by_scroll], dtype=np.float64)
+                w_sc = np.sqrt(sc_cnts) if human_scroll_balance == "sqrt" else np.ones_like(sc_cnts)
+                p_sc = w_sc / w_sc.sum()
+                self.studio_scroll_cdf = np.cumsum(p_sc)
+                bal_str = " [" + ", ".join(f"{sc}:{len(v)}({p:.0%})" for (sc, v), p in zip(self.studio_tr_by_scroll, p_sc)) + "]"
+            else:
+                bal_str = ""
             print(
-                f"Loaded Studio human donor bank (studio_frac={self.studio_frac:.0%}): "
-                f"{len(self.studio_tr)} train tiles, {len(self.studio_va)} held-out val tiles",
+                f"Loaded Studio human donor bank (studio_frac={self.studio_frac:.0%}, hbal={human_scroll_balance}): "
+                f"{len(self.studio_tr)} train tiles{bal_str}, {len(self.studio_va)} held-out val tiles",
                 flush=True,
             )
 
@@ -221,7 +241,12 @@ class MultiScrollDense256Bank:
         for i in range(b):
             use_studio = (not self.dense_tr_scrolls) or (self.studio_tr and float(rng.random()) < self.studio_frac)
             if use_studio:
-                it = self.studio_tr[int(rng.integers(0, len(self.studio_tr)))]
+                if self.studio_scroll_cdf is not None:
+                    hs_idx = min(int(np.searchsorted(self.studio_scroll_cdf, float(rng.random()), side="right")), len(self.studio_tr_by_scroll) - 1)
+                    sc_items = self.studio_tr_by_scroll[hs_idx][1]
+                    it = sc_items[int(rng.integers(0, len(sc_items)))]
+                else:
+                    it = self.studio_tr[int(rng.integers(0, len(self.studio_tr)))]
                 ct, msk = it["ct"], it["mask"]  # (16, 512, 512), (512, 512)
                 th, tw = msk.shape
                 y0 = int(rng.integers(0, th - h_out + 1))
@@ -332,6 +357,8 @@ def main():
     ap.add_argument("--studio-frac", type=float, default=0.20, help="Fraction of human Studio 0814+0009B tiles mixed in")
     ap.add_argument("--loss-mode", choices=["hardneg", "bce_dice", "cal_hardneg"], default="hardneg")
     ap.add_argument("--scroll-balance", choices=["uniform", "sqrt"], default="uniform")
+    ap.add_argument("--human-scroll-balance", choices=["none", "sqrt", "uniform"], default="none")
+    ap.add_argument("--no-studio-val", action="store_true", help="Use 100%% of donor_pack tiles for training (for PROD_ALL_SCROLLS only)")
     ap.add_argument("--trans-jitter", type=float, default=0.0, help="Spatial translation jitter in [-1,1] coords (e.g. 0.10 = +-16px)")
     ap.add_argument("--arch", choices=["looped", "looped_wide_full3d", "deep_full3d"], default="looped")
     ap.add_argument("--block-share-frac", type=float, default=1.0, help="<1.0 for argus-style bagged soup members")
@@ -366,6 +393,8 @@ def main():
         studio_frac=args.studio_frac,
         donor_pack=Path(args.donor_pack) if args.donor_pack else None,
         scroll_balance=args.scroll_balance,
+        human_scroll_balance=args.human_scroll_balance,
+        no_studio_val=args.no_studio_val,
         block_share_frac=args.block_share_frac,
         block_share_seed=args.seed,
     )
