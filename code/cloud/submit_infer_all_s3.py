@@ -72,13 +72,14 @@ def ensure_spot_ce_for_parallel_l4(s, max_vcpus: int = 8):
     batch = s.client("batch")
     ce = batch.describe_compute_environments(computeEnvironments=["scrollprize-infer-spot"])["computeEnvironments"][0]
     cr = ce["computeResources"]
-    want_types = ["g6.xlarge", "g6.2xlarge", "g5.xlarge", "g5.2xlarge"]
-    if cr.get("instanceTypes") != want_types or cr.get("maxvCpus") != max_vcpus or cr.get("minvCpus") != 0:
+    want_types = ["g6.xlarge", "g6.2xlarge", "g5.xlarge", "g5.2xlarge", "g4dn.xlarge", "g4dn.2xlarge"]
+    if cr.get("instanceTypes") != want_types or cr.get("maxvCpus") != max_vcpus or cr.get("minvCpus") != 0 or cr.get("bidPercentage") != 100:
         batch.update_compute_environment(
             computeEnvironment="scrollprize-infer-spot",
             computeResources={
                 "minvCpus": 0,
                 "maxvCpus": max_vcpus,
+                "bidPercentage": 100,
                 "instanceTypes": want_types,
             },
         )
@@ -142,10 +143,13 @@ def check_status(s, jid: str):
     print(f"Job {jid}: status={st} reason={j.get('statusReason','')} array={ap.get('statusSummary', {})}", flush=True)
     ls = j.get("container", {}).get("logStreamName")
     if ls:
-        ev = s.client("logs").get_log_events(logGroupName=LOG_GROUP, logStreamName=ls, limit=50, startFromHead=False)["events"]
-        print(f"--- Last {len(ev)} log lines ({ls}) ---")
-        for e in ev:
-            print(e["message"])
+        try:
+            ev = s.client("logs").get_log_events(logGroupName=LOG_GROUP, logStreamName=ls, limit=50, startFromHead=False)["events"]
+            print(f"--- Last {len(ev)} log lines ({ls}) ---")
+            for e in ev:
+                print(e["message"])
+        except Exception as e:
+            print(f"  (Log stream not ready yet: {e})")
 
 
 def pull_summaries_and_report(s, out_prefix: str, local_out_dir: Path):

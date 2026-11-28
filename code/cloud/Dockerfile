@@ -15,6 +15,7 @@ RUN uv pip install --system --no-cache --exclude-newer "7 days" \
     "s3fs==2025.10.0" \
     "zarr>=3.0,<3.2" \
     scikit-learn \
+    safetensors \
     matplotlib \
     opencv-python-headless \
     pillow

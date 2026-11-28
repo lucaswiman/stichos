@@ -164,12 +164,20 @@ def main():
     mpaths = download_models(s3, args.bucket, args.model_prefix, work_dir / "models")
 
     # Load all models once for the entire shard!
+    # Auto-adapt compile/batch for SM75 (T4 16GB) vs SM80+ (L4/A10G/L40S 24-48GB)
+    cc_major = torch.cuda.get_device_capability()[0] if torch.cuda.is_available() else 0
+    vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
+    use_compile = cc_major >= 8
+    use_triton = cc_major >= 8
+    eff_bs = min(args.batch_size, 8) if vram_gb < 20.0 else args.batch_size
+    print(f"  GPU capability SM{cc_major}x ({vram_gb:.1f} GB VRAM) -> compile={use_compile}, triton={use_triton}, bs={eff_bs}", flush=True)
+
     t_load = time.monotonic()
     ls_nets = load_letterseg_detectors(letterseg_dir=str(work_dir / "models"), device=device)
     base_model, _ = load_model_or_soup(mpaths["base"], device=device, yarn_base_grid=32)
-    base_run = torch.compile(base_model, mode="default")
+    base_run = torch.compile(base_model, mode="default") if use_compile else base_model
     wide_model, _ = load_model_or_soup(mpaths["wide"], device=device, yarn_base_grid=32)
-    wide_run = torch.compile(wide_model, mode="default")
+    wide_run = torch.compile(wide_model, mode="default") if use_compile else wide_model
     argus_model = load_argus_v3(mpaths["argus"][0], device=device)
     print(f"  Models loaded & wrapped in {time.monotonic()-t_load:.1f}s", flush=True)
 
@@ -201,7 +209,7 @@ def main():
             z_mid = max(0, (vol_khw.shape[0] - 16) // 2)
             best_z0, best_order, depth_records = depth_range_and_polarity_scan(
                 vol_khw, valid_hw, base_run, argus_model, ls_nets,
-                depth_step=args.depth_step, max_probes=args.max_probes, use_triton=True, device=device,
+                depth_step=args.depth_step, max_probes=args.max_probes, use_triton=use_triton, device=device,
             )
             z_flip = (best_order == "down")
             ct_16hw = np.ascontiguousarray(vol_khw[best_z0 : best_z0 + 16])
@@ -211,8 +219,8 @@ def main():
             t_b = time.monotonic()
             p_base, n_base = infer_seamless_256(
                 base_run, ct_16hw, crop_size=384, margin=48, stride=args.stride_ours,
-                tta=args.tta, batch_size=args.batch_size, mask_hw=valid_hw, z_flip=z_flip,
-                use_triton=True, device=device,
+                tta=args.tta, batch_size=eff_bs, mask_hw=valid_hw, z_flip=z_flip,
+                use_triton=use_triton, device=device,
             )
             p_base = np.nan_to_num(p_base, nan=0.0)
             p_base[~valid_hw] = 0.0
@@ -220,8 +228,8 @@ def main():
             t_w = time.monotonic()
             p_wide, n_wide = infer_seamless_256(
                 wide_run, ct_16hw, crop_size=384, margin=48, stride=args.stride_ours,
-                tta=args.tta, batch_size=args.batch_size, mask_hw=valid_hw, z_flip=z_flip,
-                use_triton=True, device=device,
+                tta=args.tta, batch_size=eff_bs, mask_hw=valid_hw, z_flip=z_flip,
+                use_triton=use_triton, device=device,
             )
             p_wide = np.nan_to_num(p_wide, nan=0.0)
             p_wide[~valid_hw] = 0.0

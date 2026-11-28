@@ -148,7 +148,8 @@ def infer_argus_v3(
             x_in = x_base
         else:
             x_in = torch.cat([_d4_apply_2d(x_base, k) for k in range(tta)], dim=0)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        amp_dt = torch.bfloat16 if (device.startswith("cuda") and torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8) else torch.float16
+        with torch.amp.autocast("cuda", dtype=amp_dt):
             pr_all = argus_model(x_in)[:, 0].float().sigmoid()
         if tta == 1:
             pr = pr_all

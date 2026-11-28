@@ -21,7 +21,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import average_precision_score, roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[2]
 for _p in ("code/foundation", "code/unread", "code/letters_truth", "code/scoring_eval/hw"):
@@ -29,12 +28,15 @@ for _p in ("code/foundation", "code/unread", "code/letters_truth", "code/scoring
     if _ps not in sys.path:
         sys.path.insert(0, _ps)
 
-from bootstrap_ci import bootstrap_ap_ci_2d, paired_bootstrap_delta_2d, paired_bootstrap_delta_841
 from fast_ct_ops import configure_cuda_fast_defaults, enable_bf16_groupnorm, prepare_mad_dz_16_triton, prepare_mad_dz_16_fast
-from locked_eval import load_pherc1447_locked, load_stored_1447_map
 from resunet_hybrid_arch import enable_yarn_2d
 from resunet_variants import ResUNetHybridDeep, ResUNetHybridLooped
-from wide_dense_adapt import load_supervised_studio_tiles
+
+
+def _best_amp_dtype(device: str = "cuda") -> torch.dtype:
+    if device.startswith("cuda") and torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8:
+        return torch.bfloat16
+    return torch.float16
 
 
 def _hann_central_window(crop_size: int = 256, margin: int = 32, device: str = "cuda") -> torch.Tensor:
@@ -151,7 +153,7 @@ def infer_seamless_256(
             pad_n = batch_size - cur_b
             x_in = torch.cat([x_in, x_in[:1].expand(pad_n, -1, -1, -1, -1)], dim=0)
 
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        with torch.amp.autocast("cuda", dtype=_best_amp_dtype(device)):
             lg_all = model_run(x_in)[:cur_b].float()
         n_fwd += cur_b
 
@@ -210,11 +212,16 @@ def load_model_or_soup(ckpt_paths: list[str], device: str = "cuda", yarn_base_gr
     if ybg is not None and int(ybg) > 0:
         n_y = enable_yarn_2d(model, base_grid=int(ybg))
         print(f"  Enabled 2D-YaRN (base_grid={int(ybg)}) on {n_y} RoPE2D modules", flush=True)
-    enable_bf16_groupnorm(model)
+    if _best_amp_dtype(device) == torch.bfloat16:
+        enable_bf16_groupnorm(model)
     return model, arch_kw
 
 
 def main():
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    from bootstrap_ci import bootstrap_ap_ci_2d, paired_bootstrap_delta_2d, paired_bootstrap_delta_841
+    from locked_eval import load_pherc1447_locked, load_stored_1447_map
+    from wide_dense_adapt import load_supervised_studio_tiles
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpts", nargs="+", required=True, help="One or more checkpoints (uniform Model Soup if >1)")
     ap.add_argument("--tag", required=True)
